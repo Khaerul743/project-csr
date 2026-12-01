@@ -133,7 +133,7 @@ export function LandingNavbar() {
           <Link href="/login">
             <button
               type="button"
-              className="text-xs sm:text-sm font-bold text-[#102B58] hover:text-[#1765F5] px-4 py-2.5 rounded-full hover:bg-white/70 transition-all cursor-pointer"
+              className="text-xs sm:text-sm font-bold text-[#102B58] hover:text-[#0E60A1] px-4 py-2.5 rounded-full hover:bg-white/70 transition-all cursor-pointer"
             >
               Masuk
             </button>
@@ -141,7 +141,7 @@ export function LandingNavbar() {
           <Link href="/register">
             <button
               type="button"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] hover:brightness-105 hover:scale-105 px-5 sm:px-6 py-2.5 rounded-full shadow-md shadow-[#1765F5]/30 hover:shadow-lg hover:shadow-[#1765F5]/45 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 hover:scale-105 px-5 sm:px-6 py-2.5 rounded-full shadow-md shadow-[#10519B]/30 hover:shadow-lg hover:shadow-[#10519B]/45 transition-all cursor-pointer"
             >
               <span>Mulai Kolaborasi</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -221,7 +221,7 @@ export function LandingNavbar() {
             >
               <button
                 type="button"
-                className="w-full py-2.5 rounded-xl bg-[#0875D1] text-white text-xs font-bold hover:bg-[#064BA5]"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 text-white text-xs font-bold transition-all"
               >
                 Daftar Akun Baru
               </button>

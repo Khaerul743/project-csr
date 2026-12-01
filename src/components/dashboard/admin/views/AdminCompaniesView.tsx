@@ -211,12 +211,14 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
           value={companyStats.total}
           subtitle={`${companyStats.active} akun beroperasi aktif di platform`}
           icon={Building2}
+          iconColor="blue"
         />
         <AdminKpiCard
           label="Kepatuhan verifikasi legal"
           value={`${complianceRate}%`}
           subtitle={`${companyStats.verified} dari ${companyStats.total} entitas lolos verifikasi berkas`}
           icon={ShieldCheck}
+          iconColor="emerald"
           valueColor="text-emerald-700"
         />
         <AdminKpiCard
@@ -228,6 +230,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
               : "Seluruh berkas perusahaan telah terverifikasi"
           }
           icon={Clock}
+          iconColor="amber"
           valueColor={companyStats.unverified > 0 ? "text-amber-600" : "text-[#181343]"}
         />
         <AdminKpiCard
@@ -239,6 +242,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
               : "Semua akun beroperasi dalam koridor kepatuhan"
           }
           icon={companyStats.suspended > 0 ? ShieldAlert : CheckCircle2}
+          iconColor={companyStats.suspended > 0 ? "rose" : "emerald"}
           valueColor={companyStats.suspended > 0 ? "text-rose-600" : "text-emerald-700"}
         />
       </div>
@@ -380,12 +384,12 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
               <div className="hidden lg:block rounded-xl border border-slate-200 overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      <th className="py-3.5 px-5">Perusahaan &amp; Domisili</th>
-                      <th className="py-3.5 px-4">Dokumen Legalitas</th>
-                      <th className="py-3.5 px-4">Aktivitas Program</th>
-                      <th className="py-3.5 px-4">Status &amp; Verifikasi</th>
-                      <th className="py-3.5 px-5 text-right">Tindakan Admin</th>
+                    <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                      <th className="py-3.5 px-5 text-center">Perusahaan &amp; Domisili</th>
+                      <th className="py-3.5 px-4 text-center">Dokumen Legalitas</th>
+                      <th className="py-3.5 px-4 text-center">Aktivitas Program</th>
+                      <th className="py-3.5 px-4 text-center">Status &amp; Verifikasi</th>
+                      <th className="py-3.5 px-5 text-center">Tindakan Admin</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">

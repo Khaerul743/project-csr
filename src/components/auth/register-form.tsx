@@ -211,10 +211,7 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white bg-[#181343] rounded-xl transition-all duration-200 hover:bg-[#26224C] hover:shadow-md active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-          style={{
-            boxShadow: "0 1px 3px rgba(24,19,67,0.12), 0 2px 8px rgba(24,19,67,0.08)",
-          }}
+          className="w-full h-11 inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] rounded-xl shadow-md shadow-[#10519B]/25 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {isLoading ? (
             <svg

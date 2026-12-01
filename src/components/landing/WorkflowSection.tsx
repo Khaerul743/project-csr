@@ -131,7 +131,7 @@ export function WorkflowSection() {
                   {idx === 0 && (
                     <div className="relative w-48 sm:w-52 h-36 bg-white rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/60 flex flex-col justify-between p-3.5 transition-transform duration-300 group-hover:scale-105 group-hover:-translate-y-1">
                       {/* Floating Top Badge */}
-                      <div className="absolute -top-3.5 right-4 px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#43A5FF] to-[#1765F5] text-white text-[10px] font-bold shadow-md shadow-[#1765F5]/25 flex items-center gap-1 select-none">
+                      <div className="absolute -top-3.5 right-4 px-2.5 py-1 rounded-xl bg-[#0E60A1] text-white text-[10px] font-bold shadow-md shadow-[#0E60A1]/20 flex items-center gap-1 select-none">
                         <FileText className="w-3.5 h-3.5" />
                         <span>Inisiasi</span>
                       </div>
@@ -198,7 +198,7 @@ export function WorkflowSection() {
                       </div>
 
                       {/* Bottom: Approval CTA Bar */}
-                      <div className="w-full py-1.5 rounded-xl bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] text-white text-[10px] font-bold flex items-center justify-center gap-1 shadow-xs select-none">
+                      <div className="w-full py-1.5 rounded-xl bg-[#0E60A1] text-white text-[10px] font-bold flex items-center justify-center gap-1 shadow-xs select-none">
                         <span>PKS Terverifikasi</span>
                         <ArrowRight className="w-3 h-3" />
                       </div>
@@ -251,7 +251,7 @@ export function WorkflowSection() {
                       </div>
 
                       {/* Floating Top-Right Badge: 100% Audit */}
-                      <div className="absolute -top-3.5 right-3 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#43A5FF] to-[#1765F5] text-white shadow-xs text-[9px] font-bold select-none">
+                      <div className="absolute -top-3.5 right-3 px-2 py-0.5 rounded-full bg-[#0E60A1] text-white shadow-xs text-[9px] font-bold select-none">
                         <span>100% Audit</span>
                       </div>
 

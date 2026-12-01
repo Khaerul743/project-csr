@@ -79,6 +79,34 @@ export function formatRupiah(val: number | string | null | undefined): string {
   }).format(num);
 }
 
+export function formatCompactRupiah(value: number | string | null | undefined): string {
+  if (value === undefined || value === null || value === "") return "Rp 0";
+  const num = typeof value === "string" ? parseFloat(value) : Number(value);
+  if (isNaN(num) || num === 0) return "Rp 0";
+  if (num >= 1_000_000_000) {
+    const formatted = (num / 1_000_000_000).toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `Rp ${formatted} M`;
+  }
+  if (num >= 1_000_000) {
+    const formatted = (num / 1_000_000).toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `Rp ${formatted} Jt`;
+  }
+  if (num >= 1_000) {
+    const formatted = (num / 1_000).toLocaleString("id-ID", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+    return `Rp ${formatted} Rb`;
+  }
+  return formatRupiah(num);
+}
+
 export function formatDate(val: string | null | undefined): string {
   if (!val) return "-";
   try {

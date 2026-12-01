@@ -112,7 +112,7 @@ const CATEGORY_TABS: CategoryTabConfig[] = [
 ];
 
 const INPUT_BASE_CLASS =
-  "w-full h-11 px-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium";
+  "w-full h-11 px-3.5 bg-white border border-[#D9E8F9] hover:border-blue-300 rounded-xl text-[14px] text-[#0A2558] placeholder:text-slate-400 focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1067A9] focus-visible:ring-2 focus-visible:ring-[#1067A9]/20 transition-all font-medium shadow-2xs";
 
 export function EditCompanyProfilePageView({
   company,
@@ -451,41 +451,43 @@ export function EditCompanyProfilePageView({
   return (
     <div className="max-w-6xl mx-auto pb-28 space-y-6 animate-in fade-in duration-200">
       {/* Top Header Card */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <button
             type="button"
             onClick={handleAttemptBack}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#64748B] hover:text-[#181343] transition-colors mb-1 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#1067A9] transition-colors mb-1 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Profil Perusahaan</span>
           </button>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Pengaturan & Edit Profil Perusahaan
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B]">
+          <p className="text-xs sm:text-sm text-slate-500">
             Perbarui identitas resmi, visual branding, komitmen ESG, dan berkas kepatuhan legalitas organisasi Anda.
           </p>
         </div>
 
         {/* Verification Status Badge */}
         <div className="flex items-center gap-2 shrink-0">
-          <Badge
-            variant={company?.nibNumber && company?.npwpNumber ? "emerald" : "amber"}
-            size="md"
-            className="px-3 py-1 font-semibold"
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border ${
+              company?.nibNumber && company?.npwpNumber
+                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                : "bg-amber-50 border-amber-200 text-amber-700"
+            }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-current" />
+            <ShieldCheck className="w-3.5 h-3.5 text-current" />
             <span>
               {company?.nibNumber && company?.npwpNumber
                 ? "Terverifikasi Administratif"
                 : "Menunggu Kelengkapan Berkas"}
             </span>
-          </Badge>
+          </span>
         </div>
       </div>
 
@@ -521,7 +523,7 @@ export function EditCompanyProfilePageView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Category Navigation (Sticky) */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden p-2 space-y-1">
+          <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs overflow-hidden p-2 space-y-1">
             {CATEGORY_TABS.map((cat) => {
               const Icon = cat.icon;
               const isActive = activeCategory === cat.id;
@@ -533,15 +535,15 @@ export function EditCompanyProfilePageView({
                   onClick={() => setActiveCategory(cat.id)}
                   className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                     isActive
-                      ? "bg-[#181343] text-white shadow-xs"
-                      : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                      ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                      : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
                   }`}
                 >
                   <div
                     className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                       isActive
-                        ? "bg-white/10 text-white"
-                        : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                        ? "bg-white/20 text-white"
+                        : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -552,7 +554,7 @@ export function EditCompanyProfilePageView({
                     </span>
                     <span
                       className={`text-[11px] block mt-0.5 truncate ${
-                        isActive ? "text-slate-300" : "text-slate-500"
+                        isActive ? "text-blue-100/90" : "text-slate-500"
                       }`}
                     >
                       {cat.subtitle}
@@ -564,9 +566,9 @@ export function EditCompanyProfilePageView({
           </div>
 
           {/* Card Bantuan / Petunjuk Pengisian */}
-          <div className="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 space-y-2 text-xs text-slate-600">
-            <div className="flex items-center gap-2 font-bold text-slate-800">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
+          <div className="bg-blue-50/40 rounded-2xl border border-[#D9E8F9] p-4 space-y-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 font-bold text-[#0A2558]">
+              <Sparkles className="w-4 h-4 text-[#1067A9]" />
               <span>Verifikasi Berkas SIPENA</span>
             </div>
             <p className="text-[11px] leading-relaxed text-slate-500">
@@ -582,14 +584,14 @@ export function EditCompanyProfilePageView({
       {/* TAB 1: INFORMASI PERUSAHAAN & KONTAK */}
       {/* ========================================================================= */}
       {activeCategory === "info" && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
           {/* Bagian 1: Identitas Pokok */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Identitas Pokok Perusahaan
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Nama resmi badan usaha, sektor industri usaha utama, dan tahun pendirian.
               </p>
             </div>
@@ -597,7 +599,7 @@ export function EditCompanyProfilePageView({
             <div className="space-y-4 pt-1">
               {/* Nama Perusahaan */}
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                   Nama Resmi Perusahaan <span className="text-rose-600">*</span>
                 </label>
                 <input
@@ -612,7 +614,7 @@ export function EditCompanyProfilePageView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Sektor Industri */}
                 <div>
-                  <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                  <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                     Sektor Industri
                   </label>
                   <select
@@ -631,7 +633,7 @@ export function EditCompanyProfilePageView({
 
                 {/* Skala Perusahaan */}
                 <div>
-                  <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                  <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                     Skala / Jumlah Karyawan
                   </label>
                   <select
@@ -651,7 +653,7 @@ export function EditCompanyProfilePageView({
 
               {/* Tahun Berdiri */}
               <div className="sm:w-1/2">
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                   Tahun Berdiri
                 </label>
                 <input
@@ -667,7 +669,7 @@ export function EditCompanyProfilePageView({
 
               {/* Deskripsi Perusahaan */}
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                   Profil & Narasi Latar Belakang Perusahaan
                 </label>
                 <textarea
@@ -675,24 +677,24 @@ export function EditCompanyProfilePageView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ceritakan sejarah singkat, cakupan operasional, dan nilai-nilai fundamental perusahaan yang mendasari inisiatif sosial Anda..."
-                  className="w-full p-3.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[#181343] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#181343] focus:ring-2 focus:ring-[#181343]/15 transition-all outline-none leading-relaxed"
+                  className="w-full p-3.5 text-xs sm:text-sm bg-white border border-[#D9E8F9] hover:border-blue-300 rounded-xl text-[#0A2558] placeholder:text-slate-400 focus:bg-white focus:border-[#1067A9] focus:ring-2 focus:ring-[#1067A9]/20 transition-all outline-none leading-relaxed shadow-2xs"
                 />
-                <span className="text-[11px] text-[#64748B] mt-1 block">
+                <span className="text-[11px] text-slate-500 mt-1 block">
                   Panjang karakter disarankan: 150 - 1.000 kata.
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Bagian 2: Domisili & Kantor Pusat */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Domisili & Kantor Pusat
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Lokasi alamat operasional kantor pusat perusahaan.
               </p>
             </div>
@@ -720,7 +722,7 @@ export function EditCompanyProfilePageView({
               </div>
 
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5">
                   Alamat Kantor Lengkap
                 </label>
                 <textarea
@@ -728,29 +730,29 @@ export function EditCompanyProfilePageView({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Gedung Menara Mandiri Lt. 18, Jl. Jend. Sudirman Kav. 54-55..."
-                  className="w-full p-3.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[#181343] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#181343] focus:ring-2 focus:ring-[#181343]/15 transition-all outline-none"
+                  className="w-full p-3.5 text-xs sm:text-sm bg-white border border-[#D9E8F9] hover:border-blue-300 rounded-xl text-[#0A2558] placeholder:text-slate-400 focus:bg-white focus:border-[#1067A9] focus:ring-2 focus:ring-[#1067A9]/20 transition-all outline-none shadow-2xs"
                 />
               </div>
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Bagian 3: Kontak & Saluran Komunikasi Resmi */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Kontak & Tautan Resmi
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Saluran komunikasi yang dapat dihubungi oleh calon mitra dan publik.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#64748B]" />
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-[#1067A9]" />
                   <span>Email Resmi Organisasi</span>
                 </label>
                 <input
@@ -763,8 +765,8 @@ export function EditCompanyProfilePageView({
               </div>
 
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#64748B]" />
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[#1067A9]" />
                   <span>Nomor Telepon Kantor</span>
                 </label>
                 <input
@@ -777,8 +779,8 @@ export function EditCompanyProfilePageView({
               </div>
 
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-[#64748B]" />
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#1067A9]" />
                   <span>Website Resmi</span>
                 </label>
                 <input
@@ -791,8 +793,8 @@ export function EditCompanyProfilePageView({
               </div>
 
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center gap-1.5">
-                  <ExternalLink className="w-3.5 h-3.5 text-[#64748B]" />
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center gap-1.5">
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1067A9]" />
                   <span>Profil LinkedIn Perusahaan</span>
                 </label>
                 <input
@@ -812,14 +814,14 @@ export function EditCompanyProfilePageView({
       {/* TAB 2: BRANDING & TAMPILAN */}
       {/* ========================================================================= */}
       {activeCategory === "branding" && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
           {/* Tagline Slogan */}
           <div className="space-y-3">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Tagline & Slogan Keberlanjutan
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Pernyataan identitas singkat yang muncul tepat di bawah nama perusahaan.
               </p>
             </div>
@@ -832,21 +834,21 @@ export function EditCompanyProfilePageView({
                 placeholder="Contoh: Menghubungkan Energi, Memberdayakan Masyarakat dan Masa Depan"
                 className={INPUT_BASE_CLASS}
               />
-              <span className="text-[11px] text-[#64748B] mt-1.5 block">
+              <span className="text-[11px] text-slate-500 mt-1.5 block">
                 Disarankan maksimal 120 karakter agar ringkas dan mudah diingat.
               </span>
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Logo Resmi Upload (Circular Avatar) */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Logo Resmi Perusahaan
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Unggah gambar logo resmi untuk ditampilkan pada profil, proposal, dan sertifikat kemitraan.
               </p>
             </div>
@@ -859,10 +861,10 @@ export function EditCompanyProfilePageView({
               className="hidden"
             />
 
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 rounded-2xl bg-blue-50/30 border border-[#D9E8F9]">
               {/* Logo Preview (Circular) */}
               <div className="relative group shrink-0">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-slate-100 flex items-center justify-center overflow-hidden p-2 shadow-sm">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-blue-50 flex items-center justify-center overflow-hidden p-2 shadow-xs">
                   {logoUrl ? (
                     <img
                       src={logoUrl}
@@ -871,14 +873,14 @@ export function EditCompanyProfilePageView({
                     />
                   ) : (
                     <div className="text-center text-slate-400 p-2">
-                      <Building2 className="w-8 h-8 mx-auto mb-1 opacity-50" />
-                      <span className="text-[10px] font-semibold block">Belum ada logo</span>
+                      <Building2 className="w-8 h-8 mx-auto mb-1 opacity-50 text-[#1067A9]" />
+                      <span className="text-[10px] font-semibold block text-slate-500">Belum ada logo</span>
                     </div>
                   )}
                 </div>
 
                 {isUploadingLogo && (
-                  <div className="absolute inset-0 bg-slate-900/60 rounded-full flex flex-col items-center justify-center text-white backdrop-blur-2xs">
+                  <div className="absolute inset-0 bg-[#0A2558]/70 rounded-full flex flex-col items-center justify-center text-white backdrop-blur-2xs">
                     <RefreshCw className="w-5 h-5 animate-spin" />
                     <span className="text-[10px] mt-1 font-semibold">Mengunggah...</span>
                   </div>
@@ -887,10 +889,10 @@ export function EditCompanyProfilePageView({
 
               {/* Upload Controls & Requirements */}
               <div className="space-y-2 text-xs flex-1 text-center sm:text-left">
-                <span className="font-bold text-[#181343] text-sm block">
+                <span className="font-bold text-[#0A2558] text-sm block">
                   Foto Logo Profil
                 </span>
-                <p className="text-[#64748B] text-xs leading-relaxed">
+                <p className="text-slate-500 text-xs leading-relaxed">
                   Format yang didukung: PNG (latar transparan disarankan), JPG, atau WEBP. Ukuran maksimal 2MB. Resolusi proporsional 1:1 (minimal 400x400 piksel).
                 </p>
 
@@ -901,8 +903,8 @@ export function EditCompanyProfilePageView({
                     size="sm"
                     onClick={() => logoInputRef.current?.click()}
                     disabled={isUploadingLogo}
-                    leftIcon={<Upload className="w-3.5 h-3.5" />}
-                    className="font-semibold text-xs h-9 px-4 rounded-xl border-[#CBD5E1] hover:bg-slate-100 cursor-pointer"
+                    leftIcon={<Upload className="w-3.5 h-3.5 text-[#1067A9]" />}
+                    className="font-semibold text-xs h-9 px-4 rounded-xl border-[#D9E8F9] text-[#0A2558] hover:bg-blue-50/70 hover:border-blue-300 cursor-pointer shadow-2xs"
                   >
                     {logoUrl ? "Ganti Logo" : "Unggah Logo"}
                   </Button>
@@ -922,15 +924,15 @@ export function EditCompanyProfilePageView({
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Cover Banner Upload */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Foto Sampul Profil (Cover Banner)
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Banner visual di bagian atas halaman profil perusahaan yang merefleksikan kegiatan lapangan.
               </p>
             </div>
@@ -944,41 +946,51 @@ export function EditCompanyProfilePageView({
             />
 
             {/* Cover Preview Box (16:5 ratio) */}
-            <div className="relative w-full h-44 sm:h-56 rounded-2xl border border-slate-200 overflow-hidden bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 flex items-center justify-center">
+            <div className="relative w-full h-44 sm:h-56 rounded-2xl border border-[#D9E8F9] overflow-hidden bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex items-center justify-center">
+              {/* Subtle watermark grid */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-[0.08]"
+                style={{
+                  backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+                  backgroundSize: "20px 20px",
+                }}
+              />
+
               {coverUrl ? (
                 <img
                   src={coverUrl}
                   alt="Cover Banner"
-                  className="w-full h-full object-cover opacity-90"
+                  className="w-full h-full object-cover opacity-90 relative z-10"
                 />
               ) : (
-                <div className="text-center text-slate-400 p-6">
-                  <Camera className="w-10 h-10 mx-auto mb-2 opacity-50 text-slate-400" />
-                  <p className="text-xs font-semibold text-slate-300">
+                <div className="text-center text-blue-100 p-6 relative z-10">
+                  <Camera className="w-10 h-10 mx-auto mb-2 opacity-70 text-white" />
+                  <p className="text-xs font-bold text-white">
                     Belum ada foto sampul profil yang diunggah
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-blue-100/80 mt-0.5">
                     Resolusi ideal: 1920 x 480 piksel
                   </p>
                 </div>
               )}
 
               {isUploadingCover && (
-                <div className="absolute inset-0 bg-slate-950/70 flex flex-col items-center justify-center text-white backdrop-blur-xs">
+                <div className="absolute inset-0 bg-[#0A2558]/80 z-20 flex flex-col items-center justify-center text-white backdrop-blur-xs">
                   <RefreshCw className="w-6 h-6 animate-spin" />
                   <span className="text-xs font-bold mt-2">Mengunggah Foto Sampul...</span>
                 </div>
               )}
 
               {/* Action Overlay */}
-              <div className="absolute bottom-3 right-3 flex items-center gap-2">
+              <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => coverInputRef.current?.click()}
                   disabled={isUploadingCover}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-[#0A2558] backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-[#D9E8F9]"
                 >
-                  <Camera className="w-3.5 h-3.5" />
+                  <Camera className="w-3.5 h-3.5 text-[#1067A9]" />
                   <span>{coverUrl ? "Ganti Foto Sampul" : "Unggah Sampul"}</span>
                 </button>
 
@@ -986,7 +998,7 @@ export function EditCompanyProfilePageView({
                   <button
                     type="button"
                     onClick={() => setCoverUrl("")}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-rose-600 backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white text-rose-600 backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-rose-200"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Hapus</span>
@@ -995,7 +1007,7 @@ export function EditCompanyProfilePageView({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-[#47464F] leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-blue-50/50 border border-[#D9E8F9] text-xs text-slate-700 leading-relaxed">
               <strong>Saran Visual:</strong> Gunakan foto aktivitas nyata CSR di lapangan (kegiatan penanaman pohon, pelatihan UMKM warga, atau peresmian sarana) dengan pencahayaan baik dan rasio horizontal lebar.
             </div>
           </div>
@@ -1006,14 +1018,14 @@ export function EditCompanyProfilePageView({
       {/* TAB 3: KOMITMEN CSR */}
       {/* ========================================================================= */}
       {activeCategory === "csr" && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
           {/* Visi ESG & Komitmen */}
           <div className="space-y-3">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Visi Keberlanjutan & Komitmen ESG
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Pernyataan arah kebijakan CSR dan kontribusi terhadap tujuan pembangunan berkelanjutan (SDGs).
               </p>
             </div>
@@ -1024,23 +1036,23 @@ export function EditCompanyProfilePageView({
                 value={csrVision}
                 onChange={(e) => setCsrVision(e.target.value)}
                 placeholder="Contoh: Kami berkomitmen mengintegrasikan prinsip Environmental, Social, and Governance (ESG) dalam seluruh rantai nilai bisnis, berfokus pada kemandirian ekonomi masyarakat sekitar dan perlindungan ekosistem alami..."
-                className="w-full p-3.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[#181343] placeholder:text-[#94A3B8] focus:bg-white focus:border-[#181343] focus:ring-2 focus:ring-[#181343]/15 transition-all outline-none leading-relaxed"
+                className="w-full p-3.5 text-xs sm:text-sm bg-white border border-[#D9E8F9] hover:border-blue-300 rounded-xl text-[#0A2558] placeholder:text-slate-400 focus:bg-white focus:border-[#1067A9] focus:ring-2 focus:ring-[#1067A9]/20 transition-all outline-none leading-relaxed shadow-2xs"
               />
-              <span className="text-[11px] text-[#64748B] mt-1.5 block">
+              <span className="text-[11px] text-slate-500 mt-1.5 block">
                 Visi ini akan ditampilkan secara menonjol pada tab profil publik perusahaan.
               </span>
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Pilar Prioritas CSR */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Pilar Prioritas Program CSR Organisasi
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Pilih bidang fokus yang menjadi target utama alokasi dana dan inisiatif program perusahaan Anda.
               </p>
             </div>
@@ -1054,24 +1066,24 @@ export function EditCompanyProfilePageView({
                     onClick={() => togglePillar(pillar.id)}
                     className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
                       isSelected
-                        ? "border-[#181343] bg-[#F4F3FA]"
-                        : "border-[#E5E7EB] bg-white hover:border-[#CBD5E1]"
+                        ? "border-[#1067A9] bg-blue-50/60 shadow-2xs"
+                        : "border-[#D9E8F9] bg-white hover:border-blue-300 hover:bg-slate-50/50"
                     }`}
                   >
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 border ${
                         isSelected
-                          ? "bg-[#181343] border-[#181343] text-white"
+                          ? "bg-gradient-to-r from-[#1067A9] to-[#0E60A1] border-[#1067A9] text-white"
                           : "border-slate-300 bg-white"
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-xs sm:text-sm text-[#181343]">
+                      <h4 className="font-bold text-xs sm:text-sm text-[#0A2558]">
                         {pillar.label}
                       </h4>
-                      <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
+                      <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
                         {pillar.desc}
                       </p>
                     </div>
@@ -1081,16 +1093,16 @@ export function EditCompanyProfilePageView({
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Tim Pengelola & PIC CSR */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   Tim Pengelola & Penanggung Jawab (PIC) CSR
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Kontak person perwakilan perusahaan untuk koordinasi teknis dengan mitra pelaksana.
                 </p>
               </div>
@@ -1099,22 +1111,22 @@ export function EditCompanyProfilePageView({
                 variant="outline"
                 size="sm"
                 onClick={handleAddLeader}
-                leftIcon={<Plus className="w-3.5 h-3.5" />}
-                className="font-semibold text-xs rounded-xl border-[#CBD5E1] hover:bg-slate-50 cursor-pointer"
+                leftIcon={<Plus className="w-3.5 h-3.5 text-[#1067A9]" />}
+                className="font-semibold text-xs rounded-xl border-[#D9E8F9] text-[#0A2558] hover:bg-blue-50/70 hover:border-blue-300 cursor-pointer shadow-2xs"
               >
                 Tambah PIC
               </Button>
             </div>
 
             {csrLeaders.length === 0 ? (
-              <div className="py-8 text-center rounded-xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] space-y-2">
-                <p className="text-xs text-[#64748B] font-medium">
+              <div className="py-8 text-center rounded-xl border border-dashed border-[#D9E8F9] bg-blue-50/20 space-y-2">
+                <p className="text-xs text-slate-500 font-medium">
                   Belum ada kontak PIC yang dicantumkan.
                 </p>
                 <button
                   type="button"
                   onClick={handleAddLeader}
-                  className="text-xs font-semibold text-[#047857] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#1067A9] hover:underline cursor-pointer"
                 >
                   + Tambah Kontak PIC Pertama
                 </button>
@@ -1124,10 +1136,10 @@ export function EditCompanyProfilePageView({
                 {csrLeaders.map((leader, idx) => (
                   <div
                     key={leader.id || idx}
-                    className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-3 relative"
+                    className="p-4 rounded-xl border border-[#D9E8F9] bg-blue-50/20 space-y-3 relative"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#181343]">
+                      <span className="text-xs font-bold text-[#0A2558]">
                         Kontak PIC #{idx + 1}
                       </span>
                       <button
@@ -1142,7 +1154,7 @@ export function EditCompanyProfilePageView({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
-                        <label className="font-semibold text-[#181343] block mb-1">
+                        <label className="font-semibold text-[#0A2558] block mb-1">
                           Nama Lengkap & Gelar
                         </label>
                         <input
@@ -1155,7 +1167,7 @@ export function EditCompanyProfilePageView({
                       </div>
 
                       <div>
-                        <label className="font-semibold text-[#181343] block mb-1">
+                        <label className="font-semibold text-[#0A2558] block mb-1">
                           Jabatan / Peran
                         </label>
                         <input
@@ -1168,7 +1180,7 @@ export function EditCompanyProfilePageView({
                       </div>
 
                       <div>
-                        <label className="font-semibold text-[#181343] block mb-1">
+                        <label className="font-semibold text-[#0A2558] block mb-1">
                           Email Kerja
                         </label>
                         <input
@@ -1181,7 +1193,7 @@ export function EditCompanyProfilePageView({
                       </div>
 
                       <div>
-                        <label className="font-semibold text-[#181343] block mb-1">
+                        <label className="font-semibold text-[#0A2558] block mb-1">
                           Nomor Telepon / WhatsApp
                         </label>
                         <input
@@ -1205,7 +1217,7 @@ export function EditCompanyProfilePageView({
       {/* TAB 4: LEGALITAS & DOKUMEN */}
       {/* ========================================================================= */}
       {activeCategory === "legal" && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] p-6 sm:p-8 shadow-2xs space-y-6 animate-in fade-in duration-150">
           {/* Notice Box: Re-verification Warning */}
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-amber-900">
@@ -1220,10 +1232,10 @@ export function EditCompanyProfilePageView({
           {/* NIB & NPWP Card */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Nomor Legalitas & Wajib Pajak Badan Usaha
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Data legalitas badan usaha resmi Republik Indonesia yang terdaftar di OSS dan Ditjen Pajak.
               </p>
             </div>
@@ -1231,9 +1243,9 @@ export function EditCompanyProfilePageView({
             <div className="space-y-4 pt-1 text-xs sm:text-sm">
               {/* NIB */}
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center justify-between">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center justify-between">
                   <span>Nomor Induk Berusaha (NIB OSS)</span>
-                  <span className="text-[11px] font-normal text-[#64748B]">13 digit nomor resmi</span>
+                  <span className="text-[11px] font-normal text-slate-500">13 digit nomor resmi</span>
                 </label>
                 <input
                   type="text"
@@ -1246,9 +1258,9 @@ export function EditCompanyProfilePageView({
 
               {/* NPWP */}
               <div>
-                <label className="text-[13px] font-semibold text-[#181343] block mb-1.5 flex items-center justify-between">
+                <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center justify-between">
                   <span>NPWP Badan Usaha</span>
-                  <span className="text-[11px] font-normal text-[#64748B]">Nomor Pokok Wajib Pajak</span>
+                  <span className="text-[11px] font-normal text-slate-500">Nomor Pokok Wajib Pajak</span>
                 </label>
                 <input
                   type="text"
@@ -1261,15 +1273,15 @@ export function EditCompanyProfilePageView({
             </div>
           </div>
 
-          <div className="border-t border-slate-100" />
+          <div className="border-t border-[#D9E8F9]/70" />
 
           {/* Laporan Keberlanjutan PDF */}
           <div className="space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Laporan Keberlanjutan Resmi (Sustainability Report PDF)
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Laporan tahunan resmi yang memuat rekam jejak dampak sosial, tata kelola lingkungan, dan transparansi penyaluran dana CSR.
               </p>
             </div>
@@ -1283,20 +1295,20 @@ export function EditCompanyProfilePageView({
             />
 
             {sustainabilityReportUrl ? (
-              <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-[#1067A9] to-[#0E60A1] text-white flex items-center justify-center shrink-0 shadow-xs">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="font-bold text-xs sm:text-sm text-[#181343] block truncate">
+                    <span className="font-bold text-xs sm:text-sm text-[#0A2558] block truncate">
                       Dokumen Laporan Keberlanjutan (PDF)
                     </span>
                     <a
                       href={sustainabilityReportUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-semibold text-emerald-700 hover:underline flex items-center gap-1"
+                      className="text-[11px] font-semibold text-[#1067A9] hover:underline flex items-center gap-1"
                     >
                       <span>Buka / Pratinjau Dokumen</span>
                       <ExternalLink className="w-3 h-3" />
@@ -1311,7 +1323,7 @@ export function EditCompanyProfilePageView({
                     size="sm"
                     onClick={() => reportInputRef.current?.click()}
                     disabled={isUploadingReport}
-                    className="text-xs h-8 px-3 rounded-lg"
+                    className="text-xs h-8 px-3 rounded-lg border-[#D9E8F9] text-[#0A2558] hover:bg-blue-50/70"
                   >
                     Ganti PDF
                   </Button>
@@ -1328,20 +1340,20 @@ export function EditCompanyProfilePageView({
             ) : (
               <div
                 onClick={() => reportInputRef.current?.click()}
-                className="py-10 px-6 rounded-2xl border-2 border-dashed border-[#E2E8F0] hover:border-emerald-400 bg-[#F8FAFC] hover:bg-emerald-50/20 text-center space-y-2 cursor-pointer transition-all"
+                className="py-10 px-6 rounded-2xl border-2 border-dashed border-[#D9E8F9] hover:border-[#1067A9] bg-blue-50/20 hover:bg-blue-50/40 text-center space-y-2 cursor-pointer transition-all"
               >
-                <div className="w-12 h-12 rounded-2xl bg-white border border-[#E2E8F0] text-slate-400 flex items-center justify-center mx-auto shadow-2xs">
+                <div className="w-12 h-12 rounded-2xl bg-white border border-[#D9E8F9] text-[#1067A9] flex items-center justify-center mx-auto shadow-2xs">
                   {isUploadingReport ? (
-                    <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                    <RefreshCw className="w-5 h-5 animate-spin text-[#1067A9]" />
                   ) : (
-                    <Upload className="w-5 h-5 text-emerald-600" />
+                    <Upload className="w-5 h-5 text-[#1067A9]" />
                   )}
                 </div>
                 <div>
-                  <span className="text-xs sm:text-sm font-bold text-[#181343] block">
+                  <span className="text-xs sm:text-sm font-bold text-[#0A2558] block">
                     {isUploadingReport ? "Mengunggah Dokumen PDF..." : "Pilih atau Unggah Dokumen PDF Laporan"}
                   </span>
-                  <span className="text-xs text-[#64748B] mt-0.5 block">
+                  <span className="text-xs text-slate-500 mt-0.5 block">
                     Format PDF resmi. Ukuran berkas maksimal 10MB.
                   </span>
                 </div>
@@ -1356,7 +1368,7 @@ export function EditCompanyProfilePageView({
       {/* ========================================================================= */}
       {/* STICKY BOTTOM ACTION BAR */}
       {/* ========================================================================= */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3.5 px-4 sm:px-8 shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#D9E8F9] py-3.5 px-4 sm:px-8 shadow-lg">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Change status */}
           <div className="flex items-center gap-2">
@@ -1366,8 +1378,8 @@ export function EditCompanyProfilePageView({
                 <span>Ada perubahan yang belum disimpan</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B] font-medium">
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+                <Check className="w-3.5 h-3.5 text-[#1067A9]" />
                 <span>Semua data telah sinkron</span>
               </span>
             )}
@@ -1379,7 +1391,7 @@ export function EditCompanyProfilePageView({
               type="button"
               onClick={handleAttemptBack}
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-white border border-[#E5E7EB] text-[#181343] hover:bg-slate-50 transition-colors text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-white border border-[#D9E8F9] text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558] hover:border-blue-300 transition-colors text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               Batal
             </button>
@@ -1388,7 +1400,7 @@ export function EditCompanyProfilePageView({
               type="button"
               onClick={() => handleSubmit()}
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center h-10 px-6 rounded-xl bg-[#181343] hover:bg-[#211B58] text-white transition-all text-xs sm:text-sm font-bold shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center h-10 px-6 rounded-xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] hover:opacity-95 text-white transition-all text-xs sm:text-sm font-bold shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -1408,13 +1420,13 @@ export function EditCompanyProfilePageView({
       {/* ========================================================================= */}
       {isDiscardModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
+          <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
 
             <div className="text-center space-y-1">
-              <h3 className="text-base font-black text-slate-900">
+              <h3 className="text-base font-black text-[#0A2558]">
                 Buang Perubahan Profil?
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
@@ -1426,7 +1438,7 @@ export function EditCompanyProfilePageView({
               <button
                 type="button"
                 onClick={() => setIsDiscardModalOpen(false)}
-                className="flex-1 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                className="flex-1 h-11 rounded-xl bg-white border border-[#D9E8F9] hover:bg-blue-50/60 text-[#0A2558] hover:border-blue-300 text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-2xs"
               >
                 Tetap di Halaman Ini
               </button>
@@ -1437,7 +1449,7 @@ export function EditCompanyProfilePageView({
                   setIsDiscardModalOpen(false);
                   onBack();
                 }}
-                className="flex-1 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                className="flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-2xs"
               >
                 Ya, Buang Perubahan
               </button>

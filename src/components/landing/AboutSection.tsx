@@ -249,18 +249,18 @@ export function AboutSection() {
                   type="button"
                   onClick={() => scrollToCard(Math.max(0, activeIndex - 1))}
                   disabled={activeIndex === 0}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-200 bg-white text-slate-700 hover:text-[#1765F5] hover:border-[#1765F5] hover:bg-[#F0F7FF] flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-slate-200 bg-white text-slate-700 hover:text-[#0E60A1] hover:border-[#0E60A1] hover:bg-[#F0F7FF] flex items-center justify-center transition-all shadow-xs active:scale-95 cursor-pointer disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed"
                   aria-label="Poin Sebelumnya (Ke Atas)"
                 >
                   <ArrowUp className="w-4 h-4 stroke-[2.2]" />
                 </button>
 
-                {/* Panah Bawah (Selalu Tombol Biru) */}
+                {/* Panah Bawah (Tombol Biru Solid Tanpa Gradasi - seragam dengan dashboard) */}
                 <button
                   type="button"
                   onClick={() => scrollToCard(Math.min(BENEFIT_POINTS.length - 1, activeIndex + 1))}
                   disabled={activeIndex === BENEFIT_POINTS.length - 1}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] text-white flex items-center justify-center shadow-md shadow-[#1765F5]/25 hover:brightness-110 transition-all active:scale-95 cursor-pointer disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0E60A1] hover:bg-[#0D5B99] text-white flex items-center justify-center shadow-md shadow-[#0E60A1]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none"
                   aria-label="Poin Berikutnya (Ke Bawah)"
                 >
                   <ArrowDown className="w-4 h-4 stroke-[2.2]" />

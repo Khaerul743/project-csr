@@ -222,9 +222,9 @@ export function EsgSustainabilityReportTab({
       )}
 
       {/* Header Navigasi & Aksi Laporan */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB] print:hidden">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#D9E8F9] print:hidden">
         <div className="space-y-1">
-          <h3 className="text-lg font-bold text-[#181343] tracking-tight">
+          <h3 className="text-lg font-bold text-[#0A2558] tracking-tight">
             Laporan Keberlanjutan &amp; Dampak ESG
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed">
@@ -242,12 +242,12 @@ export function EsgSustainabilityReportTab({
                 onClick={handleCopySummary}
                 leftIcon={
                   isCopied ? (
-                    <CheckCheck className="w-3.5 h-3.5 text-[#181343]" />
+                    <CheckCheck className="w-3.5 h-3.5 text-[#10519B]" />
                   ) : (
                     <Copy className="w-3.5 h-3.5 text-slate-600" />
                   )
                 }
-                className="text-xs font-semibold cursor-pointer"
+                className="text-xs font-semibold cursor-pointer border-[#D9E8F9] text-[#0A2558] hover:bg-blue-50/60 hover:text-[#10519B]"
               >
                 {isCopied ? "Tersalin!" : "Salin Ringkasan"}
               </Button>
@@ -257,8 +257,8 @@ export function EsgSustainabilityReportTab({
                 variant="outline"
                 size="sm"
                 onClick={handlePrint}
-                leftIcon={<Printer className="w-3.5 h-3.5 text-[#181343]" />}
-                className="text-xs font-semibold cursor-pointer"
+                leftIcon={<Printer className="w-3.5 h-3.5 text-[#10519B]" />}
+                className="text-xs font-semibold cursor-pointer border-[#D9E8F9] text-[#0A2558] hover:bg-blue-50/60 hover:text-[#10519B]"
               >
                 Cetak / PDF Resmi
               </Button>
@@ -290,13 +290,13 @@ export function EsgSustainabilityReportTab({
 
       {/* STATE KOSONG (JIKA BELUM DISINTESIS) */}
       {!report && !isGenerating && (
-        <div className="p-8 sm:p-10 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-6">
+        <div className="p-8 sm:p-10 rounded-2xl bg-white border border-[#D9E8F9] shadow-xs space-y-6">
           <div className="max-w-4xl mx-auto space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-slate-50 text-[#181343] mx-auto flex items-center justify-center border border-slate-200 shadow-2xs">
-              <Sparkles className="w-7 h-7 text-[#181343]" />
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#10519B] mx-auto flex items-center justify-center border border-blue-200/80 shadow-2xs">
+              <Sparkles className="w-7 h-7 text-[#10519B]" />
             </div>
 
-            <h4 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight text-center">
+            <h4 className="text-lg sm:text-xl font-bold text-[#0A2558] tracking-tight text-center">
               Sintesis Laporan Keberlanjutan Belum Dibuat
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify [text-align-last:left] break-words">
@@ -306,11 +306,11 @@ export function EsgSustainabilityReportTab({
 
           {/* 3 Sumber Data Riil yang Diagregasi */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 max-w-4xl mx-auto pt-2">
-            <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center">
-                <Leaf className="w-4 h-4 text-[#181343]" />
+            <div className="p-4 rounded-xl bg-slate-50/80 border border-[#D9E8F9] space-y-2">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center border border-blue-200/60">
+                <Leaf className="w-4 h-4 text-[#10519B]" />
               </div>
-              <h5 className="font-bold text-xs text-slate-900">
+              <h5 className="font-bold text-xs text-[#0A2558]">
                 1. Pemetaan 3 Pilar ESG
               </h5>
               <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -318,11 +318,11 @@ export function EsgSustainabilityReportTab({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center">
-                <Globe className="w-4 h-4 text-[#181343]" />
+            <div className="p-4 rounded-xl bg-slate-50/80 border border-[#D9E8F9] space-y-2">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center border border-blue-200/60">
+                <Globe className="w-4 h-4 text-[#10519B]" />
               </div>
-              <h5 className="font-bold text-xs text-slate-900">
+              <h5 className="font-bold text-xs text-[#0A2558]">
                 2. Target 17 UN SDGs
               </h5>
               <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -330,11 +330,11 @@ export function EsgSustainabilityReportTab({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center">
-                <FileSpreadsheet className="w-4 h-4 text-[#181343]" />
+            <div className="p-4 rounded-xl bg-slate-50/80 border border-[#D9E8F9] space-y-2">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center border border-blue-200/60">
+                <FileSpreadsheet className="w-4 h-4 text-[#10519B]" />
               </div>
-              <h5 className="font-bold text-xs text-slate-900">
+              <h5 className="font-bold text-xs text-[#0A2558]">
                 3. Audit Kuitansi &amp; Warga
               </h5>
               <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -375,7 +375,7 @@ export function EsgSustainabilityReportTab({
         <div className="p-10 rounded-2xl bg-white border border-slate-200/90 shadow-xs text-center space-y-4">
           <div className="w-12 h-12 rounded-full border-3 border-emerald-600 border-t-transparent animate-spin mx-auto" />
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h4 className="text-base font-extrabold text-[#181343]">
+            <h4 className="text-base font-bold text-[#0A2558]">
               Sedang Mengompilasi Laporan Dampak ESG...
             </h4>
             <p className="text-xs text-slate-500 leading-relaxed">
@@ -410,76 +410,76 @@ export function EsgSustainabilityReportTab({
           </div>
 
           {/* 1. HERO BANNER: SKOR ESG & RINGKASAN EKSEKUTIF */}
-          <div className="p-6 sm:p-7 rounded-2xl bg-[#181343] text-white shadow-sm border border-slate-800 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 pb-5 border-b border-white/10">
+          <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#D9E8F9] shadow-xs space-y-6">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 pb-5 border-b border-[#D9E8F9]">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 uppercase tracking-wider">
-                    <Sparkles className="w-3 h-3" />
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#10519B] border border-blue-200/80 flex items-center gap-1.5 uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3 text-[#10519B]" />
                     Sintesis Keberlanjutan Resmi
                   </span>
                   {generatedAt && (
-                    <span className="text-xs text-slate-300 flex items-center gap-1">
+                    <span className="text-xs text-slate-500 flex items-center gap-1">
                       <Clock className="w-3 h-3 text-slate-400" />
                       Disusun pada {formatDate(generatedAt)}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug">
+                <h3 className="text-lg sm:text-2xl font-bold text-[#0A2558] tracking-tight leading-snug">
                   {program.title}
                 </h3>
 
-                <div className="flex flex-wrap items-center gap-y-1 gap-x-2 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center gap-y-1 gap-x-2 text-xs text-slate-500">
                   <span>
-                    Sponsor: <strong className="text-white">{program.companyName || "Perusahaan"}</strong>
+                    Sponsor: <strong className="text-[#0A2558]">{program.companyName || "Perusahaan"}</strong>
                   </span>
                   <span>&bull;</span>
                   <span>
-                    Mitra: <strong className="text-white">{program.partnerName || "Mitra Pelaksana"}</strong>
+                    Mitra: <strong className="text-[#0A2558]">{program.partnerName || "Mitra Pelaksana"}</strong>
                   </span>
                   <span>&bull;</span>
                   <span>
-                    Lokasi: <strong className="text-white">{program.targetCity || "Nasional"}</strong>
+                    Lokasi: <strong className="text-[#0A2558]">{program.targetCity || "Nasional"}</strong>
                   </span>
                 </div>
               </div>
 
               {/* Skor Terpadu Performa ESG */}
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center gap-4 shrink-0 shadow-inner">
+              <div className="p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex items-center gap-4 shrink-0 shadow-2xs">
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-bold text-slate-300 tracking-wider block">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
                     Indeks Performa ESG
                   </span>
-                  <div className="text-3xl font-black text-emerald-400">
+                  <div className="text-3xl font-black text-emerald-600">
                     {report.metrics.overallEsgScore}
                     <span className="text-xs font-bold text-slate-400">/100</span>
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-black text-lg border border-emerald-500/30 shrink-0">
-                  <Award className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-lg border border-emerald-200/80 shrink-0">
+                  <Award className="w-6 h-6 text-emerald-600" />
                 </div>
               </div>
             </div>
 
             {/* Narasi Ringkasan Eksekutif */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-[#10519B] uppercase tracking-wider block">
                 Ringkasan Eksekutif Direksi
               </span>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal bg-[#F8FAFD] p-4 rounded-xl border border-[#D9E8F9]">
                 "{report.executiveSummary}"
               </p>
             </div>
 
             {/* Highlight Keberhasilan Utama */}
-            <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-start gap-3 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 flex items-start gap-3 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <span className="font-extrabold text-emerald-300 block">
+                <span className="font-bold text-emerald-900 block">
                   Nilai Keberhasilan Paling Menonjol:
                 </span>
-                <p className="text-slate-200 leading-relaxed">
+                <p className="text-emerald-800 leading-relaxed">
                   {report.programHighlight}
                 </p>
               </div>
@@ -487,14 +487,14 @@ export function EsgSustainabilityReportTab({
           </div>
 
           {/* 2. PENYELARASAN TARGET SDG (UN SUSTAINABLE DEVELOPMENT GOALS) */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#D9E8F9] shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center border border-blue-200/80">
                   <Globe className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-extrabold text-[#181343]">
+                  <h4 className="text-sm font-bold text-[#0A2558]">
                     Penyelarasan UN Sustainable Development Goals (SDGs)
                   </h4>
                   <p className="text-[11px] text-slate-500">
@@ -616,8 +616,8 @@ export function EsgSustainabilityReportTab({
             {/* Governance Pillar */}
             <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 shadow-xs space-y-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#181343] text-white flex items-center justify-center shadow-xs shrink-0">
-                  <ShieldCheck className="w-4 h-4 text-teal-300" />
+                <div className="w-8 h-8 rounded-lg bg-[#10519B] text-white flex items-center justify-center shadow-xs shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h5 className="font-extrabold text-indigo-950 text-sm">
@@ -635,9 +635,9 @@ export function EsgSustainabilityReportTab({
           </div>
 
           {/* 4. SCORECARDS METRIK DAMPAK KUANTITATIF */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#D9E8F9] shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-extrabold text-[#181343] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                 Metrik Efisiensi &amp; Capaian Kuantitatif Lapangan
               </h4>
               <span className="text-[11px] text-slate-500">
@@ -647,14 +647,14 @@ export function EsgSustainabilityReportTab({
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {/* Metrik 1: Jiwa Penerima */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+              <div className="p-4 rounded-xl bg-slate-50 border border-[#D9E8F9] space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
                   <span className="text-[10px] font-bold uppercase tracking-wider">
                     Penerima Manfaat
                   </span>
-                  <Users className="w-3.5 h-3.5 text-slate-400" />
+                  <Users className="w-3.5 h-3.5 text-[#10519B]" />
                 </div>
-                <p className="text-xl font-black text-[#181343]">
+                <p className="text-xl font-black text-[#0A2558]">
                   {report.metrics.beneficiariesReached.toLocaleString("id-ID")}{" "}
                   <span className="text-xs font-semibold text-slate-500">Jiwa</span>
                 </p>
@@ -662,28 +662,28 @@ export function EsgSustainabilityReportTab({
               </div>
 
               {/* Metrik 2: Biaya per Jiwa */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+              <div className="p-4 rounded-xl bg-slate-50 border border-[#D9E8F9] space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
                   <span className="text-[10px] font-bold uppercase tracking-wider">
                     Biaya per Jiwa
                   </span>
-                  <Coins className="w-3.5 h-3.5 text-slate-400" />
+                  <Coins className="w-3.5 h-3.5 text-[#10519B]" />
                 </div>
-                <p className="text-base font-black text-[#181343] truncate">
+                <p className="text-base font-black text-[#0A2558] truncate">
                   {report.metrics.costPerBeneficiaryFormatted}
                 </p>
                 <p className="text-[10px] text-slate-500">Rasio efisiensi serapan</p>
               </div>
 
               {/* Metrik 3: Kepuasan Warga */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+              <div className="p-4 rounded-xl bg-slate-50 border border-[#D9E8F9] space-y-1">
                 <div className="flex items-center justify-between text-slate-500">
                   <span className="text-[10px] font-bold uppercase tracking-wider">
                     Indeks Kepuasan
                   </span>
-                  <Award className="w-3.5 h-3.5 text-[#181343]" />
+                  <Award className="w-3.5 h-3.5 text-[#10519B]" />
                 </div>
-                <p className="text-xl font-black text-[#181343]">
+                <p className="text-xl font-black text-[#0A2558]">
                   {report.metrics.beneficiarySatisfactionScore}%
                 </p>
                 <p className="text-[10px] text-slate-500 font-semibold">Ulasan warga positif</p>
@@ -760,9 +760,9 @@ export function EsgSustainabilityReportTab({
             </div>
 
             {/* Rekomendasi Keberlanjutan */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                <TrendingUp className="w-4 h-4 text-[#181343] shrink-0" />
+            <div className="p-5 rounded-2xl bg-slate-50 border border-[#D9E8F9] space-y-3">
+              <div className="flex items-center gap-2 text-[#0A2558] font-bold text-xs uppercase tracking-wider">
+                <TrendingUp className="w-4 h-4 text-[#10519B] shrink-0" />
                 <span>Rekomendasi Strategis Lanjutan</span>
               </div>
               <ul className="space-y-2 text-xs text-slate-700">

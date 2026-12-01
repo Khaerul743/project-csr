@@ -114,7 +114,7 @@ export function Sidebar({
           },
           {
             id: "partner-performance" as CompanyNavMenu,
-            label: "Kinerja Mitra",
+            label: "Evaluasi Kinerja Mitra",
             icon: Award,
           },
           {
@@ -139,7 +139,7 @@ export function Sidebar({
           },
           {
             id: "partners" as CompanyNavMenu,
-            label: "Direktori Mitra",
+            label: "Eksplorasi Mitra",
             icon: HeartHandshake,
           },
         ],
@@ -241,7 +241,7 @@ export function Sidebar({
           },
           {
             id: "partner-performance" as CompanyNavMenu,
-            label: "Kinerja Mitra",
+            label: "Evaluasi Kinerja Mitra",
             icon: Award,
           },
           {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   Star,
   Building2,
@@ -16,6 +17,7 @@ import {
   Calendar,
   Image as ImageIcon,
   ChevronDown,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProgramReviewResponse } from "@/modules/reviews/review.interface";
@@ -88,6 +90,27 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
 
   // Photo lightbox
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && previewPhoto) {
+        setPreviewPhoto(null);
+      }
+    };
+    if (previewPhoto) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [previewPhoto]);
 
   const fetchProgramData = async () => {
     setLoading(true);
@@ -185,20 +208,20 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F9F9FB] flex items-center justify-center p-4 font-sans relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-b from-[#FFFFFF] via-[#F4F8FD] to-[#DCEBF8] flex items-center justify-center p-4 font-sans relative overflow-hidden">
         {/* Pola titik latar khas SIPENA */}
         <div
           aria-hidden="true"
           className="fixed inset-0 pointer-events-none z-0"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(24, 19, 67, 0.12) 1.25px, transparent 1.25px), radial-gradient(rgba(24, 19, 67, 0.08) 1.25px, transparent 1.25px)",
+              "radial-gradient(rgba(16, 81, 155, 0.07) 1.25px, transparent 1.25px), radial-gradient(rgba(16, 81, 155, 0.04) 1.25px, transparent 1.25px)",
             backgroundSize: "32px 32px",
             backgroundPosition: "0 0, 16px 16px",
           }}
         />
         <div className="flex flex-col items-center gap-3 relative z-10">
-          <div className="w-8 h-8 border-3 border-[#181343] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-3 border-[#10519B] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-semibold text-slate-600">
             Memuat formulir survei masyarakat...
           </p>
@@ -209,27 +232,27 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
 
   if (fetchError || !data) {
     return (
-      <div className="min-h-screen bg-[#F9F9FB] flex items-center justify-center p-4 font-sans relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-b from-[#FFFFFF] via-[#F4F8FD] to-[#DCEBF8] flex items-center justify-center p-4 font-sans relative overflow-hidden">
         {/* Pola titik latar khas SIPENA */}
         <div
           aria-hidden="true"
           className="fixed inset-0 pointer-events-none z-0"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(24, 19, 67, 0.12) 1.25px, transparent 1.25px), radial-gradient(rgba(24, 19, 67, 0.08) 1.25px, transparent 1.25px)",
+              "radial-gradient(rgba(16, 81, 155, 0.07) 1.25px, transparent 1.25px), radial-gradient(rgba(16, 81, 155, 0.04) 1.25px, transparent 1.25px)",
             backgroundSize: "32px 32px",
             backgroundPosition: "0 0, 16px 16px",
           }}
         />
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 border border-slate-200/90 text-center shadow-xs relative z-10">
+        <div className="max-w-md w-full bg-white rounded-2xl p-8 border border-[#D9E8F9] text-center shadow-xs relative z-10">
           <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 mx-auto mb-4">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h2 className="text-base font-bold text-[#181343] mb-2">Program Tidak Ditemukan</h2>
+          <h2 className="text-base font-bold text-[#0A2558] mb-2">Program Tidak Ditemukan</h2>
           <p className="text-xs text-slate-500 mb-6">{fetchError}</p>
           <Button
             onClick={() => window.location.reload()}
-            className="w-full bg-[#181343] hover:bg-[#120e33] text-white font-semibold text-xs py-2.5 rounded-xl cursor-pointer"
+            className="w-full bg-[#10519B] hover:bg-[#0D427D] text-white font-semibold text-xs py-2.5 rounded-xl cursor-pointer"
           >
             Muat Ulang Halaman
           </Button>
@@ -246,29 +269,29 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
   const currentRatingInfo = RATING_LABELS[activeStar];
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] text-[#181343] pb-20 font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-[#FFFFFF] via-[#F4F8FD] to-[#DCEBF8] text-[#0A2558] pb-20 font-sans relative overflow-hidden">
       {/* Fixed Background Canvas: tetap diam/fixed di viewport saat halaman di-scroll */}
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       >
-        {/* Pola titik latar khas halaman auth SIPENA (login & register) */}
+        {/* Pola titik latar halus khas SIPENA dengan hint biru */}
         <div
           className="absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(rgba(24, 19, 67, 0.12) 1.25px, transparent 1.25px), radial-gradient(rgba(24, 19, 67, 0.08) 1.25px, transparent 1.25px)",
+              "radial-gradient(rgba(16, 81, 155, 0.07) 1.25px, transparent 1.25px), radial-gradient(rgba(16, 81, 155, 0.04) 1.25px, transparent 1.25px)",
             backgroundSize: "32px 32px",
             backgroundPosition: "0 0, 16px 16px",
           }}
         />
 
-        {/* Ambient glow mint & ice-blue sesuai token globals.css SIPENA */}
-        <div className="absolute -top-24 -right-16 w-[480px] h-[480px] rounded-full bg-[#EDF5FA] blur-[90px] opacity-90" />
-        <div className="absolute top-1/3 -left-20 w-[480px] h-[480px] rounded-full bg-[#EAF8F4] blur-[90px] opacity-90" />
-        <div className="absolute bottom-10 -right-20 w-[500px] h-[500px] rounded-full bg-[#EDF5FA] blur-[100px] opacity-80" />
+        {/* Ambient glow dengan aksen biru hint lembut */}
+        <div className="absolute -top-24 -right-16 w-[520px] h-[520px] rounded-full bg-[#D9E8F9] blur-[110px] opacity-70 pointer-events-none" />
+        <div className="absolute top-1/3 -left-20 w-[480px] h-[480px] rounded-full bg-[#E2EEF9] blur-[100px] opacity-75 pointer-events-none" />
+        <div className="absolute bottom-10 -right-20 w-[520px] h-[520px] rounded-full bg-[#CBE2F7] blur-[120px] opacity-60 pointer-events-none" />
 
-        {/* Aksen garis gelombang halus khas SIPENA pada sudut kanan atas */}
+        {/* Aksen garis gelombang halus bernuansa biru hint pada sudut kanan atas */}
         <div className="absolute -top-10 -right-10 w-[380px] sm:w-[500px] select-none opacity-80">
           <svg
             viewBox="0 0 700 280"
@@ -284,8 +307,8 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#181343" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#059669" stopOpacity="0.05" />
+                <stop offset="0%" stopColor="#10519B" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.05" />
               </linearGradient>
               <linearGradient
                 id="sipena-rev-hill-mid"
@@ -294,8 +317,8 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#181343" stopOpacity="0.06" />
+                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.10" />
+                <stop offset="100%" stopColor="#10519B" stopOpacity="0.05" />
               </linearGradient>
               <linearGradient
                 id="sipena-rev-wave-stroke"
@@ -304,9 +327,9 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.4" />
-                <stop offset="55%" stopColor="#181343" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0.1" />
+                <stop offset="0%" stopColor="#10519B" stopOpacity="0.35" />
+                <stop offset="55%" stopColor="#2563EB" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.15" />
               </linearGradient>
             </defs>
 
@@ -326,18 +349,18 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
             />
             <path
               d="M-20 220C115 182 240 218 360 250C475 280 580 266 690 288"
-              stroke="#181343"
-              strokeOpacity="0.2"
+              stroke="#10519B"
+              strokeOpacity="0.18"
               strokeWidth="1.5"
               strokeLinecap="round"
             />
-            <circle cx="148" cy="138" r="5" fill="#059669" fillOpacity="0.4" />
-            <circle cx="298" cy="176" r="4" fill="#181343" fillOpacity="0.3" />
-            <circle cx="445" cy="222" r="4.5" fill="#10B981" fillOpacity="0.4" />
+            <circle cx="148" cy="138" r="5" fill="#10519B" fillOpacity="0.25" />
+            <circle cx="298" cy="176" r="4" fill="#2563EB" fillOpacity="0.2" />
+            <circle cx="445" cy="222" r="4.5" fill="#60A5FA" fillOpacity="0.3" />
           </svg>
         </div>
 
-        {/* Aksen garis gelombang halus khas SIPENA pada sudut kiri bawah */}
+        {/* Aksen garis gelombang halus bernuansa biru hint pada sudut kiri bawah */}
         <div className="absolute bottom-0 left-0 w-[420px] sm:w-[620px] select-none">
           <svg
             viewBox="0 0 700 280"
@@ -353,8 +376,8 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#181343" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#059669" stopOpacity="0.05" />
+                <stop offset="0%" stopColor="#10519B" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.05" />
               </linearGradient>
               <linearGradient
                 id="sipena-rev-hill-mid-bottom"
@@ -363,8 +386,8 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#181343" stopOpacity="0.06" />
+                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.10" />
+                <stop offset="100%" stopColor="#10519B" stopOpacity="0.05" />
               </linearGradient>
               <linearGradient
                 id="sipena-rev-wave-stroke-bottom"
@@ -373,9 +396,9 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor="#059669" stopOpacity="0.4" />
-                <stop offset="55%" stopColor="#181343" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0.1" />
+                <stop offset="0%" stopColor="#10519B" stopOpacity="0.35" />
+                <stop offset="55%" stopColor="#2563EB" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.15" />
               </linearGradient>
             </defs>
 
@@ -395,14 +418,14 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
             />
             <path
               d="M-20 220C115 182 240 218 360 250C475 280 580 266 690 288"
-              stroke="#181343"
-              strokeOpacity="0.2"
+              stroke="#10519B"
+              strokeOpacity="0.18"
               strokeWidth="1.5"
               strokeLinecap="round"
             />
-            <circle cx="148" cy="138" r="5" fill="#059669" fillOpacity="0.4" />
-            <circle cx="298" cy="176" r="4" fill="#181343" fillOpacity="0.3" />
-            <circle cx="445" cy="222" r="4.5" fill="#10B981" fillOpacity="0.4" />
+            <circle cx="148" cy="138" r="5" fill="#10519B" fillOpacity="0.25" />
+            <circle cx="298" cy="176" r="4" fill="#2563EB" fillOpacity="0.2" />
+            <circle cx="445" cy="222" r="4.5" fill="#60A5FA" fillOpacity="0.3" />
           </svg>
         </div>
       </div>
@@ -411,14 +434,14 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
       <div className="pt-10 pb-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-10">
         <div className="flex flex-col items-center text-center">
           {/* Institutional Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-emerald-50 rounded-full border border-emerald-200/80 mb-4 shadow-2xs">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span className="text-xs font-bold text-emerald-800">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-blue-50/90 rounded-full border border-blue-200/80 mb-4 shadow-2xs">
+            <ShieldCheck className="w-4 h-4 text-[#10519B]" />
+            <span className="text-xs font-bold text-[#10519B]">
               SIPENA • Portal Aspirasi &amp; Penilaian Masyarakat
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#181343] max-w-2xl leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0A2558] max-w-2xl leading-tight">
             Suara &amp; Penilaian Masyarakat
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-xl mt-2.5 leading-relaxed">
@@ -426,32 +449,28 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
             Aspirasi Anda dicatat secara transparan untuk evaluasi pelaksanaan kegiatan di lapangan.
           </p>
 
-          {/* Program Card in Hero - Format Penuh Warna Biru Sesuai Referensi Pengguna */}
-          <div
-            className="mt-8 w-full bg-[#181343] border border-white/10 rounded-3xl p-6 sm:p-8 text-left shadow-lg text-white relative overflow-hidden"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px)",
-              backgroundSize: "16px 16px",
-            }}
-          >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+          {/* Program Card in Hero - Format Kartu Putih Bersih Khas SIPENA */}
+          <div className="mt-8 w-full bg-white/95 backdrop-blur-sm border border-[#D9E8F9] rounded-3xl p-6 sm:p-8 text-left shadow-sm relative overflow-hidden">
+            {/* Ambient blue hint di dalam kartu */}
+            <div className="absolute -top-16 -right-16 w-64 h-64 bg-blue-100/35 rounded-full blur-2xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#D9E8F9] pb-5">
               <div className="space-y-1.5 flex-1 pr-2">
-                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-[#10519B] uppercase tracking-wider block">
                   PROGRAM CSR
                 </span>
-                <h2 className="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                <h2 className="text-xl sm:text-2xl font-black text-[#0A2558] leading-snug">
                   {program.title.replace(/[\u2013\u2014]/g, "-")}
                 </h2>
-                <div className="flex items-center gap-3 text-xs text-slate-300 flex-wrap pt-1">
+                <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap pt-1">
                   {program.targetCity && (
-                    <span className="flex items-center gap-1 font-medium">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="flex items-center gap-1.5 font-medium text-slate-600">
+                      <MapPin className="w-3.5 h-3.5 text-[#10519B]" />
                       {program.targetCity}
                       {program.targetProvince ? `, ${program.targetProvince}` : ""}
                     </span>
                   )}
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#10519B] border border-blue-200/80 uppercase">
                     {program.focusArea}
                   </span>
                 </div>
@@ -460,12 +479,12 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
               {/* Status Badge */}
               <div className="shrink-0 self-start sm:self-center">
                 <span
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border inline-flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 shadow-2xs ${
                     program.status === "COMPLETED"
-                      ? "bg-emerald-950/80 text-emerald-300 border-emerald-500/40"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : program.status === "IN_PROGRESS"
-                      ? "bg-teal-950/80 text-teal-300 border-teal-500/40"
-                      : "bg-amber-950/80 text-amber-300 border-amber-500/40"
+                      ? "bg-blue-50 text-[#10519B] border-blue-200"
+                      : "bg-amber-50 text-amber-700 border-amber-200"
                   }`}
                 >
                   {program.status === "COMPLETED"
@@ -477,10 +496,10 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
               </div>
             </div>
 
-            {/* Stakeholders Banner - 2 Kolom Sejajar Sesuai Referensi Pengguna */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 text-xs">
-              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                <div className="w-11 h-11 rounded-full bg-white/10 border border-white/15 flex items-center justify-center font-bold text-white shrink-0 overflow-hidden text-xs shadow-2xs">
+            {/* Stakeholders Banner - 2 Kolom Sejajar */}
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 text-xs">
+              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50/80 border border-[#D9E8F9] shadow-2xs">
+                <div className="w-11 h-11 rounded-full bg-white border border-[#D9E8F9] flex items-center justify-center font-bold text-[#0A2558] shrink-0 overflow-hidden text-xs shadow-2xs">
                   {program.companyLogo ? (
                     <img
                       src={program.companyLogo}
@@ -495,14 +514,14 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                   <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                     PERUSAHAAN SPONSOR
                   </span>
-                  <strong className="text-white font-bold text-sm truncate block">
+                  <strong className="text-[#0A2558] font-bold text-sm truncate block">
                     {program.companyName || "Perusahaan Mitra"}
                   </strong>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                <div className="w-11 h-11 rounded-full bg-white border border-white/20 flex items-center justify-center font-bold text-[#181343] shrink-0 overflow-hidden text-xs shadow-2xs">
+              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50/80 border border-[#D9E8F9] shadow-2xs">
+                <div className="w-11 h-11 rounded-full bg-white border border-[#D9E8F9] flex items-center justify-center font-bold text-[#0A2558] shrink-0 overflow-hidden text-xs shadow-2xs">
                   {program.partnerLogo ? (
                     <img
                       src={program.partnerLogo}
@@ -517,7 +536,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                   <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                     MITRA PELAKSANA LAPANGAN
                   </span>
-                  <strong className="text-white font-bold text-sm truncate block">
+                  <strong className="text-[#0A2558] font-bold text-sm truncate block">
                     {program.partnerName || "Mitra Lapangan"}
                   </strong>
                 </div>
@@ -531,11 +550,11 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 space-y-6 relative z-10">
         {/* Guard for PLANNED or CANCELLED programs */}
         {!isAvailableForReview ? (
-          <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xs text-center space-y-3">
+          <div className="bg-white rounded-3xl p-8 border border-[#D9E8F9] shadow-xs text-center space-y-3">
             <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mx-auto">
               <AlertCircle className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-[#181343]">
+            <h3 className="text-lg font-bold text-[#0A2558]">
               Formulir Survei Belum Dibuka
             </h3>
             <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -545,12 +564,12 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
           </div>
         ) : isSubmitted ? (
           /* Submission Success State */
-          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/90 shadow-xs text-center space-y-5">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#D9E8F9] shadow-xs text-center space-y-5">
             <div className="w-16 h-16 rounded-3xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mx-auto shadow-2xs">
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-xl sm:text-2xl font-bold text-[#181343]">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#0A2558]">
                 Terima Kasih Atas Ulasan &amp; Aspirasi Anda
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -577,7 +596,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
               </Button>
               <a
                 href="#reviews-feed"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-[#181343] hover:bg-[#120e33] text-white shadow-xs transition-all cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold bg-[#10519B] hover:bg-[#0D427D] text-white shadow-xs transition-all cursor-pointer"
               >
                 Lihat Suara Warga Lainnya
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
@@ -586,15 +605,15 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
           </div>
         ) : (
           /* Review Submission Form */
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-10">
+          <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-xs p-6 sm:p-10">
             <div className="border-b border-slate-100 pb-5 mb-8">
-              <div className="flex items-center gap-2 text-emerald-600 mb-1">
+              <div className="flex items-center gap-2 text-[#10519B] mb-1">
                 <ShieldCheck className="w-4 h-4" />
                 <span className="text-xs font-bold uppercase tracking-wider">
                   Formulir Penilaian Masyarakat
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-[#181343]">
+              <h3 className="text-xl font-bold text-[#0A2558]">
                 Bagikan Kesan &amp; Kepuasan Anda
               </h3>
               <p className="text-xs text-slate-500 mt-1">
@@ -658,7 +677,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                     value={reviewerName}
                     onChange={(e) => setReviewerName(e.target.value)}
                     placeholder="Contoh: Pak Budi Santoso / Ibu Siti"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#181343]/20 focus:border-[#181343] transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-all"
                   />
                   <p className="text-[11px] text-slate-400">
                     Boleh mencantumkan inisial jika ingin lebih privat
@@ -676,7 +695,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                     value={reviewerCity}
                     onChange={(e) => setReviewerCity(e.target.value)}
                     placeholder="Contoh: Kel. Sukamaju, Karawang"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#181343]/20 focus:border-[#181343] transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-all"
                   />
                 </div>
               </div>
@@ -695,7 +714,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                     required
                     value={reviewerRole}
                     onChange={(e) => setReviewerRole(e.target.value)}
-                    className="w-full appearance-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#181343]/20 focus:border-[#181343] transition-all cursor-pointer"
+                    className="w-full appearance-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-all cursor-pointer"
                   >
                     {PRESET_ROLES.map((role) => (
                       <option key={role} value={role}>
@@ -713,7 +732,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                       value={customRole}
                       onChange={(e) => setCustomRole(e.target.value)}
                       placeholder="Sebutkan peran atau kaitan spesifik Anda..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#181343]/20 focus:border-[#181343] transition-all"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-all"
                     />
                   </div>
                 )}
@@ -738,7 +757,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Ceritakan apa dampak yang Anda rasakan, manfaat langsung dari bantuan/kegiatan ini, serta saran perbaikan untuk masa depan..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#181343]/20 focus:border-[#181343] leading-relaxed transition-all resize-y min-h-[90px]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] leading-relaxed transition-all resize-y min-h-[90px]"
                 />
               </div>
 
@@ -758,7 +777,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                     <button
                       type="button"
                       onClick={() => setPhotoUrl(null)}
-                      className="absolute top-2 right-2 p-1.5 bg-[#181343]/80 hover:bg-rose-600 text-white rounded-full transition-colors cursor-pointer"
+                      className="absolute top-2 right-2 p-1.5 bg-[#0A2558]/80 hover:bg-rose-600 text-white rounded-full transition-colors cursor-pointer"
                       aria-label="Hapus foto lampiran"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -782,7 +801,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                     >
                       {isUploadingPhoto ? (
                         <>
-                          <div className="w-3.5 h-3.5 border-2 border-[#181343] border-t-transparent rounded-full animate-spin" />
+                          <div className="w-3.5 h-3.5 border-2 border-[#10519B] border-t-transparent rounded-full animate-spin" />
                           <span>Mengunggah Foto...</span>
                         </>
                       ) : (
@@ -814,7 +833,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                 <Button
                   type="submit"
                   disabled={isSubmitting || isUploadingPhoto}
-                  className="w-full bg-[#181343] hover:bg-[#120e33] text-white font-bold text-sm py-4 rounded-xl shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full bg-[#10519B] hover:bg-[#0D427D] text-white font-bold text-sm py-4 rounded-xl shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -839,9 +858,9 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
 
         {/* Public Feed of Existing Reviews */}
         <div id="reviews-feed" className="mt-12 space-y-6">
-          <div className="flex items-center justify-between text-[#181343] border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between text-[#0A2558] border-b border-slate-200 pb-4">
             <div className="flex items-center gap-2.5">
-              <MessageSquare className="w-5 h-5 text-emerald-600" />
+              <MessageSquare className="w-5 h-5 text-[#10519B]" />
               <h3 className="text-lg font-bold">
                 Suara Warga &amp; Penerima Manfaat Lainnya ({reviews.length})
               </h3>
@@ -855,7 +874,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
           </div>
 
           {reviews.length === 0 ? (
-            <div className="p-8 text-center bg-white border border-slate-200/90 rounded-3xl text-slate-500 shadow-2xs">
+            <div className="p-8 text-center bg-white border border-[#D9E8F9] rounded-3xl text-slate-500 shadow-2xs">
               <p className="text-xs">
                 Jadilah warga pertama yang memberikan ulasan dan masukan untuk program ini!
               </p>
@@ -865,15 +884,15 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
               {reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs space-y-3"
+                  className="p-5 bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#181343] text-xs shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center font-bold text-[#0A2558] text-xs shrink-0">
                         {rev.reviewerName.substring(0, 2).toUpperCase()}
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-[#181343]">
+                        <h4 className="text-xs font-bold text-[#0A2558]">
                           {rev.reviewerName}
                         </h4>
                         <div className="flex items-center gap-2 text-[10px] text-slate-400">
@@ -904,7 +923,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
                           alt="Foto bukti ulasan masyarakat"
                           className="w-24 h-16 object-cover group-hover:scale-105 transition-transform"
                         />
-                        <div className="absolute inset-0 bg-[#181343]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[9px] font-bold">
+                        <div className="absolute inset-0 bg-[#0A2558]/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-[9px] font-bold">
                           Lihat
                         </div>
                       </button>
@@ -926,30 +945,84 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
       </div>
 
       {/* Photo Lightbox */}
-      {previewPhoto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-xs"
-          onClick={() => setPreviewPhoto(null)}
-        >
+      {previewPhoto && mounted &&
+        createPortal(
           <div
-            className="relative max-w-2xl w-full max-h-[85vh] flex flex-col items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            onClick={() => setPreviewPhoto(null)}
           >
-            <button
-              onClick={() => setPreviewPhoto(null)}
-              className="absolute -top-12 right-0 p-2 text-white/80 hover:text-white bg-white/10 rounded-full hover:bg-white/20 transition-all cursor-pointer"
-              aria-label="Tutup pratinjau foto"
+            <div
+              className="relative bg-white rounded-3xl overflow-hidden max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#D9E8F9] animate-in zoom-in-95 duration-150 my-auto"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={previewPhoto}
-              alt="Foto ulasan masyarakat"
-              className="max-w-full max-h-[80vh] rounded-2xl object-contain shadow-2xl border border-white/20"
-            />
-          </div>
-        </div>
-      )}
+              {/* Header */}
+              <div className="p-4 sm:p-5 border-b border-[#D9E8F9] flex items-center justify-between bg-[#F8FAFD]">
+                <div className="flex items-center gap-3 min-w-0 pr-3">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#10519B] flex items-center justify-center shrink-0 shadow-xs">
+                    <ImageIcon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2558] truncate">
+                      Foto Ulasan Masyarakat
+                    </h4>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      Dokumentasi yang dilampirkan warga penerima manfaat
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={previewPhoto}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-[#10519B] hover:text-[#0D427D] border border-blue-200/60 text-xs font-bold transition-all"
+                    title="Buka foto di tab baru"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Ukuran Asli</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPhoto(null)}
+                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                    aria-label="Tutup Pratinjau"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#F8FAFD]/60 border-y border-[#D9E8F9]">
+                <div className="relative max-w-full flex items-center justify-center">
+                  <img
+                    src={previewPhoto}
+                    alt="Foto ulasan masyarakat"
+                    className="max-h-[64vh] w-auto max-w-full object-contain rounded-2xl shadow-md border border-[#D9E8F9] bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-5 py-3.5 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Portal Aspirasi &amp; Penilaian Masyarakat SIPENA
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPreviewPhoto(null)}
+                  className="w-full sm:w-auto text-xs font-bold border-[#D9E8F9] hover:bg-slate-50 text-slate-700 rounded-xl"
+                >
+                  Tutup Pratinjau
+                </Button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

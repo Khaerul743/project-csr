@@ -13,7 +13,7 @@ import {
 } from "./template.interface";
 
 export const DEFAULT_PARTNER_INVITATION_TITLE =
-  "Undangan Resmi Kolaborasi CSR (Default)";
+  "Undangan Resmi Kolaborasi CSR";
 
 export const DEFAULT_PARTNER_INVITATION_CONTENT = `Yth. Bapak/Ibu Pengurus {{nama_yayasan}},
 
@@ -36,7 +36,7 @@ Hormat kami,
 {{jabatan_pic}}`;
 
 export const DEFAULT_INVITATION_OVERDUE_TITLE =
-  "Pemberitahuan Undangan Melewati Batas Waktu (Default)";
+  "Pemberitahuan Undangan Melewati Batas Waktu";
 
 export const DEFAULT_INVITATION_OVERDUE_CONTENT = `Yth. Bapak/Ibu Pengurus {{nama_yayasan}},
 
@@ -54,7 +54,7 @@ Hormat kami,
 export class TemplateService {
   private readonly logger = new AppLogger("TemplateService");
 
-  constructor(private readonly templateRepository: TemplateRepository) {}
+  constructor(private readonly templateRepository: TemplateRepository) { }
 
   private async ensureCategorySeeded(
     companyId: string,
@@ -95,7 +95,19 @@ export class TemplateService {
         companyId,
         category
       );
-      return this.ensureCategorySeeded(companyId, category, existing);
+      const seeded = await this.ensureCategorySeeded(companyId, category, existing);
+      for (const t of seeded) {
+        if (/\s*\(Default\)$/i.test(t.title)) {
+          const cleanTitle = t.title.replace(/\s*\(Default\)$/i, "").trim();
+          try {
+            await this.templateRepository.update(t.id, { title: cleanTitle });
+            t.title = cleanTitle;
+          } catch {
+            t.title = cleanTitle;
+          }
+        }
+      }
+      return seeded;
     }
 
     const allExisting = await this.templateRepository.findByCompanyId(companyId);
@@ -116,9 +128,23 @@ export class TemplateService {
       await this.ensureCategorySeeded(companyId, "INVITATION_OVERDUE", []);
     }
 
-    return seededAny
-      ? this.templateRepository.findByCompanyId(companyId)
+    const results = seededAny
+      ? await this.templateRepository.findByCompanyId(companyId)
       : allExisting;
+
+    for (const t of results) {
+      if (/\s*\(Default\)$/i.test(t.title)) {
+        const cleanTitle = t.title.replace(/\s*\(Default\)$/i, "").trim();
+        try {
+          await this.templateRepository.update(t.id, { title: cleanTitle });
+          t.title = cleanTitle;
+        } catch {
+          t.title = cleanTitle;
+        }
+      }
+    }
+
+    return results;
   }
 
   async getDefaultTemplate(

@@ -306,7 +306,7 @@ export function ReviewProposalPageView({
             size="sm"
             onClick={onBack}
             leftIcon={<ArrowLeft className="w-4 h-4" />}
-            className="text-xs font-semibold text-[#181343] hover:text-[#047857] border-[#E8E8EA] hover:border-slate-300 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+            className="text-xs font-semibold text-[#0A2558] hover:text-[#10519B] border-[#DBEAFE] hover:border-[#93C5FD] hover:bg-[#F8FBFF] rounded-xl transition cursor-pointer"
           >
             Kembali ke Kelola Proposal
           </Button>
@@ -318,7 +318,7 @@ export function ReviewProposalPageView({
               href={proposal.documentUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#181343] hover:text-emerald-800 bg-white hover:bg-slate-50 border border-[#E8E8EA] px-3.5 py-1.5 rounded-xl transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A2558] hover:text-[#10519B] bg-white hover:bg-[#F8FBFF] border border-[#DBEAFE] px-3.5 py-1.5 rounded-xl transition cursor-pointer"
             >
               <FileText className="w-4 h-4 text-slate-500" />
               <span>Dokumen Proposal</span>
@@ -336,17 +336,17 @@ export function ReviewProposalPageView({
       </div>
 
       {/* 2. PROPOSAL HERO BANNER */}
-      <div className="bg-white rounded-2xl border border-[#E8E8EA] p-6 sm:p-7 space-y-4">
+      <div className="bg-white rounded-2xl border border-[#DBEAFE] p-6 sm:p-7 space-y-4 shadow-2xs">
         {proposal.opportunityTitle && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Building2 className="w-4 h-4 text-[#181343]" />
+            <Building2 className="w-4 h-4 text-[#10519B]" />
             <span className="font-medium">Peluang CSR:</span>
-            <span className="font-semibold text-[#181343]">{proposal.opportunityTitle}</span>
+            <span className="font-semibold text-[#0A2558]">{proposal.opportunityTitle}</span>
           </div>
         )}
 
         <h1
-          className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#181343] tracking-tight leading-snug"
+          className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0A2558] tracking-tight leading-snug"
           style={{ fontFamily: "var(--font-display)" }}
         >
           {cleanTitle}
@@ -378,7 +378,7 @@ export function ReviewProposalPageView({
       </div>
 
       {/* 3. CLEAN UNDERLINE TABS (Human-Crafted, Non-Slop) */}
-      <div className="border-b border-[#E8E8EA] flex items-center gap-8 text-sm">
+      <div className="border-b border-[#DBEAFE] flex items-center gap-8 text-sm">
         <button
           type="button"
           role="tab"
@@ -386,13 +386,13 @@ export function ReviewProposalPageView({
           onClick={() => setActiveTab("dossier")}
           className={`pb-3 font-semibold transition-colors relative cursor-pointer ${
             activeTab === "dossier"
-              ? "text-[#181343] font-bold"
+              ? "text-[#10519B] font-bold"
               : "text-slate-500 hover:text-slate-900"
           }`}
         >
           <span>Ringkasan Proposal</span>
           {activeTab === "dossier" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#181343] rounded-full" />
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#10519B] rounded-full" />
           )}
         </button>
 
@@ -403,13 +403,13 @@ export function ReviewProposalPageView({
           onClick={() => setActiveTab("documents")}
           className={`pb-3 font-semibold transition-colors relative cursor-pointer flex items-center gap-2 ${
             activeTab === "documents"
-              ? "text-[#181343] font-bold"
+              ? "text-[#10519B] font-bold"
               : "text-slate-500 hover:text-slate-900"
           }`}
         >
           <span>Dokumen Lampiran</span>
           {activeTab === "documents" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#181343] rounded-full" />
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#10519B] rounded-full" />
           )}
         </button>
 
@@ -420,7 +420,7 @@ export function ReviewProposalPageView({
           onClick={() => setActiveTab("evaluation")}
           className={`pb-3 font-semibold transition-colors relative cursor-pointer flex items-center gap-2 ${
             activeTab === "evaluation"
-              ? "text-[#181343] font-bold"
+              ? "text-[#10519B] font-bold"
               : "text-slate-500 hover:text-slate-900"
           }`}
         >
@@ -429,7 +429,7 @@ export function ReviewProposalPageView({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
           )}
           {activeTab === "evaluation" && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#181343] rounded-full" />
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#10519B] rounded-full" />
           )}
         </button>
       </div>
@@ -440,9 +440,9 @@ export function ReviewProposalPageView({
         <div className="lg:col-span-7 space-y-6">
           {/* TAB 1: Ringkasan Proposal */}
           {activeTab === "dossier" && (
-            <div className="bg-white rounded-2xl border border-[#E8E8EA] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl border border-[#DBEAFE] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150 shadow-2xs">
               <div className="pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   Latar Belakang &amp; Metodologi
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -471,9 +471,9 @@ export function ReviewProposalPageView({
 
           {/* TAB 2: Dokumen Lampiran */}
           {activeTab === "documents" && (
-            <div className="bg-white rounded-2xl border border-[#E8E8EA] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl border border-[#DBEAFE] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150 shadow-2xs">
               <div className="pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   Dokumen Proposal Resmi &amp; Lampiran
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -488,13 +488,13 @@ export function ReviewProposalPageView({
                   : proposal.documentUrl;
 
                 return (
-                  <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="p-5 rounded-2xl bg-[#F8FBFF] border border-[#DBEAFE] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-white text-[#181343] flex items-center justify-center shrink-0 border border-slate-200">
-                        <FileText className="w-5 h-5 text-[#181343]" />
+                      <div className="w-11 h-11 rounded-xl bg-white text-[#10519B] flex items-center justify-center shrink-0 border border-[#CBE7FD] shadow-2xs">
+                        <FileText className="w-5 h-5 text-[#10519B]" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-sm font-bold text-[#181343] block truncate">
+                        <span className="text-sm font-bold text-[#0A2558] block truncate">
                           {fileName || "Dokumen_Proposal_CSR.pdf"}
                         </span>
                         <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
@@ -508,7 +508,7 @@ export function ReviewProposalPageView({
                       href={proposal.documentUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-[#181343] text-white text-xs font-semibold hover:bg-[#26224C] transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-105 text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
                     >
                       <span>{isLocalUpload ? "Unduh Dokumen" : "Buka Tautan Dokumen"}</span>
                       {isLocalUpload ? (
@@ -530,10 +530,10 @@ export function ReviewProposalPageView({
 
           {/* TAB 3: Riwayat Peninjauan */}
           {activeTab === "evaluation" && (
-            <div className="bg-white rounded-2xl border border-[#E8E8EA] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl border border-[#DBEAFE] p-6 sm:p-7 space-y-5 animate-in fade-in duration-150 shadow-2xs">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#0A2558]">
                     Riwayat Peninjauan Proposal
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -555,11 +555,11 @@ export function ReviewProposalPageView({
                   <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#181343] text-white flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-full bg-[#10519B] text-white flex items-center justify-center font-bold text-xs">
                           {(proposal.reviewedByName || "Admin").substring(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-slate-900 block">
+                          <span className="text-xs font-bold text-[#0A2558] block">
                             {proposal.reviewedByName || "Admin Tim CSR"}
                           </span>
                           <span className="text-[11px] text-slate-500">
@@ -597,7 +597,7 @@ export function ReviewProposalPageView({
               ) : (
                 <div className="py-12 text-center space-y-2">
                   <Clock className="w-8 h-8 text-slate-300 mx-auto" />
-                  <h4 className="text-sm font-bold text-[#181343]">
+                  <h4 className="text-sm font-bold text-[#0A2558]">
                     Belum Ada Catatan Evaluasi Sebelumnya
                   </h4>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
@@ -612,7 +612,7 @@ export function ReviewProposalPageView({
         {/* RIGHT COLUMN: EXECUTIVE REVIEW & DECISION CENTER (5 cols) */}
         <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
           {/* CARD 1: PROFIL MITRA & USULAN ANGGARAN (Clean, Cohesive) */}
-          <div className="bg-white rounded-2xl border border-[#E8E8EA] p-5 sm:p-6 space-y-5">
+          <div className="bg-white rounded-2xl border border-[#DBEAFE] p-5 sm:p-6 space-y-5 shadow-2xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {proposal.partnerLogo && !logoError ? (
@@ -623,7 +623,7 @@ export function ReviewProposalPageView({
                     className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-xl bg-[#181343] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#10519B] text-white flex items-center justify-center font-bold text-xs shrink-0">
                     {partnerInitials}
                   </div>
                 )}
@@ -657,11 +657,11 @@ export function ReviewProposalPageView({
             )}
 
             {/* Financial Stat Callout (Clean, Light, High Contrast) */}
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <div className="p-4 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1">
               <span className="text-xs text-slate-500 font-medium block">
                 Total Usulan Anggaran
               </span>
-              <div className="text-2xl font-black tracking-tight text-[#181343]">
+              <div className="text-2xl font-black tracking-tight text-[#0A2558]">
                 {formatRupiah(proposal.proposedBudget)}
               </div>
               <span className="text-[11px] text-slate-500 block">
@@ -670,12 +670,12 @@ export function ReviewProposalPageView({
             </div>
           </div>
 
-          {/* CARD 2: SKRINING KRITERIA PROPOSAL (No Dark Purple Glow Slop) */}
-          <div className="bg-white rounded-2xl border border-[#E8E8EA] p-5 sm:p-6 space-y-4">
+          {/* CARD 2: SKRINING KRITERIA PROPOSAL */}
+          <div className="bg-white rounded-2xl border border-[#DBEAFE] p-5 sm:p-6 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#181343]" />
-                <h4 className="font-bold text-slate-900 text-sm">
+                <SlidersHorizontal className="w-4 h-4 text-[#10519B]" />
+                <h4 className="font-bold text-[#0A2558] text-sm">
                   Skrining Kriteria Proposal
                 </h4>
               </div>
@@ -685,7 +685,7 @@ export function ReviewProposalPageView({
                   type="button"
                   onClick={handleRunAiScreening}
                   disabled={isScreeningAi}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                  className="text-xs font-semibold text-[#10519B] hover:text-[#073E8A] flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3 h-3 ${isScreeningAi ? "animate-spin" : ""}`} />
                   <span>{isScreeningAi ? "Memeriksa..." : "Perbarui Skrining"}</span>
@@ -696,7 +696,7 @@ export function ReviewProposalPageView({
             {aiResult ? (
               <div className="space-y-4">
                 {/* Skor & Rekomendasi */}
-                <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE]">
                   <div className="space-y-1">
                     <span className="text-[11px] font-semibold text-slate-500 block">
                       Hasil Skrining
@@ -704,7 +704,7 @@ export function ReviewProposalPageView({
                     <span
                       className={`inline-block px-2.5 py-0.5 rounded-md text-xs font-bold border ${
                         aiResult.overallScore >= 80
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                          ? "bg-[#EDF6FF] text-[#10519B] border-[#CBE7FD]"
                           : aiResult.overallScore >= 65
                           ? "bg-amber-50 text-amber-800 border-amber-200"
                           : "bg-rose-50 text-rose-800 border-rose-200"
@@ -718,7 +718,7 @@ export function ReviewProposalPageView({
                     <span className="text-[11px] font-semibold text-slate-500 block">
                       Skor Kelayakan
                     </span>
-                    <div className="text-xl font-black text-[#181343]">
+                    <div className="text-xl font-black text-[#10519B]">
                       {aiResult.overallScore}
                       <span className="text-xs font-medium text-slate-400">/100</span>
                     </div>
@@ -732,61 +732,61 @@ export function ReviewProposalPageView({
                       Penilaian 4 Pilar Kriteria:
                     </span>
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-600 font-medium">Keselarasan</span>
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {aiResult.aspectScores.strategicAlignment}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-emerald-600 rounded-full"
+                            className="h-full bg-[#10519B] rounded-full"
                             style={{ width: `${aiResult.aspectScores.strategicAlignment}%` }}
                           />
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-600 font-medium">Kewajaran Biaya</span>
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {aiResult.aspectScores.budgetFeasibility}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-blue-600 rounded-full"
+                            className="h-full bg-[#1765F5] rounded-full"
                             style={{ width: `${aiResult.aspectScores.budgetFeasibility}%` }}
                           />
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-600 font-medium">Operasional</span>
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {aiResult.aspectScores.operationalFeasibility}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-purple-600 rounded-full"
+                            className="h-full bg-[#2563EB] rounded-full"
                             style={{ width: `${aiResult.aspectScores.operationalFeasibility}%` }}
                           />
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="text-slate-600 font-medium">Dampak ESG</span>
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {aiResult.aspectScores.impactSustainability}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-indigo-600 rounded-full"
+                            className="h-full bg-[#0284C7] rounded-full"
                             style={{ width: `${aiResult.aspectScores.impactSustainability}%` }}
                           />
                         </div>
@@ -797,7 +797,7 @@ export function ReviewProposalPageView({
 
                 {/* Ringkasan Kesimpulan */}
                 {aiResult.executiveSummary && (
-                  <p className="text-xs text-slate-600 leading-relaxed italic bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                  <p className="text-xs text-slate-600 leading-relaxed italic bg-[#F8FBFF] p-3 rounded-xl border border-[#DBEAFE]">
                     "{aiResult.executiveSummary}"
                   </p>
                 )}
@@ -805,14 +805,14 @@ export function ReviewProposalPageView({
                 {/* Keunggulan & Catatan Risiko */}
                 <div className="space-y-2 text-xs">
                   {aiResult.keyStrengths && aiResult.keyStrengths.length > 0 && (
-                    <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-1">
-                      <span className="font-bold text-emerald-800 block text-xs">
+                    <div className="p-3 rounded-xl bg-[#F0F7FF] border border-[#CBE7FD] space-y-1">
+                      <span className="font-bold text-[#0A2558] block text-xs">
                         Poin Keunggulan:
                       </span>
                       <ul className="space-y-1 text-slate-700">
                         {aiResult.keyStrengths.map((str: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-emerald-600 font-bold">•</span>
+                            <span className="text-[#1765F5] font-bold">•</span>
                             <span>{str}</span>
                           </li>
                         ))}
@@ -844,8 +844,8 @@ export function ReviewProposalPageView({
                     variant="outline"
                     size="sm"
                     onClick={handleApplyAiFeedback}
-                    className="w-full text-xs font-semibold text-slate-700 hover:text-slate-900 border-slate-200 hover:bg-slate-50 cursor-pointer"
-                    leftIcon={isCopiedNotes ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    className="w-full text-xs font-semibold text-[#10519B] hover:text-[#0A2558] border-[#DBEAFE] hover:bg-[#EDF6FF] cursor-pointer"
+                    leftIcon={isCopiedNotes ? <Check className="w-3.5 h-3.5 text-[#159B75]" /> : <Copy className="w-3.5 h-3.5" />}
                   >
                     {isCopiedNotes ? "Tersalin ke Form Keputusan" : "Salin Saran ke Catatan Revisi"}
                   </Button>
@@ -868,8 +868,8 @@ export function ReviewProposalPageView({
                   onClick={handleRunAiScreening}
                   disabled={isScreeningAi}
                   isLoading={isScreeningAi}
-                  className="w-full text-xs font-bold text-[#181343] border-slate-300 hover:bg-slate-50 cursor-pointer"
-                  leftIcon={<SlidersHorizontal className="w-3.5 h-3.5 text-[#181343]" />}
+                  className="w-full text-xs font-bold text-[#10519B] border-[#DBEAFE] hover:bg-[#F8FBFF] cursor-pointer"
+                  leftIcon={<SlidersHorizontal className="w-3.5 h-3.5 text-[#10519B]" />}
                 >
                   Jalankan Skrining Kriteria
                 </Button>
@@ -878,9 +878,9 @@ export function ReviewProposalPageView({
           </div>
 
           {/* CARD 3: FORM KEPUTUSAN PENINJAUAN */}
-          <div className="bg-white rounded-2xl border border-[#E8E8EA] p-5 sm:p-6 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#DBEAFE] p-5 sm:p-6 space-y-4 shadow-2xs">
             <div className="pb-3 border-b border-slate-100">
-              <h3 className="text-sm font-bold text-[#181343]">
+              <h3 className="text-sm font-bold text-[#0A2558]">
                 Keputusan Peninjauan
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -896,25 +896,30 @@ export function ReviewProposalPageView({
             )}
 
             {successMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <div className="p-3.5 rounded-xl bg-[#EDF6FF] border border-[#DBEAFE] text-[#0A2558] text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#159B75]" />
                 <p className="font-medium leading-relaxed">{successMsg}</p>
               </div>
             )}
 
             {isAlreadyAccepted ? (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2.5">
-                <div className="flex items-center gap-2 font-bold text-emerald-900">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Proposal Telah Disetujui</span>
+              <div className="p-4 rounded-xl bg-gradient-to-br from-[#EDF6FF] via-[#F4F9FF] to-white border border-[#DBEAFE] text-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold text-[#0A2558]">
+                    <CheckCircle2 className="w-4 h-4 text-[#159B75]" />
+                    <span>Proposal Telah Disetujui</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F7F0] text-[#159B75] border border-[#A7E8CD]">
+                    Disetujui
+                  </span>
                 </div>
-                <p className="text-emerald-800 leading-relaxed text-xs">
+                <p className="text-slate-600 leading-relaxed text-xs">
                   Proposal ini telah disetujui dan dialihkan ke tahap penyusunan nota kesepakatan kolaborasi kerja sama CSR.
                 </p>
                 {proposal.feedback && (
-                  <div className="pt-2 border-t border-emerald-200/60">
-                    <span className="font-semibold text-emerald-950 block mb-0.5">Catatan Persetujuan:</span>
-                    <p className="text-emerald-900 italic">"{proposal.feedback}"</p>
+                  <div className="pt-2 border-t border-[#DBEAFE]/80">
+                    <span className="font-semibold text-[#0A2558] block mb-0.5">Catatan Persetujuan:</span>
+                    <p className="text-slate-600 italic">"{proposal.feedback}"</p>
                   </div>
                 )}
 
@@ -924,7 +929,7 @@ export function ReviewProposalPageView({
                     variant="primary"
                     size="sm"
                     onClick={() => onNavigateToCollaboration()}
-                    className="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer"
+                    className="w-full mt-2 bg-gradient-to-r from-[#10519B] to-[#1765F5] hover:from-[#0C417D] hover:to-[#1253C9] text-white font-bold text-xs cursor-pointer shadow-xs"
                     rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                   >
                     Buka Halaman Kelola MoU
@@ -964,12 +969,12 @@ export function ReviewProposalPageView({
                     <label
                       className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between ${
                         decisionStatus === "ACCEPTED"
-                          ? "border-emerald-600 bg-emerald-50/40 text-emerald-950 font-bold"
+                          ? "border-[#1765F5] bg-[#EDF6FF] text-[#0A2558] font-bold shadow-2xs"
                           : "border-slate-200 hover:border-slate-300 bg-white text-slate-700"
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className={`w-4 h-4 ${decisionStatus === "ACCEPTED" ? "text-emerald-600" : "text-slate-400"}`} />
+                        <CheckCircle2 className={`w-4 h-4 ${decisionStatus === "ACCEPTED" ? "text-[#1765F5]" : "text-slate-400"}`} />
                         <span>Setujui Proposal</span>
                       </div>
                       <input
@@ -977,7 +982,7 @@ export function ReviewProposalPageView({
                         name="decision"
                         checked={decisionStatus === "ACCEPTED"}
                         onChange={() => setDecisionStatus("ACCEPTED")}
-                        className="text-emerald-600"
+                        className="text-[#1765F5]"
                       />
                     </label>
 
@@ -1063,7 +1068,7 @@ export function ReviewProposalPageView({
                         ? "Tuliskan poin-poin yang perlu disesuaikan oleh mitra..."
                         : "Tuliskan catatan pertimbangan atau arahan pelaksanaan..."
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] text-slate-900 placeholder:text-slate-400 leading-relaxed"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-slate-900 placeholder:text-slate-400 leading-relaxed"
                   />
                   <span className="text-[11px] text-slate-400 block">
                     Catatan ini akan dapat dilihat langsung oleh mitra pada dashboard mereka.

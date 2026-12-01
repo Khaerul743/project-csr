@@ -30,6 +30,7 @@ import { CompanyProfile, CompanyMember, TeamInvitation } from "../types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 
 interface TeamManagementViewProps {
   company: CompanyProfile | null;
@@ -319,90 +320,139 @@ export function TeamManagementView({
             size="md"
             onClick={onOpenInviteModal}
             leftIcon={<UserPlus className="w-4 h-4" />}
-            className="shrink-0 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
+            className="shrink-0 bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] hover:opacity-95 text-white font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
           >
             Undang Anggota Baru
           </Button>
         ) : (
-          <div className="flex items-center gap-2 text-xs text-slate-500 bg-[#F9F9FB] px-3.5 py-2 rounded-xl border border-[#E5E7EB]">
+          <div className="flex items-center gap-2 text-xs text-slate-500 bg-[#F9F9FB] px-3.5 py-2 rounded-xl border border-[#D9E8F9]">
             <Info className="w-4 h-4 text-slate-400 shrink-0" />
             <span>Mode Lihat Anggota (Hak administratif dikelola oleh Management)</span>
           </div>
         )}
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB]">
-          <span className="text-xs font-semibold text-slate-500 block">Total Anggota</span>
-          <div className="text-2xl font-black text-[#181343] mt-1 tabular-nums">
-            {members.length}
+      {/* 4 KPI Cards (Standar Palet Biru Korporat) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+        {/* KPI 1: Total Anggota */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">Total Anggota</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Users} className="w-4 h-4 text-sky-200" />
+            </div>
           </div>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">Akun terdaftar di organisasi</span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {members.length}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              Akun terdaftar di organisasi
+            </p>
+          </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB]">
-          <span className="text-xs font-semibold text-slate-500 block">Peran Management</span>
-          <div className="text-2xl font-black text-indigo-700 mt-1 tabular-nums">
-            {members.filter((m) => m.role === "MANAGEMENT").length}
+        {/* KPI 2: Peran Management */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">Peran Management</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={ShieldCheck} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">Hak administratif penuh</span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {members.filter((m) => m.role === "MANAGEMENT").length}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              Hak administratif penuh
+            </p>
+          </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB]">
-          <span className="text-xs font-semibold text-slate-500 block">Peran CSR Admin</span>
-          <div className="text-2xl font-black text-[#059669] mt-1 tabular-nums">
-            {members.filter((m) => m.role === "CSR_ADMIN").length}
+        {/* KPI 3: Peran CSR Admin */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">Peran CSR Admin</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Shield} className="w-4 h-4 text-cyan-300" />
+            </div>
           </div>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">Operasional program & mitra</span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {members.filter((m) => m.role === "CSR_ADMIN").length}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              Operasional program & mitra
+            </p>
+          </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB]">
-          <span className="text-xs font-semibold text-slate-500 block">Undangan Menunggu</span>
-          <div className="text-2xl font-black text-amber-600 mt-1 tabular-nums">
-            {pendingInvitations.length}
+        {/* KPI 4: Undangan Menunggu */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">Undangan Menunggu</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Clock} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <span className="text-[11px] text-slate-400 mt-0.5 block">Menunggu konfirmasi penerima</span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {pendingInvitations.length}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              Menunggu konfirmasi penerima
+            </p>
+          </div>
         </div>
       </div>
 
       {/* ============================================================ */}
       {/* 2. ANGGOTA TIM AKTIF */}
       {/* ============================================================ */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-visible">
-        {/* Card Header & Filters */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 rounded-t-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-0.5">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs">
+        {/* Card Header & Filters (Gradasi Biru Korporat Ramping & Elegan) */}
+        <div className="px-4 sm:px-5 py-3 sm:py-3.5 rounded-t-2xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* Subtle watermark background grid */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none opacity-[0.08]"
+            style={{
+              backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+          <div className="relative z-10 space-y-0.5">
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-[#181343]">
+              <h2 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
                 Anggota Tim Aktif
               </h2>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+              <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30 backdrop-blur-xs">
                 {members.length} Pengguna
               </span>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-[11px] sm:text-xs text-blue-100/90 font-medium">
               Pengguna internal yang memiliki akses ke workspace organisasi ini
             </p>
           </div>
 
           {/* Quick Search & Role Filter */}
-          <div className="flex items-center gap-2.5">
-            <div className="relative min-w-[200px] sm:min-w-[240px]">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative z-10 flex items-center gap-2">
+            <div className="relative min-w-[190px] sm:min-w-[220px]">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
                 placeholder="Cari nama atau email..."
-                className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-white border border-[#E5E7EB] text-[#181343] placeholder:text-slate-400 focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white border border-transparent text-[#0A2558] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/50 shadow-2xs transition"
               />
             </div>
 
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2 text-xs rounded-xl bg-white border border-[#E5E7EB] text-[#181343] font-semibold focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 cursor-pointer"
+              className="px-2.5 py-1.5 text-xs rounded-xl bg-white border border-transparent text-[#0A2558] font-semibold focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer shadow-2xs transition"
             >
               <option value="ALL">Semua Peran</option>
               <option value="MANAGEMENT">Management</option>
@@ -607,16 +657,16 @@ export function TeamManagementView({
       {/* 3. UNDANGAN MENUNGGU KONFIRMASI (PENDING ONLY) */}
       {/* ============================================================ */}
       {isManagement && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
-          {/* Card Header */}
-          <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden">
+          {/* Card Header (Kompak & Ramping) */}
+          <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-100 flex items-center justify-between">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-sm sm:text-base font-bold text-[#0A2558]">
                   Undangan Menunggu Konfirmasi
                 </h3>
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full ${
                     pendingInvitations.length > 0
                       ? "bg-amber-100 text-amber-800"
                       : "bg-[#F4F4F6] text-slate-500"
@@ -625,7 +675,7 @@ export function TeamManagementView({
                   {pendingInvitations.length}
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] sm:text-xs text-slate-500">
                 Undangan aktif yang telah dikirimkan dan menunggu konfirmasi login penerima
               </p>
             </div>
@@ -639,10 +689,10 @@ export function TeamManagementView({
           ) : pendingInvitations.length === 0 ? (
             /* Empty State sesuai instruksi user */
             <div className="p-8 sm:p-10 text-center space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-[#F9F9FB] border border-[#E5E7EB] text-slate-500 flex items-center justify-center mx-auto">
-                <MailCheck className="w-6 h-6 text-emerald-600" />
+              <div className="w-12 h-12 rounded-2xl bg-blue-50/60 border border-blue-200/60 text-[#1067A9] flex items-center justify-center mx-auto">
+                <MailCheck className="w-6 h-6 text-[#1067A9]" />
               </div>
-              <h4 className="text-sm font-bold text-[#181343]">
+              <h4 className="text-sm font-bold text-[#0A2558]">
                 Tidak ada undangan yang menunggu konfirmasi.
               </h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -659,7 +709,7 @@ export function TeamManagementView({
                   {/* Left: Email, Status & Role */}
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-bold text-sm text-[#181343]">
+                      <span className="font-bold text-sm text-[#0A2558]">
                         {inv.email}
                       </span>
                       {/* Status Badge Bahasa Indonesia */}
@@ -685,13 +735,13 @@ export function TeamManagementView({
                     <button
                       type="button"
                       onClick={() => handleCopyToken(inv.token, inv.id)}
-                      className="px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] bg-[#F9F9FB] hover:bg-white text-[#181343] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl border border-[#D9E8F9] bg-[#F8FAFD] hover:bg-white text-[#0A2558] font-medium flex items-center gap-1.5 transition-colors cursor-pointer text-xs shadow-2xs"
                       title="Salin Token Undangan"
                     >
                       {copiedTokenId === inv.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#059669]" />
-                          <span className="text-[#059669] font-bold">Tersalin</span>
+                          <Check className="w-3.5 h-3.5 text-[#1067A9]" />
+                          <span className="text-[#1067A9] font-bold">Tersalin</span>
                         </>
                       ) : (
                         <>
@@ -705,7 +755,7 @@ export function TeamManagementView({
                     <button
                       type="button"
                       onClick={() => setInvitationToResend(inv)}
-                      className="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-[#1067A9] font-medium flex items-center gap-1.5 transition-colors cursor-pointer text-xs shadow-2xs"
                       title="Perbarui token dan masa berlaku"
                     >
                       <RotateCw className="w-3.5 h-3.5" />
@@ -716,7 +766,7 @@ export function TeamManagementView({
                     <button
                       type="button"
                       onClick={() => setInvitationToCancel(inv)}
-                      className="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 font-medium flex items-center gap-1.5 transition-colors cursor-pointer text-xs shadow-2xs"
                       title="Batalkan Undangan"
                     >
                       <XCircle className="w-3.5 h-3.5" />
@@ -734,34 +784,43 @@ export function TeamManagementView({
       {/* 4. RIWAYAT UNDANGAN (ACCEPTED / CANCELLED / EXPIRED) */}
       {/* ============================================================ */}
       {isManagement && historyInvitations.length > 0 && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
-          {/* Collapsible Header */}
+        <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden">
+          {/* Collapsible Header (Gradasi Biru Sleek & Kompak) */}
           <div
             onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-            className="p-5 sm:p-6 flex items-center justify-between cursor-pointer hover:bg-[#F9F9FB]/50 transition-colors"
+            className="px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs relative overflow-hidden flex items-center justify-between cursor-pointer hover:brightness-105 transition-all select-none"
           >
-            <div className="space-y-0.5">
+            {/* Subtle watermark background grid */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none opacity-[0.08]"
+              style={{
+                backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+                backgroundSize: "20px 20px",
+              }}
+            />
+            <div className="relative z-10 space-y-0.5">
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
                   Riwayat Undangan
                 </h3>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F4F4F6] text-slate-500">
+                <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30 backdrop-blur-xs">
                   {historyInvitations.length} Catatan
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-[11px] sm:text-xs text-blue-100/90 font-medium">
                 Catatan undangan yang telah diterima, kedaluwarsa, atau dibatalkan sebelumnya
               </p>
             </div>
 
             <button
               type="button"
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
+              className="relative z-10 p-1 rounded-lg text-white/80 hover:text-white transition-colors"
             >
               {isHistoryExpanded ? (
-                <ChevronUp className="w-5 h-5 text-slate-500" />
+                <ChevronUp className="w-5 h-5 text-white" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-slate-500" />
+                <ChevronDown className="w-5 h-5 text-white" />
               )}
             </button>
           </div>
@@ -796,7 +855,7 @@ export function TeamManagementView({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="font-bold text-[#181343]">
+                        <span className="font-bold text-[#0A2558]">
                           {inv.email}
                         </span>
                         {/* Status Label Bahasa Indonesia */}
@@ -821,7 +880,7 @@ export function TeamManagementView({
                       <button
                         type="button"
                         onClick={() => setInvitationToResend(inv)}
-                        className="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-medium self-end sm:self-center transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-[#1067A9] font-medium self-end sm:self-center transition-colors flex items-center gap-1.5 cursor-pointer text-xs shadow-2xs"
                         title="Undang kembali pengguna ini"
                       >
                         <RotateCw className="w-3 h-3" />

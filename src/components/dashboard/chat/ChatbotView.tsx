@@ -82,11 +82,9 @@ function AiMascotAvatar({
   const isHeader = size === "header";
   return (
     <div
-      className={`${
-        isHeader ? "w-11 h-11 rounded-2xl p-1" : "w-8 h-8 rounded-xl p-1 mt-0.5"
-      } bg-gradient-to-br from-[#EDF6FF] to-[#DBEAFE] border border-[#CBE7FD] shadow-2xs flex items-center justify-center shrink-0 select-none ${
-        pulse ? "animate-pulse" : ""
-      }`}
+      className={`${isHeader ? "w-11 h-11 rounded-2xl p-1" : "w-8 h-8 rounded-xl p-1 mt-0.5"
+        } bg-gradient-to-br from-[#EDF6FF] to-[#DBEAFE] border border-[#CBE7FD] shadow-2xs flex items-center justify-center shrink-0 select-none ${pulse ? "animate-pulse" : ""
+        }`}
     >
       <img
         src="/images/ai-advisor/ai-advisor-avatar.png"
@@ -146,61 +144,61 @@ export function ChatbotView({
   // 4 Standardized Quick Prompts for NGO Mitra
   const defaultPrompts = isPartner
     ? [
-        {
-          icon: Compass,
-          title: "Temukan Peluang CSR",
-          subtitle: "Cari peluang sesuai keahlian dan wilayah lembaga.",
-          prompt:
-            "Rekomendasikan peluang CSR yang sedang dibuka di SIPENA yang relevan dengan fokus keahlian dan wilayah kerja lembaga kami.",
-        },
-        {
-          icon: Lightbulb,
-          title: "Bantu Susun Proposal",
-          subtitle: "Kembangkan ide, metodologi, dan target program.",
-          prompt:
-            "Bantu kami mengembangkan ide proposal inisiatif CSR, rancangan metodologi pelaksanaan, dan target penerima manfaat.",
-        },
-        {
-          icon: FileText,
-          title: "Cek Status Proposal",
-          subtitle: "Lihat perkembangan pengajuan dan catatan revisi.",
-          prompt:
-            "Bagaimana status pengajuan proposal lembaga kami saat ini dan apakah terdapat catatan evaluasi atau revisi dari perusahaan?",
-        },
-        {
-          icon: CheckCircle2,
-          title: "Evaluasi Kesiapan Proposal",
-          subtitle: "Periksa kelengkapan dan kesesuaian pengajuan.",
-          prompt:
-            "Berikan panduan evaluasi kesiapan proposal sebelum diajukan, mencakup kelengkapan TOR, estimasi RAB, dan keselarasan dengan target SDGs.",
-        },
-      ]
+      {
+        icon: Compass,
+        title: "Temukan Peluang CSR",
+        subtitle: "Cari peluang sesuai keahlian dan wilayah lembaga.",
+        prompt:
+          "Rekomendasikan peluang CSR yang sedang dibuka di SIPENA yang relevan dengan fokus keahlian dan wilayah kerja lembaga kami.",
+      },
+      {
+        icon: Lightbulb,
+        title: "Bantu Susun Proposal",
+        subtitle: "Kembangkan ide, metodologi, dan target program.",
+        prompt:
+          "Bantu kami mengembangkan ide proposal inisiatif CSR, rancangan metodologi pelaksanaan, dan target penerima manfaat.",
+      },
+      {
+        icon: FileText,
+        title: "Cek Status Proposal",
+        subtitle: "Lihat perkembangan pengajuan dan catatan revisi.",
+        prompt:
+          "Bagaimana status pengajuan proposal lembaga kami saat ini dan apakah terdapat catatan evaluasi atau revisi dari perusahaan?",
+      },
+      {
+        icon: CheckCircle2,
+        title: "Evaluasi Kesiapan Proposal",
+        subtitle: "Periksa kelengkapan dan kesesuaian pengajuan.",
+        prompt:
+          "Berikan panduan evaluasi kesiapan proposal sebelum diajukan, mencakup kelengkapan TOR, estimasi RAB, dan keselarasan dengan target SDGs.",
+      },
+    ]
     : [
-        {
-          icon: Globe,
-          title: "Rekomendasi Wilayah Baru",
-          subtitle: "Analisis provinsi belum terjangkau dan peluang ekspansi.",
-          prompt: "Rekomendasikan ekspansi wilayah program CSR baru yang belum pernah dijangkau oleh perusahaan kami.",
-        },
-        {
-          icon: Activity,
-          title: "Rekap Program Aktif",
-          subtitle: "Pantau serapan anggaran dan progres program berjalan.",
-          prompt: "Berapa total serapan anggaran dan progres program CSR kita yang sedang berjalan?",
-        },
-        {
-          icon: Lightbulb,
-          title: "Rancang Inisiatif Baru",
-          subtitle: "Konsep inisiatif strategis berbasis pilar ESG dan SDGs.",
-          prompt: "Berikan 3 ide konsep program CSR inovatif yang selaras dengan prinsip ESG dan SDG 12",
-        },
-        {
-          icon: FileText,
-          title: "Evaluasi Proposal Masuk",
-          subtitle: "Tinjau proposal mitra yang membutuhkan seleksi.",
-          prompt: "Ada berapa proposal mitra yang statusnya masih UNDER_REVIEW?",
-        },
-      ];
+      {
+        icon: Globe,
+        title: "Rekomendasi Wilayah Baru",
+        subtitle: "Analisis provinsi belum terjangkau dan peluang ekspansi.",
+        prompt: "Rekomendasikan ekspansi wilayah program CSR baru yang belum pernah dijangkau oleh perusahaan kami.",
+      },
+      {
+        icon: Activity,
+        title: "Rekap Program Aktif",
+        subtitle: "Pantau serapan anggaran dan progres program berjalan.",
+        prompt: "Berapa total serapan anggaran dan progres program CSR kita yang sedang berjalan?",
+      },
+      {
+        icon: Lightbulb,
+        title: "Rancang Inisiatif Baru",
+        subtitle: "Konsep inisiatif strategis berbasis pilar ESG dan SDGs.",
+        prompt: "Berikan 3 ide konsep program CSR inovatif yang selaras dengan prinsip ESG dan SDG 12",
+      },
+      {
+        icon: FileText,
+        title: "Evaluasi Proposal Masuk",
+        subtitle: "Tinjau proposal mitra yang membutuhkan seleksi.",
+        prompt: "Ada berapa proposal mitra yang statusnya masih UNDER_REVIEW?",
+      },
+    ];
 
   // Detect user scroll position to avoid forceful auto-scroll disruption
   const handleScroll = useCallback(() => {
@@ -227,7 +225,7 @@ export function ChatbotView({
     if (saved) {
       try {
         setMessages(JSON.parse(saved));
-      } catch {}
+      } catch { }
     }
   }, [role]);
 
@@ -290,10 +288,10 @@ export function ChatbotView({
       content: displayText,
       attachedDocument: fileToUpload
         ? {
-            fileName: fileToUpload.name,
-            fileSize: fileToUpload.size,
-            mimeType: fileToUpload.type,
-          }
+          fileName: fileToUpload.name,
+          fileSize: fileToUpload.size,
+          mimeType: fileToUpload.type,
+        }
         : undefined,
       timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -412,9 +410,8 @@ export function ChatbotView({
       const errorMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: `Terjadi kendala saat menghubungi asisten AI: ${
-          err.message || "Koneksi terputus"
-        }. Silakan coba kirim ulang.`,
+        content: `Terjadi kendala saat menghubungi asisten AI: ${err.message || "Koneksi terputus"
+          }. Silakan coba kirim ulang.`,
         timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
         isTyping: false,
         isError: true,
@@ -498,14 +495,14 @@ export function ChatbotView({
                 <button
                   type="button"
                   onClick={handleClearChat}
-                  className="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
                   Ya, Bersihkan
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsConfirmingReset(false)}
-                  className="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-bold text-[#0A2558] bg-white hover:bg-[#EDF6FF] border border-[#DBEAFE] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#0A2558] bg-white hover:bg-[#EDF6FF] border border-[#DBEAFE] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
                 >
                   Batal
                 </button>
@@ -514,7 +511,7 @@ export function ChatbotView({
               <button
                 type="button"
                 onClick={() => setIsConfirmingReset(true)}
-                className="px-4 py-2 min-h-[44px] rounded-full text-xs font-bold text-[#0A2558] bg-white hover:text-rose-700 hover:bg-rose-50 border border-[#DBEAFE] hover:border-rose-200 transition flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#0A2558] bg-white hover:text-rose-700 hover:bg-rose-50 border border-[#DBEAFE] hover:border-rose-200 transition flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
                 title="Bersihkan Percakapan"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -537,43 +534,8 @@ export function ChatbotView({
           /* ========================================================================= */
           /* EMPTY STATE: FRIENDLY MASCOT WELCOME & 4 QUICK PROMPTS */
           /* ========================================================================= */
-          <div className="relative flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full text-center space-y-6 py-4 my-auto">
-            {/* Subtle Abstract Soft-Blue Background Accents */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-x-0 top-0 flex justify-center -z-0 overflow-hidden"
-            >
-              <svg
-                viewBox="0 0 480 220"
-                className="w-[380px] sm:w-[460px] h-auto opacity-75 blur-[1px]"
-                fill="none"
-              >
-                <defs>
-                  <linearGradient id="aiWelcomeBlob" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.65" />
-                    <stop offset="55%" stopColor="#EDF6FF" stopOpacity="0.8" />
-                    <stop offset="100%" stopColor="#E0E7FF" stopOpacity="0.45" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M115 48C168 14 275 8 342 42C409 76 422 146 372 184C322 222 178 214 114 176C50 138 62 82 115 48Z"
-                  fill="url(#aiWelcomeBlob)"
-                />
-                <circle cx="90" cy="64" r="10" fill="#CBE7FD" fillOpacity="0.7" />
-                <circle cx="388" cy="54" r="14" fill="#DBEAFE" fillOpacity="0.8" />
-                <circle cx="364" cy="176" r="8" fill="#CBE7FD" fillOpacity="0.65" />
-              </svg>
-            </div>
-
-            <div className="relative z-10 flex flex-col items-center space-y-3.5 max-w-lg mx-auto">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-gradient-to-b from-[#EDF6FF] via-[#F4F9FF] to-white border border-[#CBE7FD] p-2.5 shadow-xs flex items-center justify-center">
-                <img
-                  src="/images/ai-advisor/ai-advisor-welcome.png"
-                  alt="Ilustrasi maskot ramah SIPENA AI Advisor"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-
+          <div className="relative flex-1 flex flex-col items-center justify-center max-w-2xl sm:max-w-3xl mx-auto w-full text-center space-y-6 py-6 my-auto">
+            <div className="relative z-10 flex flex-col items-center space-y-3 max-w-xl mx-auto">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EDF6FF] border border-[#CBE7FD] text-[#1765F5] text-[11px] font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 Asisten Strategi CSR &amp; ESG
@@ -634,19 +596,17 @@ export function ChatbotView({
               {msg.role === "assistant" && <AiMascotAvatar size="sm" />}
 
               <div
-                className={`max-w-[88%] sm:max-w-[80%] space-y-1.5 ${
-                  msg.role === "user" ? "items-end text-right" : "items-start text-left"
-                }`}
+                className={`max-w-[88%] sm:max-w-[80%] space-y-1.5 ${msg.role === "user" ? "items-end text-right" : "items-start text-left"
+                  }`}
               >
                 {/* Bubble Message */}
                 <div
-                  className={`p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed rounded-2xl ${
-                    msg.role === "user"
-                      ? "bg-gradient-to-br from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white rounded-br-xs shadow-xs font-normal"
-                      : msg.isError
+                  className={`p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed rounded-2xl ${msg.role === "user"
+                    ? "bg-gradient-to-br from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white rounded-br-xs shadow-xs font-normal"
+                    : msg.isError
                       ? "bg-rose-50 text-rose-900 border border-rose-200 rounded-tl-xs shadow-xs font-normal"
                       : "bg-white text-slate-800 border border-[#DBEAFE] rounded-tl-xs shadow-xs font-normal"
-                  }`}
+                    }`}
                 >
                   {/* Tool Call Badges jika ada pengambilan data riil */}
                   {msg.toolCallsMade && msg.toolCallsMade.length > 0 && (
@@ -896,7 +856,7 @@ export function ChatbotView({
                                               sdgs: sdgNums,
                                             });
                                           }}
-                                          className="px-3.5 py-2 min-h-[44px] rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+                                          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
                                         >
                                           <Plus className="w-3.5 h-3.5" />
                                           <span>Buat Peluang di Sini</span>
@@ -998,7 +958,7 @@ export function ChatbotView({
                                               sdgs: sdgNums,
                                             });
                                           }}
-                                          className="px-3.5 py-2 min-h-[44px] rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+                                          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
                                         >
                                           <Plus className="w-3.5 h-3.5" />
                                           <span>Buat Peluang CSR Berdasarkan Rekomendasi Ini</span>
@@ -1020,9 +980,8 @@ export function ChatbotView({
 
                 {/* Footer Metadata & Salin Teks */}
                 <div
-                  className={`flex items-center gap-2 text-[10px] text-slate-500 px-1 ${
-                    msg.role === "user" ? "justify-end" : "justify-start"
-                  }`}
+                  className={`flex items-center gap-2 text-[10px] text-slate-500 px-1 ${msg.role === "user" ? "justify-end" : "justify-start"
+                    }`}
                 >
                   <span>{msg.timestamp}</span>
                   {msg.role === "assistant" && !msg.isTyping && !msg.isError && (
@@ -1132,10 +1091,10 @@ export function ChatbotView({
               !aiEnabled
                 ? "Fitur AI saat ini sedang dinonaktifkan via environment variable..."
                 : attachedFile
-                ? `Berkas "${attachedFile.name}" siap dianalisis. Tekan Kirim atau tambahkan instruksi khusus...`
-                : isPartner
-                ? "Tanyakan peluang CSR, bantuan draf proposal, atau status pengajuan..."
-                : "Tanyakan ide program baru, rekapitulasi data program, atau unggah dokumen..."
+                  ? `Berkas "${attachedFile.name}" siap dianalisis. Tekan Kirim atau tambahkan instruksi khusus...`
+                  : isPartner
+                    ? "Tanyakan peluang CSR, bantuan draf proposal, atau status pengajuan..."
+                    : "Tanyakan ide program baru, rekapitulasi data program, atau unggah dokumen..."
             }
             className="w-full bg-transparent resize-none border-none focus:outline-hidden text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 px-2 py-1 leading-relaxed max-h-32 disabled:opacity-60 disabled:cursor-not-allowed"
           />
@@ -1153,10 +1112,10 @@ export function ChatbotView({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isLoading || !aiEnabled}
-                className="px-3.5 py-2 min-h-[44px] rounded-full bg-[#EDF6FF] hover:bg-[#DBEAFE]/70 text-[#0A2558] border border-[#CBE7FD] hover:border-[#1765F5] transition-all flex items-center gap-1.5 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+                className="px-2.5 py-1.5 rounded-lg bg-[#EDF6FF] hover:bg-[#DBEAFE]/80 text-[#0A2558] border border-[#CBE7FD] hover:border-[#1765F5] transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Unggah berkas dokumen (PDF / Word)"
               >
-                <Paperclip className="w-4 h-4 text-[#1765F5] shrink-0" />
+                <Paperclip className="w-3.5 h-3.5 text-[#1765F5] shrink-0" />
                 <span>Unggah Dokumen</span>
               </button>
 
@@ -1173,7 +1132,7 @@ export function ChatbotView({
               type="button"
               onClick={() => handleSendMessage()}
               disabled={(!inputText.trim() && !attachedFile) || isLoading || !aiEnabled}
-              className="px-5 py-2 min-h-[44px] rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <span>Kirim</span>
               <Send className="w-3.5 h-3.5" />

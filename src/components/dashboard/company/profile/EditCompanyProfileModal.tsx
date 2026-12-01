@@ -232,40 +232,40 @@ export function EditCompanyProfileModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-[#D9E8F9] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shrink-0">
+        <div className="px-6 py-5 border-b border-[#D9E8F9] flex items-center justify-between bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 text-white border border-white/30 flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-base sm:text-lg">Kelola Profil Perusahaan</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="font-extrabold text-base sm:text-lg text-white">Kelola Profil Perusahaan</h3>
+              <p className="text-xs text-blue-100/90">
                 Lengkapi identitas korporat, visi ESG, dan legalitas untuk membangun kepercayaan mitra CSR
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-6 gap-2 overflow-x-auto shrink-0">
+        <div className="flex items-center border-b border-[#D9E8F9] bg-blue-50/30 px-6 gap-2 overflow-x-auto shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("branding")}
             className={`py-3.5 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
               activeTab === "branding"
-                ? "border-emerald-600 text-emerald-700 bg-white/60"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#1067A9] text-[#1067A9] bg-white/80"
+                : "border-transparent text-slate-500 hover:text-[#0A2558]"
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-[#1067A9]" />
             <span>Visual & Branding</span>
           </button>
 
@@ -274,11 +274,11 @@ export function EditCompanyProfileModal({
             onClick={() => setActiveTab("identity")}
             className={`py-3.5 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
               activeTab === "identity"
-                ? "border-emerald-600 text-emerald-700 bg-white/60"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#1067A9] text-[#1067A9] bg-white/80"
+                : "border-transparent text-slate-500 hover:text-[#0A2558]"
             }`}
           >
-            <Briefcase className="w-4 h-4" />
+            <Briefcase className="w-4 h-4 text-[#1067A9]" />
             <span>Identitas & Industri</span>
           </button>
 
@@ -287,11 +287,11 @@ export function EditCompanyProfileModal({
             onClick={() => setActiveTab("esg")}
             className={`py-3.5 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
               activeTab === "esg"
-                ? "border-emerald-600 text-emerald-700 bg-white/60"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#1067A9] text-[#1067A9] bg-white/80"
+                : "border-transparent text-slate-500 hover:text-[#0A2558]"
             }`}
           >
-            <Award className="w-4 h-4" />
+            <Award className="w-4 h-4 text-[#1067A9]" />
             <span>Komitmen ESG & Visi CSR</span>
           </button>
 
@@ -300,11 +300,11 @@ export function EditCompanyProfileModal({
             onClick={() => setActiveTab("legal")}
             className={`py-3.5 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
               activeTab === "legal"
-                ? "border-emerald-600 text-emerald-700 bg-white/60"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#1067A9] text-[#1067A9] bg-white/80"
+                : "border-transparent text-slate-500 hover:text-[#0A2558]"
             }`}
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4 text-[#1067A9]" />
             <span>Legalitas & Berkas</span>
           </button>
 
@@ -313,11 +313,11 @@ export function EditCompanyProfileModal({
             onClick={() => setActiveTab("leaders")}
             className={`py-3.5 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
               activeTab === "leaders"
-                ? "border-emerald-600 text-emerald-700 bg-white/60"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "border-[#1067A9] text-[#1067A9] bg-white/80"
+                : "border-transparent text-slate-500 hover:text-[#0A2558]"
             }`}
           >
-            <Users className="w-4 h-4" />
+            <Users className="w-4 h-4 text-[#1067A9]" />
             <span>Tim & PIC CSR ({csrLeaders.length})</span>
           </button>
         </div>

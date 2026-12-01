@@ -20,8 +20,10 @@ import {
   RotateCcw,
   Info,
   Award,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilledKpiIcon } from "../common/FilledKpiIcons";
 import {
   ProgramAnalyticsData,
   EsgPillarCode,
@@ -266,67 +268,87 @@ export function EsgAnalyticsView({
       </div>
 
       {/* 2. Ringkasan 4 KPI Utama yang Lega */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 w-full">
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 w-full">
+        {/* KPI 1: SDGs Tercakup */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">SDGs Tercakup</span>
-            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+            <span className="text-xs font-semibold text-blue-50/95">SDGs Tercakup</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={CheckCircle2} className="w-4 h-4 text-emerald-300" />
+            </div>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-[#059669] tabular-nums">
-              {kpis.coveredSdgsCount}
-            </span>
-            <span className="text-xs font-semibold text-slate-500">/ 17 sasaran</span>
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                {kpis.coveredSdgsCount}
+              </span>
+              <span className="text-xs font-semibold text-blue-100/90">/ 17 sasaran</span>
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              {kpis.coveredPercentage}% cakupan sasaran global PBB
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            {kpis.coveredPercentage}% cakupan sasaran global PBB
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
+        {/* KPI 2: Belum Tercakup */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Belum Tercakup</span>
-            <AlertCircle className="w-4 h-4 text-slate-400" />
+            <span className="text-xs font-semibold text-blue-50/95">Belum Tercakup</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={AlertCircle} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-[#181343] tabular-nums">
-              {kpis.uncoveredSdgsCount}
-            </span>
-            <span className="text-xs font-semibold text-slate-500">/ 17 sasaran</span>
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                {kpis.uncoveredSdgsCount}
+              </span>
+              <span className="text-xs font-semibold text-blue-100/90">/ 17 sasaran</span>
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              Peluang diversifikasi fokus program
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Peluang diversifikasi fokus program
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
+        {/* KPI 3: SDG Terbanyak */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">SDG Terbanyak</span>
-            <Award className="w-4 h-4 text-slate-400" />
+            <span className="text-xs font-semibold text-blue-50/95">SDG Terbanyak</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Award} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <div className="text-2xl font-extrabold text-[#181343] truncate">
-            {kpis.topSdg ? kpis.topSdg.sdg.code : "-"}
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight leading-none truncate drop-shadow-2xs">
+              {kpis.topSdg ? kpis.topSdg.sdg.code : "-"}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium" title={kpis.topSdg ? `${kpis.topSdg.sdg.name} (${kpis.topSdg.programCount} program)` : undefined}>
+              {kpis.topSdg
+                ? `${kpis.topSdg.sdg.name} (${kpis.topSdg.programCount} program)`
+                : "Belum ada program aktif"}
+            </p>
           </div>
-          <p className="text-xs text-slate-500 truncate" title={kpis.topSdg ? `${kpis.topSdg.sdg.name} (${kpis.topSdg.programCount} program)` : undefined}>
-            {kpis.topSdg
-              ? `${kpis.topSdg.sdg.name} (${kpis.topSdg.programCount} program)`
-              : "Belum ada program aktif"}
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
+        {/* KPI 4: Pilar Dominan */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Pilar Dominan</span>
-            <TrendingUp className="w-4 h-4 text-slate-400" />
+            <span className="text-xs font-semibold text-blue-50/95">Pilar Dominan</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={TrendingUp} className="w-4 h-4 text-cyan-300" />
+            </div>
           </div>
-          <div className="text-2xl font-extrabold text-[#181343] truncate">
-            {kpis.dominantPillar ? `Pilar ${kpis.dominantPillar.pillar}` : "-"}
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight leading-none truncate drop-shadow-2xs">
+              {kpis.dominantPillar ? `Pilar ${kpis.dominantPillar.pillar}` : "-"}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+              {kpis.dominantPillar
+                ? `${kpis.dominantPillar.name} (${kpis.dominantPillar.percentage}%)`
+                : "Belum ada klasifikasi pilar"}
+            </p>
           </div>
-          <p className="text-xs text-slate-500 truncate">
-            {kpis.dominantPillar
-              ? `${kpis.dominantPillar.name} (${kpis.dominantPillar.percentage}%)`
-              : "Belum ada klasifikasi pilar"}
-          </p>
         </div>
       </div>
 
@@ -352,9 +374,9 @@ export function EsgAnalyticsView({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/40 ${
+                  className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E60A1]/40 ${
                     isSelected
-                      ? "bg-[#181343] text-white border-[#181343]"
+                      ? "bg-[#0E60A1] text-white border-[#0E60A1] shadow-xs"
                       : "bg-white text-slate-700 border-[#E5E7EB] hover:bg-slate-50"
                   }`}
                 >
@@ -508,8 +530,8 @@ export function EsgAnalyticsView({
                     onClick={() => setSdgDisplayFilter("ALL")}
                     className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
                       sdgDisplayFilter === "ALL"
-                        ? "bg-[#181343] text-white"
-                        : "text-slate-600 hover:text-[#181343]"
+                        ? "bg-[#0E60A1] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-[#0E60A1]"
                     }`}
                   >
                     Semua (17)
@@ -519,8 +541,8 @@ export function EsgAnalyticsView({
                     onClick={() => setSdgDisplayFilter("COVERED")}
                     className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
                       sdgDisplayFilter === "COVERED"
-                        ? "bg-[#181343] text-white"
-                        : "text-slate-600 hover:text-[#181343]"
+                        ? "bg-[#0E60A1] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-[#0E60A1]"
                     }`}
                   >
                     Tercakup ({kpis.coveredSdgsCount})
@@ -530,8 +552,8 @@ export function EsgAnalyticsView({
                     onClick={() => setSdgDisplayFilter("UNCOVERED")}
                     className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
                       sdgDisplayFilter === "UNCOVERED"
-                        ? "bg-[#181343] text-white"
-                        : "text-slate-600 hover:text-[#181343]"
+                        ? "bg-[#0E60A1] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-[#0E60A1]"
                     }`}
                   >
                     Belum ({kpis.uncoveredSdgsCount})
@@ -755,22 +777,39 @@ export function EsgAnalyticsView({
               })}
             </div>
 
-            {/* Analisis Kesenjangan (Clean 4-Col Grid Tanpa Kartu Pastel) */}
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-5">
-              <div>
-                <h2 className="text-base font-bold text-[#181343]">
-                  Analisis Kesenjangan &amp; Wawasan Strategis
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
+            {/* Analisis Kesenjangan & Wawasan Strategis - Tema Biru Gradasi Dashboard */}
+            <div className="p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-md border border-[#2B7CBD]/40 space-y-5 relative overflow-hidden">
+              {/* Pola titik halus khas brand SIPENA */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-[0.08]"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(#ffffff 1px, transparent 1px)",
+                  backgroundSize: "20px 20px",
+                }}
+              />
+
+              <div className="space-y-1 relative z-10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white/20 text-white flex items-center justify-center border border-white/30 shrink-0 shadow-xs">
+                    <Sparkles className="w-4 h-4 text-white" />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-white">
+                    Analisis Kesenjangan &amp; Wawasan Strategis
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-blue-50/95 leading-relaxed pl-10.5">
                   Ringkasan sasaran yang paling terdukung, inisiatif rintisan, dan ruang diversifikasi program.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+                {/* Kolom 1: Paling Banyak Didukung */}
+                <div className="p-4 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 hover:border-white/30 transition-colors space-y-3">
                   <div>
-                    <span className="text-xs font-bold text-[#181343] block">Paling Banyak Didukung</span>
-                    <span className="text-[11px] text-slate-500">Kontribusi tertinggi saat ini</span>
+                    <span className="text-xs font-bold text-white block">Paling Banyak Didukung</span>
+                    <span className="text-[11px] text-blue-100/80">Kontribusi tertinggi saat ini</span>
                   </div>
                   <div className="space-y-1.5">
                     {gapAnalysis.topSupportedSdgs.length > 0 ? (
@@ -779,26 +818,27 @@ export function EsgAnalyticsView({
                           type="button"
                           key={item.sdg.id}
                           onClick={() => handleSelectSdg(item.sdg.id)}
-                          className="w-full flex items-center justify-between text-xs p-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-slate-300 text-left cursor-pointer"
+                          className="w-full flex items-center justify-between text-xs p-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-left cursor-pointer transition-colors"
                         >
-                          <span className="font-semibold text-[#181343] truncate pr-2">
+                          <span className="font-semibold text-white truncate pr-2">
                             {item.sdg.code}: {item.sdg.name}
                           </span>
-                          <span className="font-bold text-[#059669] shrink-0 tabular-nums">
+                          <span className="font-bold text-emerald-300 shrink-0 tabular-nums">
                             {item.programCount}
                           </span>
                         </button>
                       ))
                     ) : (
-                      <span className="text-xs text-slate-500">Belum ada data</span>
+                      <span className="text-xs text-blue-100/70">Belum ada data</span>
                     )}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-3">
+                {/* Kolom 2: Kontribusi Minimal */}
+                <div className="p-4 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 hover:border-white/30 transition-colors space-y-3">
                   <div>
-                    <span className="text-xs font-bold text-[#181343] block">Kontribusi Minimal</span>
-                    <span className="text-[11px] text-slate-500">Sasaran dengan frekuensi rendah</span>
+                    <span className="text-xs font-bold text-white block">Kontribusi Minimal</span>
+                    <span className="text-[11px] text-blue-100/80">Sasaran dengan frekuensi rendah</span>
                   </div>
                   <div className="space-y-1.5">
                     {gapAnalysis.leastCoveredSdgs.length > 0 ? (
@@ -807,26 +847,27 @@ export function EsgAnalyticsView({
                           type="button"
                           key={item.sdg.id}
                           onClick={() => handleSelectSdg(item.sdg.id)}
-                          className="w-full flex items-center justify-between text-xs p-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-slate-300 text-left cursor-pointer"
+                          className="w-full flex items-center justify-between text-xs p-2 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-left cursor-pointer transition-colors"
                         >
-                          <span className="font-semibold text-[#181343] truncate pr-2">
+                          <span className="font-semibold text-white truncate pr-2">
                             {item.sdg.code}: {item.sdg.name}
                           </span>
-                          <span className="font-bold text-amber-700 shrink-0 tabular-nums">
+                          <span className="font-bold text-amber-300 shrink-0 tabular-nums">
                             {item.programCount}
                           </span>
                         </button>
                       ))
                     ) : (
-                      <span className="text-xs text-slate-500">Belum ada data</span>
+                      <span className="text-xs text-blue-100/70">Belum ada data</span>
                     )}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-3">
+                {/* Kolom 3: Belum Tercakup */}
+                <div className="p-4 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 hover:border-white/30 transition-colors space-y-3">
                   <div>
-                    <span className="text-xs font-bold text-[#181343] block">Belum Tercakup</span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-xs font-bold text-white block">Belum Tercakup</span>
+                    <span className="text-[11px] text-blue-100/80">
                       {gapAnalysis.uncoveredSdgs.length} sasaran belum teralokasi
                     </span>
                   </div>
@@ -834,7 +875,7 @@ export function EsgAnalyticsView({
                     {gapAnalysis.uncoveredSdgs.map((item) => (
                       <span
                         key={item.sdg.id}
-                        className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] text-slate-600"
+                        className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/15 border border-white/20 text-white"
                       >
                         SDG {item.sdg.id}
                       </span>
@@ -842,27 +883,28 @@ export function EsgAnalyticsView({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-3">
+                {/* Kolom 4: Keseimbangan Pilar */}
+                <div className="p-4 rounded-xl bg-white/10 backdrop-blur-xs border border-white/20 hover:border-white/30 transition-colors space-y-3">
                   <div>
-                    <span className="text-xs font-bold text-[#181343] block">Keseimbangan Pilar</span>
-                    <span className="text-[11px] text-slate-500">Distribusi program lintas pilar</span>
+                    <span className="text-xs font-bold text-white block">Keseimbangan Pilar</span>
+                    <span className="text-[11px] text-blue-100/80">Distribusi program lintas pilar</span>
                   </div>
                   <div className="space-y-2 text-xs pt-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Environmental (E)</span>
-                      <span className="font-bold text-[#181343] tabular-nums">
+                      <span className="text-blue-100/85">Environmental (E)</span>
+                      <span className="font-bold text-white tabular-nums">
                         {gapAnalysis.pillarDistribution.environmental} Program
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Social (S)</span>
-                      <span className="font-bold text-[#181343] tabular-nums">
+                      <span className="text-blue-100/85">Social (S)</span>
+                      <span className="font-bold text-white tabular-nums">
                         {gapAnalysis.pillarDistribution.social} Program
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-600">Governance (G)</span>
-                      <span className="font-bold text-[#181343] tabular-nums">
+                      <span className="text-blue-100/85">Governance (G)</span>
+                      <span className="font-bold text-white tabular-nums">
                         {gapAnalysis.pillarDistribution.governance} Program
                       </span>
                     </div>
@@ -870,8 +912,8 @@ export function EsgAnalyticsView({
                 </div>
               </div>
 
-              <p className="pt-4 border-t border-slate-100 text-xs text-slate-500 leading-relaxed flex items-start gap-2">
-                <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+              <p className="pt-4 border-t border-white/15 text-xs text-blue-100/90 leading-relaxed flex items-start gap-2 relative z-10">
+                <Info className="w-4 h-4 text-blue-200 shrink-0 mt-0.5" />
                 <span>
                   Sasaran SDGs yang belum tercakup dapat dijadikan pertimbangan bersama hasil kajian kebutuhan wilayah untuk penyusunan prioritas CSR berikutnya.
                 </span>
@@ -906,17 +948,17 @@ export function EsgAnalyticsView({
                 )}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl overflow-hidden border border-[#DBEAFE] shadow-2xs">
                 <table className="w-full text-left text-xs border-collapse min-w-[780px]">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] text-slate-600 font-bold bg-slate-50/70">
-                      <th className="py-3.5 px-5">Program &amp; Lokasi</th>
-                      <th className="py-3.5 px-4">{role === "COMPANY" ? "Mitra Pelaksana" : "Perusahaan Sponsor"}</th>
-                      <th className="py-3.5 px-4">SDGs</th>
-                      <th className="py-3.5 px-4">Pilar</th>
-                      <th className="py-3.5 px-4 text-right">Pagu</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      {onOpenProgramDetail && <th className="py-3.5 px-5 text-right">Aksi</th>}
+                    <tr className="border-b border-[#A8CEF6] text-[#0A2558] font-bold bg-[#BFE0FC]">
+                      <th className="py-3.5 px-5 text-center">Program &amp; Lokasi</th>
+                      <th className="py-3.5 px-4 text-center">{role === "COMPANY" ? "Mitra Pelaksana" : "Perusahaan Sponsor"}</th>
+                      <th className="py-3.5 px-4 text-center">SDGs</th>
+                      <th className="py-3.5 px-4 text-center">Pilar</th>
+                      <th className="py-3.5 px-4 text-center">Pagu</th>
+                      <th className="py-3.5 px-4 text-center">Status</th>
+                      {onOpenProgramDetail && <th className="py-3.5 px-5 text-center whitespace-nowrap">Aksi</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -938,14 +980,14 @@ export function EsgAnalyticsView({
                             )}
                           </td>
 
-                          <td className="py-4 px-4 text-slate-700 font-medium max-w-[170px] truncate">
+                          <td className="py-4 px-4 text-slate-700 font-medium max-w-[170px] truncate text-center">
                             {role === "COMPANY"
                               ? prog.partnerName || "Mitra Pelaksana"
                               : prog.companyName || "Perusahaan Donor"}
                           </td>
 
-                          <td className="py-4 px-4">
-                            <div className="flex flex-wrap gap-1 max-w-[180px]">
+                          <td className="py-4 px-4 text-center">
+                            <div className="flex flex-wrap items-center justify-center gap-1 max-w-[180px] mx-auto">
                               {sdgIds.map((id) => {
                                 const sdgInfo = ALL_17_SDGS.find((g) => g.id === id);
                                 return (
@@ -962,8 +1004,8 @@ export function EsgAnalyticsView({
                             </div>
                           </td>
 
-                          <td className="py-4 px-4">
-                            <div className="flex items-center gap-1">
+                          <td className="py-4 px-4 text-center">
+                            <div className="flex items-center justify-center gap-1">
                               {pillars.map((pil) => (
                                 <span
                                   key={pil}
@@ -975,13 +1017,13 @@ export function EsgAnalyticsView({
                             </div>
                           </td>
 
-                          <td className="py-4 px-4 text-right font-bold text-[#181343] tabular-nums">
+                          <td className="py-4 px-4 text-center font-bold text-[#181343] tabular-nums">
                             {formatRupiah(prog.budget)}
                           </td>
 
-                          <td className="py-4 px-4">
+                          <td className="py-4 px-4 text-center">
                             <span
-                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${
+                              className={`inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md ${
                                 prog.status === "COMPLETED"
                                   ? "bg-emerald-50 text-[#047857]"
                                   : prog.status === "IN_PROGRESS"
@@ -1000,11 +1042,11 @@ export function EsgAnalyticsView({
                           </td>
 
                           {onOpenProgramDetail && (
-                            <td className="py-4 px-5 text-right">
+                            <td className="py-4 px-5 text-center whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => onOpenProgramDetail(prog)}
-                                className="text-xs font-semibold text-[#181343] hover:text-[#059669] inline-flex items-center gap-1 cursor-pointer"
+                                className="text-xs font-semibold text-[#0E60A1] hover:text-[#0D5B99] inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Detail</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1096,12 +1138,12 @@ export function EsgAnalyticsView({
                 </h4>
                 <table className="w-full text-left text-[11px]">
                   <thead>
-                    <tr className="border-b border-slate-300 font-bold text-slate-700">
-                      <th className="py-1">Sasaran SDG</th>
-                      <th className="py-1">Pilar ESG</th>
-                      <th className="py-1">Jumlah Program</th>
-                      <th className="py-1">Persentase</th>
-                      <th className="py-1">Status</th>
+                    <tr className="border-b border-[#A8CEF6] font-bold text-[#0A2558] bg-[#BFE0FC]">
+                      <th className="py-2 px-2 text-center">Sasaran SDG</th>
+                      <th className="py-2 px-2 text-center">Pilar ESG</th>
+                      <th className="py-2 px-2 text-center">Jumlah Program</th>
+                      <th className="py-2 px-2 text-center">Persentase</th>
+                      <th className="py-2 px-2 text-center">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

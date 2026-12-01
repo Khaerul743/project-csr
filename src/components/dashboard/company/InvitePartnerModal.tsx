@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PartnerItem, OpportunityItem } from "./types";
 import { FOCUS_AREA_CONFIG, formatRupiah } from "./helpers";
-import type { CompanyTemplateItem } from "./templates/TemplateCustomizationView";
+import { parseTemplateContent, type CompanyTemplateItem } from "./templates/TemplateCustomizationView";
 
 interface InvitePartnerModalProps {
   isOpen: boolean;
@@ -225,7 +225,11 @@ export function InvitePartnerModal({
       formatDeadlineIndo(overrideDeadline ?? responseDeadline) ||
       "sesuai jadwal yang disepakati";
 
-    return rawContent
+    const cleanRaw = rawContent
+      .replace(/<!--\s*DEADLINE_DAYS:\d+\s*-->/g, "")
+      .trim();
+
+    return cleanRaw
       .replace(/\{\{nama_yayasan\}\}/gi, partner?.name || "Mitra")
       .replace(/\{\{nama_mitra\}\}/gi, partner?.name || "Mitra")
       .replace(/\{\{nama_program\}\}/gi, opp?.title || "Program CSR")
@@ -271,8 +275,11 @@ export function InvitePartnerModal({
 
           const defaultTpl = list.find((t) => t.isDefault);
           if (defaultTpl) {
+            const { cleanContent, deadlineDays } = parseTemplateContent(defaultTpl.content);
+            const targetDeadline = getLocalDateString(deadlineDays);
             setSelectedTemplateId(defaultTpl.id);
-            setMessage(resolveTemplateContent(defaultTpl.content, defaultDeadline));
+            setResponseDeadline(targetDeadline);
+            setMessage(resolveTemplateContent(cleanContent, targetDeadline));
           } else {
             setSelectedTemplateId("");
           }
@@ -296,7 +303,8 @@ export function InvitePartnerModal({
     if (!isOpen || !selectedTemplateId || hasManualEdit) return;
     const found = templates.find((t) => t.id === selectedTemplateId);
     if (found) {
-      setMessage(resolveTemplateContent(found.content));
+      const { cleanContent } = parseTemplateContent(found.content);
+      setMessage(resolveTemplateContent(cleanContent));
     }
   }, [activeOpportunity?.id, responseDeadline, selectedTemplateId, hasManualEdit, isOpen, templates]);
 
@@ -309,7 +317,10 @@ export function InvitePartnerModal({
     }
     const found = templates.find((t) => t.id === templateId);
     if (found) {
-      setMessage(resolveTemplateContent(found.content));
+      const { cleanContent, deadlineDays } = parseTemplateContent(found.content);
+      const targetDeadline = getLocalDateString(deadlineDays);
+      setResponseDeadline(targetDeadline);
+      setMessage(resolveTemplateContent(cleanContent, targetDeadline));
     }
   };
 
@@ -317,8 +328,11 @@ export function InvitePartnerModal({
     if (!selectedTemplateId) return;
     const found = templates.find((t) => t.id === selectedTemplateId);
     if (found) {
+      const { cleanContent, deadlineDays } = parseTemplateContent(found.content);
+      const targetDeadline = getLocalDateString(deadlineDays);
       setHasManualEdit(false);
-      setMessage(resolveTemplateContent(found.content));
+      setResponseDeadline(targetDeadline);
+      setMessage(resolveTemplateContent(cleanContent, targetDeadline));
     }
   };
 
@@ -398,7 +412,7 @@ export function InvitePartnerModal({
       onClose={handleReset}
       title="Undang Bermitra CSR"
       description="Pilih peluang program CSR yang relevan untuk mengundang mitra mengajukan proposal kolaborasi."
-      maxWidth="lg"
+      maxWidth="2xl"
       footer={
         !isSuccess ? (
           <div className="flex items-center justify-end gap-3 w-full">
@@ -420,13 +434,13 @@ export function InvitePartnerModal({
               isLoading={isLoading}
               disabled={eligibleOpportunities.length === 0 || isAlreadyInvited || isCheckingDuplicate}
               leftIcon={<Send className="w-4 h-4" />}
-              className="px-5 cursor-pointer text-xs rounded-xl bg-[#181343] hover:bg-[#26224C] text-white"
+              className="px-5 cursor-pointer text-xs rounded-xl text-white shadow-xs"
             >
               {isCheckingDuplicate
                 ? "Memeriksa..."
                 : isAlreadyInvited
-                ? "Sudah Diundang"
-                : "Kirim Undangan Kemitraan"}
+                  ? "Sudah Diundang"
+                  : "Kirim Undangan Kemitraan"}
             </Button>
           </div>
         ) : undefined
@@ -586,6 +600,25 @@ export function InvitePartnerModal({
                 className="w-full text-xs sm:text-sm bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl pl-10 pr-3.5 py-2.5 text-[#181343] outline-none focus:border-[#181343] focus:ring-2 focus:ring-[#181343]/10 font-medium transition-colors"
               />
             </div>
+            {/* Quick preset pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[11px] text-slate-500 font-medium mr-0.5">Pilihan cepat:</span>
+              {[
+                { days: 3, label: "+3 Hari" },
+                { days: 7, label: "+7 Hari (Standar)" },
+                { days: 14, label: "+14 Hari" },
+                { days: 30, label: "+30 Hari" },
+              ].map((p) => (
+                <button
+                  key={p.days}
+                  type="button"
+                  onClick={() => setResponseDeadline(getLocalDateString(p.days))}
+                  className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F1F5F9] hover:bg-[#E2E8F0] text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* 3. Pesan Tambahan (Template / Manual) */}
@@ -625,8 +658,7 @@ export function InvitePartnerModal({
                   </option>
                   {templates.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
-                      {tpl.title}
-                      {tpl.isDefault ? " (Default)" : ""}
+                      {tpl.title.replace(/(\s*\(Default\))+/gi, "").trim()}
                     </option>
                   ))}
                 </select>

@@ -334,7 +334,7 @@ export class CompanyService {
       throw new BadRequestError("Akun Anda tidak terhubung dengan perusahaan manapun");
     }
 
-    const { companyPrograms, activities, expenses, reviews, partnersList } =
+    const { companyPrograms, activities, expenses, reviews, stages, partnersList } =
       await this.companyRepository.getPartnerEvaluationsRawData(companyId);
 
     if (partnersList.length === 0) {
@@ -384,54 +384,139 @@ export class CompanyService {
       const costPerBeneficiary =
         totalBeneficiaries > 0 && totalSpent > 0 ? Math.round(totalSpent / totalBeneficiaries) : 0;
 
-      // 1. Pilar Kualitas Pelaporan Lapangan (35%)
+      // 1. Pilar Kualitas Pelaporan Lapangan
       const partnerActivities = activities.filter((a) => partnerProgramIds.has(a.programId));
+      const totalActivitiesCount = partnerActivities.length;
+      const verifiedActivitiesCount = partnerActivities.filter((a) => a.status === "VERIFIED").length;
+      const revisionActivitiesCount = partnerActivities.filter(
+        (a) => a.status === "REVISION_REQUESTED"
+      ).length;
+
       let fieldReportingScore = 85;
-      if (partnerActivities.length > 0) {
-        const verifiedCount = partnerActivities.filter((a) => a.status === "VERIFIED").length;
-        const revisionCount = partnerActivities.filter((a) => a.status === "REVISION_REQUESTED").length;
-        const completionRatio = verifiedCount / partnerActivities.length;
-        const verifBonus = revisionCount === 0 && verifiedCount > 0 ? 10 : 0;
+      if (totalActivitiesCount > 0) {
+        const completionRatio = verifiedActivitiesCount / totalActivitiesCount;
+        const verifBonus = revisionActivitiesCount === 0 && verifiedActivitiesCount > 0 ? 10 : 0;
         fieldReportingScore = Math.max(
           35,
-          Math.min(100, Math.round(completionRatio * 90 + verifBonus - revisionCount * 5))
+          Math.min(100, Math.round(completionRatio * 90 + verifBonus - revisionActivitiesCount * 5))
         );
       }
 
-      // 2. Pilar Integritas Finansial & LPJ (30%)
+      // 2. Pilar Ketepatan Waktu Progres (Jadwal Program, Tahapan, & Kecepatan Lapor Aktivitas)
+      const partnerStages = stages.filter((s) => partnerProgramIds.has(s.programId));
+      const totalStagesCount = partnerStages.length;
+      const completedStagesCount = partnerStages.filter((s) => s.status === "COMPLETED").length;
+
+      const nowMs = Date.now();
+      let onTimeProgramsCount = 0;
+      let overdueProgramsCount = 0;
+
+      for (const cp of partnerCompanyPrograms) {
+        const p = cp.program;
+        if (!p.endDate) {
+          if (p.status === "COMPLETED") onTimeProgramsCount += 1;
+          continue;
+        }
+        const endMs = new Date(p.endDate).getTime();
+        if (p.status === "COMPLETED") {
+          const progActs = partnerActivities.filter((a) => a.programId === p.id);
+          const lastActMs = progActs.reduce((latest, a) => {
+            const ts = a.verifiedAt ? new Date(a.verifiedAt).getTime() : new Date(a.createdAt).getTime();
+            return Math.max(latest, ts);
+          }, 0);
+          const completionMs = lastActMs > 0 ? lastActMs : new Date(p.updatedAt).getTime();
+          if (completionMs <= endMs + 86400000) onTimeProgramsCount += 1;
+          else overdueProgramsCount += 1;
+        } else if (p.status === "IN_PROGRESS" || p.status === "PLANNED") {
+          if (nowMs > endMs) overdueProgramsCount += 1;
+          else onTimeProgramsCount += 1;
+        }
+      }
+
+      const avgReportingDelayDays =
+        totalActivitiesCount > 0
+          ? Math.round(
+              partnerActivities.reduce((sum, a) => {
+                const diffMs = new Date(a.createdAt).getTime() - new Date(a.activityDate).getTime();
+                return sum + Math.max(0, diffMs / 86400000);
+              }, 0) / totalActivitiesCount
+            )
+          : null;
+
+      let timelinessScore = 80;
+      if (overdueProgramsCount > 0 && totalActivitiesCount === 0 && totalStagesCount === 0) {
+        timelinessScore = Math.max(40, 85 - overdueProgramsCount * 20);
+      } else if (totalActivitiesCount > 0 || totalStagesCount > 0 || onTimeProgramsCount > 0) {
+        const totalScheduled = onTimeProgramsCount + overdueProgramsCount;
+        const scheduleRatio = totalScheduled > 0 ? onTimeProgramsCount / totalScheduled : 1;
+        const stageRatio = totalStagesCount > 0 ? completedStagesCount / totalStagesCount : scheduleRatio;
+
+        let delayScore = 85;
+        if (avgReportingDelayDays !== null) {
+          if (avgReportingDelayDays <= 3) delayScore = 100;
+          else if (avgReportingDelayDays <= 7) delayScore = 90;
+          else if (avgReportingDelayDays <= 14) delayScore = 75;
+          else if (avgReportingDelayDays <= 30) delayScore = 60;
+          else delayScore = 45;
+        }
+
+        const rawTimeliness =
+          scheduleRatio * 45 +
+          stageRatio * 20 +
+          delayScore * 0.35 -
+          overdueProgramsCount * 10 -
+          revisionActivitiesCount * 4;
+        timelinessScore = Math.max(35, Math.min(100, Math.round(rawTimeliness)));
+      }
+
+      // 3. Pilar Integritas & Pelaporan Keuangan (LPJ)
       const partnerExpenses = expenses.filter((e) => partnerProgramIds.has(e.programId));
+      const totalExpensesCount = partnerExpenses.length;
+      const verifiedExpenses = partnerExpenses.filter((e) => e.verificationStatus === "VERIFIED");
+      const verifiedExpensesCount = verifiedExpenses.length;
+      const pendingExpensesCount = partnerExpenses.filter(
+        (e) => e.verificationStatus === "PENDING"
+      ).length;
+      const rejectedExpensesCount = partnerExpenses.filter(
+        (e) => e.verificationStatus === "REJECTED"
+      ).length;
+
       let financialIntegrityScore = 85;
-      if (partnerExpenses.length > 0) {
-        const verifiedExpenses = partnerExpenses.filter((e) => e.verificationStatus === "VERIFIED");
+      if (totalExpensesCount > 0) {
         const totalExpSum = partnerExpenses.reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
         const verifExpSum = verifiedExpenses.reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
         const verifRatio = totalExpSum > 0 ? verifExpSum / totalExpSum : 1;
         financialIntegrityScore = Math.max(
           35,
-          Math.min(100, Math.round(verifRatio * 90 + (verifRatio === 1 ? 10 : 0)))
+          Math.min(
+            100,
+            Math.round(verifRatio * 90 + (verifRatio === 1 ? 10 : 0) - rejectedExpensesCount * 5)
+          )
         );
       }
 
-      // 3. Pilar Kepuasan Warga & Penerima Manfaat (25%)
+      // 4. Pilar Kepuasan Warga & Penerima Manfaat
       const partnerReviews = reviews.filter((r) => partnerProgramIds.has(r.programId));
+      const reviewsCount = partnerReviews.length;
       let satisfactionScore = 85;
-      if (partnerReviews.length > 0) {
+      if (reviewsCount > 0) {
         const avgRating =
-          partnerReviews.reduce((acc, curr) => acc + curr.rating, 0) / partnerReviews.length;
+          partnerReviews.reduce((acc, curr) => acc + curr.rating, 0) / reviewsCount;
         satisfactionScore = Math.max(30, Math.min(100, Math.round((avgRating / 5) * 100)));
       }
 
-      // 4. Pilar Tata Kelola & Legalitas (10%)
+      // 5. Pilar Tata Kelola & Legalitas
       let governanceScore = 90;
       if (partner.legalNumber || partner.npwpNumber) {
         governanceScore = 100;
       }
 
-      // Overall Weighted Score
+      // Overall Weighted Score (Ketepatan Waktu 25%, Pelaporan Lapangan 25%, Keuangan LPJ 25%, Kepuasan 15%, Tata Kelola 10%)
       const overallScore = Math.round(
-        fieldReportingScore * 0.35 +
-          financialIntegrityScore * 0.3 +
-          satisfactionScore * 0.25 +
+        timelinessScore * 0.25 +
+          fieldReportingScore * 0.25 +
+          financialIntegrityScore * 0.25 +
+          satisfactionScore * 0.15 +
           governanceScore * 0.1
       );
 
@@ -488,11 +573,25 @@ export class CompanyService {
         financialIntegrityScore,
         satisfactionScore,
         governanceScore,
+        timelinessScore,
         overallScore,
         tier,
         tierLabel,
         tierBadgeVariant,
         tierRecommendation,
+        totalActivitiesCount,
+        verifiedActivitiesCount,
+        revisionActivitiesCount,
+        totalExpensesCount,
+        verifiedExpensesCount,
+        pendingExpensesCount,
+        rejectedExpensesCount,
+        totalStagesCount,
+        completedStagesCount,
+        onTimeProgramsCount,
+        overdueProgramsCount,
+        avgReportingDelayDays,
+        reviewsCount,
         partner: {
           id: partner.id,
           name: partner.name,

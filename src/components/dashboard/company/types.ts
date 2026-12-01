@@ -118,12 +118,17 @@ export interface OpportunityInvitationItem {
   status: "INVITED" | "ACCEPTED" | "DECLINED" | "OVERDUE";
   createdAt: string;
   updatedAt?: string;
+  partnerName?: string | null;
+  partnerLogo?: string | null;
+  partnerCity?: string | null;
+  partnerFocusArea?: string | null;
+  invitedByName?: string | null;
   partner?: {
     id: string;
     name: string;
     email?: string | null;
     city?: string | null;
-    focusArea: string;
+    focusArea?: string | null;
     logoUrl?: string | null;
   };
 }

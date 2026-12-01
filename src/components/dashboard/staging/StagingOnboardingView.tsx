@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   FileText,
   QrCode,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -188,23 +189,73 @@ export function StagingOnboardingView({
     <div className="min-h-full bg-slate-50/60 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* ======================================================================= */}
-        {/* 1. ONBOARDING ORIENTATION & HEADER                                      */}
+        {/* 1. ONBOARDING ORIENTATION & STEP TRACKER                                */}
         {/* ======================================================================= */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/90 text-emerald-800 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Langkah Awal: Pemilihan Peran Akun</span>
+        <div className="space-y-6">
+          {/* Stepper Progress */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80">
+                <div className="w-8 h-8 rounded-full bg-[#10519B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[#10519B] uppercase tracking-wider block">
+                    Langkah 1 (Selesai)
+                  </span>
+                  <span className="text-xs font-bold text-slate-800 truncate block">
+                    Registrasi Akun
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80">
+                <div className="w-8 h-8 rounded-full bg-[#10519B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[#10519B] uppercase tracking-wider block">
+                    Langkah 2 (Selesai)
+                  </span>
+                  <span className="text-xs font-bold text-slate-800 truncate block">
+                    Verifikasi Email
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0E60A1] text-white border border-[#0D5B99] shadow-sm">
+                <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Clock className="w-4 h-4 stroke-[2.5] text-white" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-blue-100 uppercase tracking-wider block">
+                    Langkah 3 (Aktif)
+                  </span>
+                  <span className="text-xs font-extrabold text-white truncate block">
+                    Profil Organisasi
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Tentukan Peran Organisasi Anda di SIPENA
-          </h1>
+          {/* Heading & Orientation */}
+          <div className="text-center max-w-3xl mx-auto space-y-3 pt-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/90 text-[#10519B] text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#10519B] animate-pulse" />
+              <span>Tahap Staging: Penentuan Ruang Kerja</span>
+            </div>
 
-          <p className="text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            Selamat datang, <strong className="text-slate-800">{user.name}</strong>. Pilih
-            jalur organisasi yang ingin Anda kelola untuk mengaktifkan fitur dan ruang
-            kerja kolaborasi yang sesuai dengan kebutuhan operasional Anda.
-          </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Tentukan Peran Organisasi Anda di SIPENA
+            </h1>
+
+            <p className="text-sm text-slate-600 leading-relaxed max-w-2xl mx-auto">
+              Selamat datang, <strong className="text-slate-800">{user.name}</strong> ({user.email}). Pilih
+              jalur organisasi yang ingin Anda kelola untuk mengaktifkan fitur dan ruang
+              kerja kolaborasi yang sesuai dengan kebutuhan operasional Anda.
+            </p>
+          </div>
         </div>
 
         {/* ======================================================================= */}
@@ -285,20 +336,30 @@ export function StagingOnboardingView({
         {/* ======================================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {/* ------------------------------------------------------------------- */}
-          {/* CARD 1: PERUSAHAAN SPONSOR (NAVY & PUTIH)                           */}
+          {/* CARD 1: PERUSAHAAN SPONSOR (BLUE ELEVATED THEME)                   */}
           {/* ------------------------------------------------------------------- */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-[#181343]/50 transition-all duration-200 p-6 sm:p-8 flex flex-col justify-between h-full">
-            <div className="space-y-6">
+          <div className="rounded-3xl border border-[#0D5B99] bg-[#0E60A1] text-white shadow-xl shadow-[#0E60A1]/20 hover:shadow-2xl hover:shadow-[#0E60A1]/30 transition-all duration-200 p-6 sm:p-8 flex flex-col justify-between h-full relative overflow-hidden">
+            {/* Ambient subtle glow decoration */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-[#073E8A]/40 blur-2xl pointer-events-none"
+            />
+
+            <div className="space-y-6 relative z-10">
               {/* Header Card */}
               <div className="flex items-start justify-between gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[#181343] shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0 shadow-xs backdrop-blur-xs">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#181343] border border-slate-200 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/25 text-[11px] font-bold uppercase tracking-wider backdrop-blur-xs">
                     Jalur Korporat
                   </span>
-                  <span className="text-[11px] text-slate-500 font-medium">
+                  <span className="text-[11px] text-blue-100 font-medium">
                     Akses: MANAGEMENT
                   </span>
                 </div>
@@ -306,67 +367,67 @@ export function StagingOnboardingView({
 
               {/* Title & Deskripsi */}
               <div className="space-y-2 lg:min-h-[82px] flex flex-col justify-start">
-                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                <h2 className="text-xl font-extrabold text-white tracking-tight">
                   Perusahaan Sponsor CSR
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
                   Dirancang bagi korporasi dan BUMN untuk mengalokasikan anggaran sosial, merilis program CSR, dan memantau kepatuhan ESG.
                 </p>
               </div>
 
               {/* Fitur Utama */}
-              <div className="pt-4 border-t border-slate-100 space-y-3.5">
+              <div className="pt-4 border-t border-white/20 space-y-3.5">
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Compass className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-slate-900">
+                    <h4 className="text-xs sm:text-sm font-semibold text-white">
                       Publikasi Peluang Inisiatif
                     </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed min-h-[34px] sm:min-h-[36px]">
+                    <p className="text-xs text-blue-100/80 leading-relaxed min-h-[34px] sm:min-h-[36px]">
                       Buka peluang pendanaan CSR dengan pagu anggaran serta kriteria sasaran penerima manfaat.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
                     <Users className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-slate-900">
+                    <h4 className="text-xs sm:text-sm font-semibold text-white">
                       Seleksi &amp; Skrining Proposal
                     </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed min-h-[34px] sm:min-h-[36px]">
+                    <p className="text-xs text-blue-100/80 leading-relaxed min-h-[34px] sm:min-h-[36px]">
                       Tinjau usulan mitra pelaksana, verifikasi kewajaran RAB, dan tetapkan mitra terpilih.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-slate-900">
+                    <h4 className="text-xs sm:text-sm font-semibold text-white">
                       Kontrak MoU &amp; Kesepakatan
                     </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed min-h-[34px] sm:min-h-[36px]">
+                    <p className="text-xs text-blue-100/80 leading-relaxed min-h-[34px] sm:min-h-[36px]">
                       Finalisasi jadwal tahapan pelaksanaan program serta pengesahan dokumen kerja sama.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0 mt-0.5">
                     <BarChart3 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-slate-900">
+                    <h4 className="text-xs sm:text-sm font-semibold text-white">
                       Monitoring &amp; Pelaporan ESG
                     </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed min-h-[34px] sm:min-h-[36px]">
+                    <p className="text-xs text-blue-100/80 leading-relaxed min-h-[34px] sm:min-h-[36px]">
                       Pantau realisasi serapan anggaran program serta unduh laporan akuntabilitas dampak ESG.
                     </p>
                   </div>
@@ -375,31 +436,30 @@ export function StagingOnboardingView({
             </div>
 
             {/* CTA Button */}
-            <div className="pt-6">
-              <Button
-                variant="primary"
-                size="md"
+            <div className="pt-6 relative z-10">
+              <button
+                type="button"
                 onClick={() => setIsCompanyModalOpen(true)}
-                className="w-full text-xs sm:text-sm font-bold min-h-[44px] rounded-xl bg-[#181343] hover:bg-[#26224C] text-white border-[#181343] cursor-pointer"
-                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="w-full text-xs sm:text-sm font-bold min-h-[44px] rounded-xl bg-white hover:bg-blue-50 active:scale-[0.99] text-[#0E60A1] shadow-lg shadow-black/10 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                Daftarkan Profil Perusahaan
-              </Button>
+                <span>Daftarkan Profil Perusahaan</span>
+                <ArrowRight className="w-4 h-4 text-[#0E60A1]" />
+              </button>
             </div>
           </div>
 
           {/* ------------------------------------------------------------------- */}
           {/* CARD 2: MITRA PELAKSANA / NGO (HIJAU / EMERALD)                     */}
           {/* ------------------------------------------------------------------- */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all duration-200 p-6 sm:p-8 flex flex-col justify-between h-full">
+          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-[#10519B]/50 transition-all duration-200 p-6 sm:p-8 flex flex-col justify-between h-full">
             <div className="space-y-6">
               {/* Header Card */}
               <div className="flex items-start justify-between gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 flex items-center justify-center text-[#10519B] shrink-0">
                   <HeartHandshake className="w-6 h-6" />
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#10519B] border border-blue-200 text-[11px] font-bold uppercase tracking-wider">
                     Jalur Lembaga Mitra
                   </span>
                   <span className="text-[11px] text-slate-500 font-medium">
@@ -421,7 +481,7 @@ export function StagingOnboardingView({
               {/* Fitur Utama */}
               <div className="pt-4 border-t border-slate-100 space-y-3.5">
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
                     <Search className="w-4 h-4" />
                   </div>
                   <div>
@@ -435,7 +495,7 @@ export function StagingOnboardingView({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
                     <Send className="w-4 h-4" />
                   </div>
                   <div>
@@ -449,7 +509,7 @@ export function StagingOnboardingView({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
                     <ClipboardCheck className="w-4 h-4" />
                   </div>
                   <div>
@@ -463,7 +523,7 @@ export function StagingOnboardingView({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
                     <QrCode className="w-4 h-4" />
                   </div>
                   <div>
@@ -480,15 +540,14 @@ export function StagingOnboardingView({
 
             {/* CTA Button */}
             <div className="pt-6">
-              <Button
-                variant="primary"
-                size="md"
+              <button
+                type="button"
                 onClick={() => setIsPartnerModalOpen(true)}
-                className="w-full text-xs sm:text-sm font-bold min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 cursor-pointer"
-                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="w-full text-xs sm:text-sm font-bold min-h-[44px] rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white shadow-md shadow-[#10519B]/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                Daftarkan Lembaga Mitra
-              </Button>
+                <span>Daftarkan Lembaga Mitra</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </div>
@@ -503,7 +562,7 @@ export function StagingOnboardingView({
             className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-slate-50/80 transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#10519B] flex items-center justify-center shrink-0">
                 <HelpCircle className="w-4 h-4" />
               </div>
               <div>
@@ -539,8 +598,8 @@ export function StagingOnboardingView({
                 </div>
 
                 <div className="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/80 space-y-2.5 h-full">
-                  <div className="flex items-center gap-2 text-emerald-800 font-bold">
-                    <HeartHandshake className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-center gap-2 text-[#10519B] font-bold">
+                    <HeartHandshake className="w-4 h-4 text-[#10519B] shrink-0" />
                     <span>Lembaga Mitra Pelaksana</span>
                   </div>
                   <ul className="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
@@ -576,14 +635,14 @@ export function StagingOnboardingView({
                 <div
                   className={`mt-2 p-2.5 rounded-lg text-xs flex items-center gap-2 ${
                     checkFeedback.type === "success"
-                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                      ? "bg-blue-50 text-[#10519B] border border-blue-200"
                       : checkFeedback.type === "error"
                       ? "bg-rose-50 text-rose-800 border border-rose-200"
                       : "bg-slate-100 text-slate-700 border border-slate-200"
                   }`}
                 >
                   {checkFeedback.type === "success" ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#10519B] shrink-0" />
                   ) : checkFeedback.type === "error" ? (
                     <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                   ) : (

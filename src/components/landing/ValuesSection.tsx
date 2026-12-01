@@ -100,7 +100,7 @@ export function ValuesSection() {
                 {/* Pure White Circle (Clean Matte, No Colored Border) */}
                 <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-full bg-white border border-white/90 shadow-md flex items-center justify-center transition-transform duration-300 hover:scale-105">
                   <span
-                    className="bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] bg-clip-text text-transparent font-black text-xl sm:text-2xl leading-none select-none"
+                    className="text-[#0E60A1] font-black text-xl sm:text-2xl leading-none select-none"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {item.letter}

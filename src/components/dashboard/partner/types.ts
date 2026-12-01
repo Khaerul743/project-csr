@@ -69,6 +69,7 @@ export interface ProposalItem {
   reviewedAt?: string | null;
   feedback?: string | null;
   createdAt: string;
+  updatedAt?: string | null;
   opportunityTitle?: string | null;
   opportunityStatus?: string | null;
   companyId?: string | null;
@@ -86,6 +87,8 @@ export interface PartnerOpportunityInvitationItem {
   invitedBy: string;
   message?: string | null;
   responseDeadline?: string | null;
+  responseMessage?: string | null;
+  respondedAt?: string | null;
   status: OpportunityInvitationStatus;
   createdAt: string;
   updatedAt?: string | null;
@@ -93,6 +96,7 @@ export interface PartnerOpportunityInvitationItem {
   opportunityDescription?: string | null;
   opportunityStatus?: string | null;
   opportunityFocusArea?: string | null;
+  opportunityTargetLocation?: string | null;
   opportunityBudget?: string | null;
   opportunityDeadline?: string | null;
   opportunityBanner?: string | null;

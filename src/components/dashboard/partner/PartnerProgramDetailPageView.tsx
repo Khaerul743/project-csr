@@ -25,6 +25,7 @@ import {
   GraduationCap,
   ShieldAlert,
   Layers,
+  ListTodo,
   TrendingUp,
   HeartPulse,
   Landmark,
@@ -36,6 +37,7 @@ import {
   PROGRAM_STATUS_CONFIG,
   FOCUS_AREA_CONFIG,
   formatRupiah,
+  formatCompactRupiah,
   formatDate,
   formatCurrencyInput,
   parseCurrencyInput,
@@ -48,6 +50,13 @@ import { BeneficiaryReviewsTab } from "../reviews/BeneficiaryReviewsTab";
 import { ProgramFinancesTab } from "../finances/ProgramFinancesTab";
 import { EsgSustainabilityReportTab } from "../company/programs/EsgSustainabilityReportTab";
 import { CompanyProgramItem } from "../company/types";
+import { ProgramStagesAndTodoListTab } from "./programs/ProgramStagesAndTodoListTab";
+import { ProgramCalendarAndAgendaTab } from "./programs/ProgramCalendarAndAgendaTab";
+import { ProgramReportingCenterTab } from "./programs/ProgramReportingCenterTab";
+import { ProgramActivityHistoryTab } from "./programs/ProgramActivityHistoryTab";
+import { ProgramStageItem, ProgramActivityItem } from "../activities/types";
+import { AddActivityModal } from "../activities/AddActivityModal";
+import { FilledKpiIcon } from "../common/FilledKpiIcons";
 
 function getProgramCategoryVisual(focusArea: string | undefined | null) {
   switch (focusArea) {
@@ -139,10 +148,64 @@ export function PartnerProgramDetailPageView({
 }: PartnerProgramDetailPageViewProps) {
   const [currentProgram, setCurrentProgram] = useState<PartnerProgramItem>(initialProgram);
   const [activeTab, setActiveTab] = useState<
-    "activities" | "finances" | "reviews" | "esg-report" | "settings"
-  >(initialTab || "activities");
+    | "activities"
+    | "finances"
+    | "reviews"
+    | "esg-report"
+    | "settings"
+  >(
+    initialTab === "finances" ||
+    initialTab === "reviews" ||
+    initialTab === "esg-report" ||
+    initialTab === "settings"
+      ? initialTab
+      : "activities"
+  );
+  const [fieldViewMode, setFieldViewMode] = useState<"timeline" | "todolist" | "calendar">("timeline");
   const [companyLogoError, setCompanyLogoError] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+
+  // Stages & Activities live data
+  const [stages, setStages] = useState<ProgramStageItem[]>([]);
+  const [activities, setActivities] = useState<ProgramActivityItem[]>([]);
+  const [isLoadingStagesAndActivities, setIsLoadingStagesAndActivities] = useState(false);
+  const [activeStageForAdd, setActiveStageForAdd] = useState<string | undefined>(undefined);
+  const [isAddActivityModalOpen, setIsAddActivityModalOpen] = useState(false);
+
+  const fetchStagesAndActivities = async () => {
+    if (!initialProgram.id) return;
+    setIsLoadingStagesAndActivities(true);
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) return;
+
+      const [resStages, resActs] = await Promise.all([
+        fetch(`/api/programs/${initialProgram.id}/stages`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`/api/programs/${initialProgram.id}/activities`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+
+      if (resStages.ok) {
+        const json = await resStages.json();
+        setStages(Array.isArray(json.data) ? json.data : []);
+      }
+      if (resActs.ok) {
+        const json = await resActs.json();
+        setActivities(Array.isArray(json.data) ? json.data : []);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setIsLoadingStagesAndActivities(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStagesAndActivities();
+  }, [initialProgram.id]);
 
   // Status & Progress update form state
   const [status, setStatus] = useState<ProgramStatus>(initialProgram.status);
@@ -307,33 +370,37 @@ export function PartnerProgramDetailPageView({
 
             {/* Info Block */}
             <div className="space-y-2 flex-1 min-w-0">
-              {/* Badges & Meta Pill Row */}
+              {/* Badges & Meta Pill Row (Seragam dengan Corporate Blue Theme) */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-slate-600 flex items-center gap-1.5 font-medium bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg">
-                  <CategoryIcon className="w-3.5 h-3.5 text-slate-500" />
+                <span className="text-xs text-[#0A2558] flex items-center gap-1.5 font-semibold bg-[#F0F5FC] border border-[#D9E8F9] px-2.5 py-1 rounded-lg">
+                  <CategoryIcon className="w-3.5 h-3.5 text-[#10519B]" />
                   <span>{categoryConfig.label}</span>
                 </span>
 
-                <span className="text-xs text-slate-600 flex items-center gap-1.5 font-medium bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg">
-                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
-                  {program.targetCity
-                    ? `${program.targetCity}${program.targetProvince ? `, ${program.targetProvince}` : ""}`
-                    : "Wilayah Sasaran"}
+                <span className="text-xs text-[#0A2558] flex items-center gap-1.5 font-semibold bg-[#F0F5FC] border border-[#D9E8F9] px-2.5 py-1 rounded-lg">
+                  <MapPin className="w-3.5 h-3.5 text-[#10519B]" />
+                  <span>
+                    {program.targetCity
+                      ? `${program.targetCity}${program.targetProvince ? `, ${program.targetProvince}` : ""}`
+                      : "Wilayah Sasaran"}
+                  </span>
                 </span>
 
-                <span className="text-xs text-slate-600 flex items-center gap-1.5 font-medium bg-slate-50 border border-slate-200/70 px-2.5 py-1 rounded-lg">
-                  <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                  {program.startDate && program.endDate
-                    ? `${formatDate(program.startDate)} s/d ${formatDate(program.endDate)}`
-                    : program.startDate
-                    ? `Mulai ${formatDate(program.startDate)}`
-                    : "Periode Pelaksanaan"}
+                <span className="text-xs text-[#0A2558] flex items-center gap-1.5 font-semibold bg-[#F0F5FC] border border-[#D9E8F9] px-2.5 py-1 rounded-lg">
+                  <Calendar className="w-3.5 h-3.5 text-[#10519B]" />
+                  <span>
+                    {program.startDate && program.endDate
+                      ? `${formatDate(program.startDate)} s/d ${formatDate(program.endDate)}`
+                      : program.startDate
+                        ? `Mulai ${formatDate(program.startDate)}`
+                        : "Periode Pelaksanaan"}
+                  </span>
                 </span>
               </div>
 
               {/* Main Heading: Nama Program */}
               <h1
-                className="text-lg sm:text-xl md:text-2xl font-bold text-[#181343] tracking-tight leading-snug max-w-2xl sm:max-w-3xl"
+                className="text-lg sm:text-xl md:text-2xl font-bold text-[#0A2558] tracking-tight leading-snug max-w-2xl sm:max-w-3xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {cleanProposalText(program.title)}
@@ -341,19 +408,18 @@ export function PartnerProgramDetailPageView({
 
               {/* Meta: Perusahaan Sponsor & MoU Status */}
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-0.5">
-                <div className="flex items-center gap-1.5 font-bold text-[#181343]">
-                  <Building2 className="w-3.5 h-3.5 text-slate-500" />
+                <div className="flex items-center gap-1.5 font-bold text-[#0A2558]">
+                  <Building2 className="w-3.5 h-3.5 text-[#10519B]" />
                   <span>{program.companyName || "Perusahaan Sponsor"}</span>
                 </div>
 
                 <span className="text-slate-300">•</span>
 
                 <span
-                  className={`inline-flex items-center gap-1 font-semibold px-2.5 py-0.5 rounded-md ${
-                    program.collaborationMouUrl
-                      ? "text-emerald-700 bg-emerald-50 border border-emerald-200/80"
-                      : "text-amber-700 bg-amber-50 border border-amber-200/80"
-                  }`}
+                  className={`inline-flex items-center gap-1 font-semibold px-2.5 py-0.5 rounded-md ${program.collaborationMouUrl
+                    ? "text-emerald-700 bg-emerald-50 border border-emerald-200/80"
+                    : "text-amber-700 bg-amber-50 border border-amber-200/80"
+                    }`}
                 >
                   <FileCheck2 className="w-3.5 h-3.5" />
                   <span>{program.collaborationMouUrl ? "MoU Telah Disepakati" : "MoU Dalam Pengesahan"}</span>
@@ -369,9 +435,9 @@ export function PartnerProgramDetailPageView({
                 href={program.collaborationMouUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#181343] hover:bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 transition-colors"
+                className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0A2558] hover:text-[#10519B] hover:bg-[#F0F5FC] px-3 py-1.5 rounded-xl border border-[#D9E8F9] transition-colors"
               >
-                <FileCheck2 className="w-3.5 h-3.5 text-slate-500" />
+                <FileCheck2 className="w-3.5 h-3.5 text-[#10519B]" />
                 <span>Berkas MoU</span>
                 <ExternalLink className="w-3 h-3 text-slate-400" />
               </a>
@@ -397,7 +463,7 @@ export function PartnerProgramDetailPageView({
               <button
                 type="button"
                 onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                className="text-xs font-bold text-[#181343] hover:text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs font-bold text-[#10519B] hover:text-[#0A2558] hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 {isDescriptionExpanded ? (
                   <>
@@ -417,139 +483,167 @@ export function PartnerProgramDetailPageView({
       </div>
 
       {/* ============================================================ */}
-      {/* 3. EMPAT KPI MONITORING HORIZONTAL (Ukuran Sama, 1 Baris)     */}
+      {/* 3. EMPAT KPI MONITORING HORIZONTAL (Seragam Warna & Hierarchy) */}
       {/* ============================================================ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Progres Aktivitas Proposal */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#181343]/30 shadow-2xs transition-all flex flex-col justify-between group">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">
-                Progres Aktivitas Proposal
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/80 text-[#181343] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Activity className="w-4 h-4 text-[#181343]" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-[#181343] tracking-tight tabular-nums">
-              {program.activityProgressPercent ?? 0}%
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 group">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Progres Aktivitas Proposal
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Activity} className="w-4 h-4 text-cyan-300" />
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 mt-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Tahapan Proposal Selesai</span>
-              <span className="font-bold text-[#181343] tabular-nums">
-                {program.completedActivitiesCount ?? 0} / {program.totalActivitiesCount ?? 0}
-              </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {program.activityProgressPercent ?? 0}%
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div
-                className="bg-[#181343] h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(program.activityProgressPercent ?? 0, 100)}%` }}
-              />
+            <div className="pt-2 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-blue-100/90">
+                <span>Tahapan Proposal Selesai</span>
+                <span className="font-bold text-white tabular-nums">
+                  {program.completedActivitiesCount ?? 0} / {program.totalActivitiesCount ?? 0}
+                </span>
+              </div>
+              <div className="w-full bg-black/15 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-sky-200 via-white to-sky-100 h-full rounded-full transition-all duration-500 shadow-xs"
+                  style={{ width: `${Math.min(program.activityProgressPercent ?? 0, 100)}%` }}
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* KPI 2: Realisasi Dana */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#181343]/30 shadow-2xs transition-all flex flex-col justify-between group">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">
-                Realisasi Dana
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/80 text-[#181343] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Wallet className="w-4 h-4 text-[#181343]" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-[#181343] tracking-tight truncate tabular-nums">
-              {formatRupiah(currentSpentNum)}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 group">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Realisasi Dana
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Wallet} className="w-4 h-4 text-emerald-300" />
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 mt-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 truncate">Pagu: {formatRupiah(program.budget)}</span>
-              <span className="font-bold text-[#181343] shrink-0 tabular-nums">{progressPercent}%</span>
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span
+                className="text-2xl sm:text-[26px] font-black text-white tabular-nums tracking-tight truncate leading-none drop-shadow-2xs"
+                title={formatRupiah(currentSpentNum)}
+              >
+                {formatCompactRupiah(currentSpentNum)}
+              </span>
+              <span className="text-xs font-bold text-white bg-white/20 border border-white/30 px-2 py-0.5 rounded-full tabular-nums shrink-0 backdrop-blur-xs">
+                {progressPercent}%
+              </span>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div
-                className="bg-[#181343] h-full rounded-full transition-all duration-500"
-                style={{ width: `${progressPercent}%` }}
-              />
+            <div className="pt-2 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-blue-100/90">
+                <span className="truncate">Pagu: {formatRupiah(program.budget)}</span>
+              </div>
+              <div className="w-full bg-black/15 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-sky-200 via-white to-sky-100 h-full rounded-full transition-all duration-500 shadow-xs"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* KPI 3: Laporan Menunggu Verifikasi */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#181343]/30 shadow-2xs transition-all flex flex-col justify-between group">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">
-                Laporan Menunggu Verifikasi
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/80 text-[#181343] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <FileText className="w-4 h-4 text-[#181343]" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-[#181343] tracking-tight tabular-nums">
-              {program.pendingVerificationCount ?? 0}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 group">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Laporan Menunggu Verifikasi
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={FileText} className="w-4 h-4 text-amber-300" />
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Status Verifikasi:</span>
-            <span
-              className={`font-bold ${(program.pendingVerificationCount ?? 0) > 0
-                ? "text-amber-700"
-                : "text-[#181343]"
-                }`}
-            >
-              {(program.pendingVerificationCount ?? 0) > 0
-                ? `${program.pendingVerificationCount} Perlu Pemeriksaan`
-                : "Semua Tertib"}
-            </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {program.pendingVerificationCount ?? 0}
+            </div>
+            <div className="pt-2">
+              <div className="pt-1.5 border-t border-white/15 flex items-center justify-between text-xs">
+                <span className="text-blue-100/90">Status Verifikasi:</span>
+                <span className="font-bold inline-flex items-center gap-1.5 text-white">
+                  {(program.pendingVerificationCount ?? 0) > 0 ? (
+                    <>
+                      <span className="w-2 h-2 rounded-full bg-amber-300 shrink-0 animate-pulse ring-2 ring-white/30" />
+                      {program.pendingVerificationCount} Perlu Pemeriksaan
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-sky-200" />
+                      Semua Tertib
+                    </>
+                  )}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* KPI 4: Penerima Manfaat Aktual */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-[#181343]/30 shadow-2xs transition-all flex flex-col justify-between group">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">
-                Penerima Manfaat Aktual
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200/80 text-[#181343] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Users className="w-4 h-4 text-[#181343]" />
-              </div>
-            </div>
-            <div className="text-base font-black text-[#181343] line-clamp-2 min-h-[32px] flex items-center">
-              {program.actualBeneficiaries || (
-                <span className="text-xs font-normal text-slate-400 italic">Belum dilaporkan</span>
-              )}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 group">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Penerima Manfaat Aktual
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Users} className="w-4 h-4 text-sky-200" />
             </div>
           </div>
-          <div className="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Target Kesepakatan:</span>
-            <span className="font-bold text-[#181343] truncate max-w-[140px]">
-              {program.targetBeneficiaries || "-"}
-            </span>
+          <div className="space-y-1">
+            {program.actualBeneficiaries ? (
+              <div
+                className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight line-clamp-1 drop-shadow-2xs"
+                title={program.actualBeneficiaries}
+              >
+                {program.actualBeneficiaries}
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl sm:text-[28px] font-black text-white/70 tracking-tight leading-none">
+                  0
+                </span>
+                <span className="text-xs font-medium text-white/90 bg-white/15 border border-white/20 px-2 py-0.5 rounded-md">
+                  Belum dilaporkan
+                </span>
+              </div>
+            )}
+            <div className="pt-2">
+              <div className="pt-1.5 border-t border-white/15 flex items-center justify-between text-xs gap-1.5 text-blue-100/90">
+                <span className="shrink-0">Target:</span>
+                <span
+                  className="font-bold text-white truncate text-right"
+                  title={program.targetBeneficiaries || "-"}
+                >
+                  {program.targetBeneficiaries || "-"}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ============================================================ */}
-      {/* 4. FULL-WIDTH TABS NAVIGATION                                */}
+      {/* 4. FULL-WIDTH TABS NAVIGATION (Seragam dengan CSR Admin)     */}
       {/* ============================================================ */}
-      <div className="bg-white rounded-3xl border border-[#E8E8EA] shadow-2xs overflow-hidden">
-        {/* Navigation Bar (Seragam dengan role CSR Admin: tanpa ikon, border active navy) */}
-        <div className="px-6 border-b border-[#E8E8EA] flex items-center gap-4 sm:gap-7 bg-[#F9F9FB] overflow-x-auto scrollbar-none select-none shrink-0">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden">
+        {/* Navigation Bar (Nama tab dan urutan persis sama dengan CSR Admin) */}
+        <div className="border-b border-[#D9E8F9] flex items-center bg-[#F8FAFD] overflow-x-auto scrollbar-none select-none shrink-0 w-full">
           <button
             type="button"
             onClick={() => setActiveTab("activities")}
-            className={`py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer ${
-              activeTab === "activities"
-                ? "border-[#181343] text-[#181343] font-extrabold"
-                : "border-transparent text-slate-500 hover:text-[#181343]"
-            }`}
+            className={`flex-1 min-w-[150px] py-4 px-3 text-xs font-bold border-b-2 -mb-px transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${activeTab === "activities"
+              ? "border-[#10519B] text-[#10519B] font-extrabold bg-blue-50/20"
+              : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-slate-300"
+              }`}
           >
             Log &amp; Timeline Bukti Lapangan
           </button>
@@ -557,11 +651,10 @@ export function PartnerProgramDetailPageView({
           <button
             type="button"
             onClick={() => setActiveTab("finances")}
-            className={`py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer ${
-              activeTab === "finances"
-                ? "border-[#181343] text-[#181343] font-extrabold"
-                : "border-transparent text-slate-500 hover:text-[#181343]"
-            }`}
+            className={`flex-1 min-w-[150px] py-4 px-3 text-xs font-bold border-b-2 -mb-px transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${activeTab === "finances"
+              ? "border-[#10519B] text-[#10519B] font-extrabold bg-blue-50/20"
+              : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-slate-300"
+              }`}
           >
             Realisasi Dana &amp; Audit Keuangan
           </button>
@@ -569,11 +662,10 @@ export function PartnerProgramDetailPageView({
           <button
             type="button"
             onClick={() => setActiveTab("reviews")}
-            className={`py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer ${
-              activeTab === "reviews"
-                ? "border-[#181343] text-[#181343] font-extrabold"
-                : "border-transparent text-slate-500 hover:text-[#181343]"
-            }`}
+            className={`flex-1 min-w-[150px] py-4 px-3 text-xs font-bold border-b-2 -mb-px transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${activeTab === "reviews"
+              ? "border-[#10519B] text-[#10519B] font-extrabold bg-blue-50/20"
+              : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-slate-300"
+              }`}
           >
             Suara &amp; Ulasan Penerima Manfaat
           </button>
@@ -581,11 +673,10 @@ export function PartnerProgramDetailPageView({
           <button
             type="button"
             onClick={() => setActiveTab("esg-report")}
-            className={`py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer ${
-              activeTab === "esg-report"
-                ? "border-[#181343] text-[#181343] font-extrabold"
-                : "border-transparent text-slate-500 hover:text-[#181343]"
-            }`}
+            className={`flex-1 min-w-[150px] py-4 px-3 text-xs font-bold border-b-2 -mb-px transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${activeTab === "esg-report"
+              ? "border-[#10519B] text-[#10519B] font-extrabold bg-blue-50/20"
+              : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-slate-300"
+              }`}
           >
             Laporan Keberlanjutan &amp; ESG (AI)
           </button>
@@ -593,11 +684,10 @@ export function PartnerProgramDetailPageView({
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer ${
-              activeTab === "settings"
-                ? "border-[#181343] text-[#181343] font-extrabold"
-                : "border-transparent text-slate-500 hover:text-[#181343]"
-            }`}
+            className={`flex-1 min-w-[150px] py-4 px-3 text-xs font-bold border-b-2 -mb-px transition-all cursor-pointer whitespace-nowrap text-center flex items-center justify-center ${activeTab === "settings"
+              ? "border-[#10519B] text-[#10519B] font-extrabold bg-blue-50/20"
+              : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-slate-300"
+              }`}
           >
             Parameter &amp; Evaluasi Status
           </button>
@@ -606,15 +696,100 @@ export function PartnerProgramDetailPageView({
         {/* Tab Body */}
         <div className="p-5 sm:p-7">
           {activeTab === "activities" && (
-            <ActivityTimeline
-              programId={program.id}
-              programTitle={program.title}
-              role="PARTNER"
-              collaborationId={program.collaborationId}
-              onOpenChat={onOpenChat}
-              onNavigateToFinances={() => setActiveTab("finances")}
-              onActivityChanged={onProgramUpdated}
-            />
+            <div className="space-y-6">
+              {/* Sub-View Switcher: Log & Timeline vs To-Do List vs Kalender & Agenda */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#D9E8F9]/80">
+                <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-fit">
+                  <button
+                    type="button"
+                    onClick={() => setFieldViewMode("timeline")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      fieldViewMode === "timeline"
+                        ? "bg-white text-[#0A2558] shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Timeline &amp; Log Bukti</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFieldViewMode("todolist")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      fieldViewMode === "todolist"
+                        ? "bg-white text-[#0A2558] shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <ListTodo className="w-3.5 h-3.5" />
+                    <span>To-Do List Tugas</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFieldViewMode("calendar")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      fieldViewMode === "calendar"
+                        ? "bg-white text-[#0A2558] shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Kalender &amp; Agenda</span>
+                  </button>
+                </div>
+
+                <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+                  {fieldViewMode === "timeline"
+                    ? "Alur tahapan pelaksanaan dan log bukti kegiatan lapangan"
+                    : fieldViewMode === "todolist"
+                    ? "Daftar tugas pelaksanaan dan kelengkapan eviden per tahapan"
+                    : "Jadwal kalender operasional dan pengingat agenda program"}
+                </span>
+              </div>
+
+              {/* Tampilan 1: Log & Timeline Bukti Lapangan */}
+              {fieldViewMode === "timeline" && (
+                <ActivityTimeline
+                  programId={program.id}
+                  programTitle={program.title}
+                  role="PARTNER"
+                  collaborationId={program.collaborationId}
+                  onOpenChat={onOpenChat}
+                  onNavigateToFinances={() => setActiveTab("finances")}
+                  onActivityChanged={onProgramUpdated}
+                />
+              )}
+
+              {/* Tampilan 2: To-Do List Tugas */}
+              {fieldViewMode === "todolist" && (
+                <ProgramStagesAndTodoListTab
+                  program={program}
+                  stages={stages}
+                  activities={activities}
+                  isLoading={isLoadingStagesAndActivities}
+                  onAddActivityForStage={(stageId) => {
+                    setActiveStageForAdd(stageId);
+                    setIsAddActivityModalOpen(true);
+                  }}
+                  onViewActivityDetail={() => {
+                    setFieldViewMode("timeline");
+                  }}
+                  onRefresh={() => {
+                    fetchStagesAndActivities();
+                    if (onProgramUpdated) onProgramUpdated();
+                  }}
+                />
+              )}
+
+              {/* Tampilan 3: Kalender & Agenda */}
+              {fieldViewMode === "calendar" && (
+                <ProgramCalendarAndAgendaTab
+                  program={program}
+                  stages={stages}
+                  activities={activities}
+                />
+              )}
+            </div>
           )}
 
           {activeTab === "finances" && (
@@ -644,10 +819,10 @@ export function PartnerProgramDetailPageView({
           {activeTab === "settings" && (
             <div className="max-w-4xl mx-auto space-y-6">
               <div className="space-y-1">
-                <h3 className="text-base font-extrabold text-[#181343]">
-                  Laporan Kemajuan &amp; Evaluasi Lapangan Mitra
+                <h3 className="text-base font-extrabold text-[#0A2558]">
+                  Parameter &amp; Evaluasi Status Pelaksanaan Program
                 </h3>
-                <p className="text-xs text-[#787680]">
+                <p className="text-xs text-slate-500">
                   Perbarui status siklus pelaksanaan di lapangan, laporkan serapan anggaran riil, dan kirimkan catatan kemajuan berkala kepada perusahaan donor.
                 </p>
               </div>
@@ -784,6 +959,23 @@ export function PartnerProgramDetailPageView({
           )}
         </div>
       </div>
+
+      {/* Modal Unggah Bukti Kegiatan Lapangan */}
+      <AddActivityModal
+        isOpen={isAddActivityModalOpen}
+        onClose={() => {
+          setIsAddActivityModalOpen(false);
+          setActiveStageForAdd(undefined);
+        }}
+        programId={program.id}
+        programTitle={program.title}
+        stages={stages}
+        defaultStageId={activeStageForAdd || ""}
+        onSuccess={() => {
+          fetchStagesAndActivities();
+          if (onProgramUpdated) onProgramUpdated();
+        }}
+      />
     </div>
   );
 }

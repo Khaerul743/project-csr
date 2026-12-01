@@ -86,7 +86,7 @@ function PartnerAvatar({
 
   if (logoUrl && !hasError) {
     return (
-      <div className="w-11 h-11 rounded-xl bg-slate-100 border border-[#E8E8EA] shrink-0 overflow-hidden">
+      <div className="w-11 h-11 rounded-xl bg-slate-100 border border-[#DBEAFE] shrink-0 overflow-hidden">
         <img
           src={logoUrl}
           alt={`Logo ${name}`}
@@ -102,7 +102,7 @@ function PartnerAvatar({
   return (
     <div
       aria-hidden="true"
-      className="w-11 h-11 rounded-xl bg-[#181343] text-white shrink-0 flex items-center justify-center font-bold text-xs tracking-wide"
+      className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#10519B] to-[#0A2558] text-white shrink-0 flex items-center justify-center font-bold text-xs tracking-wide shadow-2xs"
     >
       {initials}
     </div>
@@ -169,57 +169,57 @@ export function CompanyInvitationsTab({
     <div className="space-y-6">
       {/* 1. Ringkasan Status Undangan */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] flex flex-col justify-between">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-[#1765F5] flex flex-col justify-between shadow-2xs">
           <span className="text-xs font-semibold text-slate-600">
             Menunggu Respons
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-1.5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] my-1.5">
             {stats.invited}
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-500">
             Undangan aktif dikirim
           </span>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] flex flex-col justify-between">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-[#159B75] flex flex-col justify-between shadow-2xs">
           <span className="text-xs font-semibold text-slate-600">
             Diterima
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700 my-1.5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-[#159B75] my-1.5">
             {stats.accepted}
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-500">
             Siap mengajukan proposal
           </span>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] flex flex-col justify-between">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-slate-400 flex flex-col justify-between shadow-2xs">
           <span className="text-xs font-semibold text-slate-600">
             Ditolak
           </span>
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-700 my-1.5">
             {stats.declined}
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-500">
             Mitra berhalangan hadir
           </span>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] flex flex-col justify-between">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-rose-500 flex flex-col justify-between shadow-2xs">
           <span className="text-xs font-semibold text-slate-600">
             Overdue
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-rose-700 my-1.5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-rose-600 my-1.5">
             {stats.overdue}
           </div>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-500">
             Melewati batas respons
           </span>
         </div>
       </div>
 
       {/* 2. Toolbar Pencarian & Filter */}
-      <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] space-y-4">
+      <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] space-y-4 shadow-2xs">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
           <div className="relative flex-1 md:flex-[3]">
             <label htmlFor="invitations-search-input" className="sr-only">
@@ -235,7 +235,7 @@ export function CompanyInvitationsTab({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari undangan berdasarkan nama mitra, kota, atau program CSR..."
-              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F9F9FB] text-xs sm:text-sm focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] text-[#181343] placeholder:text-slate-500 transition-colors"
+              className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FBFF] text-xs sm:text-sm focus:bg-white focus-visible:outline-none focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 text-[#0A2558] placeholder:text-[#94A3B8] transition-colors"
             />
           </div>
 
@@ -247,7 +247,7 @@ export function CompanyInvitationsTab({
               id="invitations-opportunity-filter"
               value={opportunityFilter}
               onChange={(e) => setOpportunityFilter(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#181343] bg-[#F9F9FB] focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] cursor-pointer"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-semibold text-[#0A2558] bg-[#F8FBFF] focus:bg-white focus-visible:outline-none focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 cursor-pointer"
             >
               <option value="ALL">Semua Peluang CSR</option>
               {opportunities.map((opp) => (
@@ -262,7 +262,7 @@ export function CompanyInvitationsTab({
             type="button"
             onClick={onRetry}
             disabled={isLoading}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] shrink-0"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EDF6FF] text-xs font-semibold text-[#0A2558] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5] shrink-0"
             aria-label="Muat ulang daftar undangan"
           >
             <RefreshCw
@@ -293,10 +293,10 @@ export function CompanyInvitationsTab({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setStatusFilter(st.id)}
-                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] ${
+                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${
                   isSelected
-                    ? "bg-[#181343] text-white font-bold"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-2xs"
+                    : "bg-white border border-[#DBEAFE] hover:bg-[#F4F9FF] text-[#0A2558]"
                 }`}
               >
                 <span>{st.label}</span>
@@ -304,7 +304,7 @@ export function CompanyInvitationsTab({
                   className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
                     isSelected
                       ? "bg-white/20 text-white"
-                      : "bg-white text-slate-700"
+                      : "bg-[#EDF6FF] text-[#0A2558]"
                   }`}
                 >
                   {st.count}
@@ -345,12 +345,12 @@ export function CompanyInvitationsTab({
           <CardGridSkeleton count={3} />
         </div>
       ) : filteredInvitations.length === 0 ? (
-        <div className="py-14 px-6 text-center bg-white rounded-2xl border border-dashed border-[#CBD5E1] space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#F9F9FB] text-[#181343] flex items-center justify-center mx-auto border border-[#E8E8EA]">
+        <div className="py-14 px-6 text-center bg-white rounded-2xl border border-dashed border-[#CBD5E1] space-y-4 shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#EDF6FF] text-[#1765F5] flex items-center justify-center mx-auto border border-[#CBE7FD]">
             <Mail aria-hidden="true" className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="font-bold text-[#181343] text-base">
+            <h3 className="font-bold text-[#0A2558] text-base">
               {invitations.length === 0
                 ? "Belum Ada Undangan Mitra"
                 : "Tidak Ada Undangan yang Sesuai"}
@@ -367,7 +367,7 @@ export function CompanyInvitationsTab({
               variant="primary"
               size="sm"
               onClick={onNavigateToPartners}
-              className="min-h-[44px] bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold rounded-xl cursor-pointer"
+              className="min-h-[44px] text-xs font-bold rounded-xl cursor-pointer shadow-sm shadow-[#10519B]/20"
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
               Buka Kurasi Mitra
@@ -400,10 +400,10 @@ export function CompanyInvitationsTab({
             return (
               <article
                 key={inv.id}
-                className={`bg-white rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors ${
+                className={`bg-white rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-colors shadow-2xs ${
                   inv.status === "OVERDUE"
                     ? "border-rose-200"
-                    : "border-[#E8E8EA] hover:border-slate-300"
+                    : "border-[#DBEAFE] hover:border-[#93C5FD]"
                 }`}
               >
                 {/* Header Kartu: Identitas Mitra + Status Tunggal */}
@@ -416,15 +416,15 @@ export function CompanyInvitationsTab({
                       />
                       <div className="min-w-0">
                         <h3
-                          className="font-bold text-[#181343] text-sm truncate"
+                          className="font-bold text-[#0A2558] text-sm truncate"
                           title={inv.partnerName || "Organisasi Mitra"}
                         >
                           {inv.partnerName || "Organisasi Mitra"}
                         </h3>
-                        <p className="flex items-center gap-1 text-xs text-slate-600 mt-0.5 truncate">
+                        <p className="flex items-center gap-1 text-xs text-slate-500 mt-0.5 truncate">
                           <MapPin
                             aria-hidden="true"
-                            className="w-3.5 h-3.5 text-slate-500 shrink-0"
+                            className="w-3.5 h-3.5 text-[#1765F5] shrink-0"
                           />
                           <span className="truncate">
                             {inv.partnerCity || inv.partnerProvince || "Indonesia"}
@@ -448,12 +448,12 @@ export function CompanyInvitationsTab({
                   {/* Program CSR Tujuan */}
                   <div className="space-y-1">
                     {focusCfg && (
-                      <span className="inline-block text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                      <span className="inline-block text-[11px] font-semibold text-[#0A2558] bg-[#EDF6FF] border border-[#CBE7FD] px-2 py-0.5 rounded-md">
                         {focusCfg.label}
                       </span>
                     )}
                     <h4
-                      className="text-sm font-bold text-[#181343] leading-snug line-clamp-2"
+                      className="text-sm font-bold text-[#0A2558] leading-snug line-clamp-2"
                       title={inv.opportunityTitle || "Program CSR"}
                     >
                       {inv.opportunityTitle || "Program CSR"}
@@ -462,25 +462,25 @@ export function CompanyInvitationsTab({
                 </div>
 
                 {/* Detail Tanggal & Status Overdue */}
-                <div className="space-y-3 pt-3 border-t border-slate-100">
-                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E8E8EA] space-y-2 text-xs">
+                <div className="space-y-3 pt-3 border-t border-[#DBEAFE]/80">
+                  <div className="p-3 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-600">Diundang pada</span>
-                      <span className="font-semibold text-[#181343]">
+                      <span className="font-semibold text-[#0A2558]">
                         {formatDate(inv.createdAt)}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-600 flex items-center gap-1">
-                        <Calendar aria-hidden="true" className="w-3.5 h-3.5" />
+                        <Calendar aria-hidden="true" className="w-3.5 h-3.5 text-[#1765F5]" />
                         <span>Batas Respons</span>
                       </span>
                       <span
                         className={`font-bold ${
                           inv.status === "OVERDUE"
-                            ? "text-rose-700"
-                            : "text-[#181343]"
+                            ? "text-rose-600"
+                            : "text-[#0A2558]"
                         }`}
                       >
                         {inv.responseDeadline
@@ -492,7 +492,7 @@ export function CompanyInvitationsTab({
                     {inv.invitedByName && (
                       <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 text-[11px]">
                         <span className="text-slate-600 flex items-center gap-1">
-                          <UserCheck aria-hidden="true" className="w-3 h-3" />
+                          <UserCheck aria-hidden="true" className="w-3 h-3 text-[#1765F5]" />
                           <span>PIC Pengirim</span>
                         </span>
                         <span className="font-medium text-slate-700 truncate max-w-[160px]">
@@ -508,13 +508,13 @@ export function CompanyInvitationsTab({
                       <button
                         type="button"
                         onClick={() => setSelectedInvitationForMessage(inv)}
-                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343]"
+                        className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EDF6FF] text-xs font-semibold text-[#0A2558] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
                       >
-                        <Eye aria-hidden="true" className="w-3.5 h-3.5" />
+                        <Eye aria-hidden="true" className="w-3.5 h-3.5 text-[#1765F5]" />
                         <span>Lihat Pesan</span>
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-500">
                         Tanpa pesan tambahan
                       </span>
                     )}
@@ -526,7 +526,7 @@ export function CompanyInvitationsTab({
                         size="sm"
                         onClick={() => onReinvitePartner(inv)}
                         leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                        className="min-h-[40px] bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold rounded-xl cursor-pointer ml-auto"
+                        className="min-h-[40px] text-xs font-bold rounded-xl cursor-pointer ml-auto shadow-sm shadow-[#10519B]/20"
                       >
                         Undang Ulang
                       </Button>
@@ -564,7 +564,7 @@ export function CompanyInvitationsTab({
             ? `Dikirim kepada ${selectedInvitationForMessage.partnerName || "Mitra"} untuk program "${selectedInvitationForMessage.opportunityTitle || ""}"`
             : undefined
         }
-        maxWidth="lg"
+        maxWidth="xl"
         footer={
           <div className="flex items-center justify-end gap-2.5 w-full">
             {selectedInvitationForMessage &&
@@ -579,7 +579,7 @@ export function CompanyInvitationsTab({
                     onReinvitePartner(target);
                   }}
                   leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                  className="min-h-[44px] bg-[#181343] hover:bg-[#25205c] text-white cursor-pointer"
+                  className="min-h-[44px] text-white cursor-pointer shadow-xs"
                 >
                   Undang Ulang Mitra
                 </Button>
@@ -597,16 +597,16 @@ export function CompanyInvitationsTab({
       >
         {selectedInvitationForMessage && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] text-xs">
               <div>
                 <span className="text-slate-600 block">Status</span>
-                <span className="font-bold text-[#181343] mt-0.5 block">
+                <span className="font-bold text-[#0A2558] mt-0.5 block">
                   {INVITATION_STATUS_META[selectedInvitationForMessage.status].label}
                 </span>
               </div>
               <div>
                 <span className="text-slate-600 block">Dikirim Pada</span>
-                <span className="font-bold text-[#181343] mt-0.5 block">
+                <span className="font-bold text-[#0A2558] mt-0.5 block">
                   {formatDate(selectedInvitationForMessage.createdAt)}
                 </span>
               </div>
@@ -615,8 +615,8 @@ export function CompanyInvitationsTab({
                 <span
                   className={`font-bold mt-0.5 block ${
                     selectedInvitationForMessage.status === "OVERDUE"
-                      ? "text-rose-700"
-                      : "text-[#181343]"
+                      ? "text-rose-600"
+                      : "text-[#0A2558]"
                   }`}
                 >
                   {selectedInvitationForMessage.responseDeadline

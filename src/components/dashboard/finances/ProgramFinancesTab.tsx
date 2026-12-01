@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   Coins,
   TrendingUp,
@@ -73,6 +74,27 @@ export function ProgramFinancesTab({
   // Photo preview modal state
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
   const [previewPhotoTitle, setPreviewPhotoTitle] = useState<string>("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && previewPhotoUrl) {
+        setPreviewPhotoUrl(null);
+      }
+    };
+    if (previewPhotoUrl) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [previewPhotoUrl]);
 
   const fetchFinances = useCallback(async () => {
     setIsLoading(true);
@@ -136,99 +158,107 @@ export function ProgramFinancesTab({
 
   return (
     <div className="space-y-6">
-      {/* Financial Summary Metric Cards */}
+      {/* Financial Summary Metric Cards (Calm Blue SIPENA Soft Theme matching Activity Notification) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Card 1: Pagu Anggaran */}
-        <div className="p-4 rounded-2xl bg-[#F0F5FC] border border-[#D0E2F7] border-b-[3px] border-b-[#2563EB] shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
+        <div className="p-4 sm:p-4.5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 space-y-2 flex flex-col justify-between group">
           <div className="flex items-center justify-between text-slate-600">
-            <span className="text-xs font-semibold">Pagu Disepakati</span>
-            <div className="w-8 h-8 rounded-full bg-blue-100/80 text-[#2563EB] flex items-center justify-center shrink-0">
-              <Coins className="w-4 h-4 text-[#2563EB]" />
+            <span className="text-xs font-semibold text-slate-600">Pagu Disepakati</span>
+            <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <Coins className="w-4 h-4 text-white" />
             </div>
           </div>
-          <div className="text-lg font-black text-[#0A2558] truncate">
-            {formatRupiah(summary.agreedBudget)}
+          <div className="space-y-0.5">
+            <div className="text-lg sm:text-xl font-black text-[#102C59] tabular-nums tracking-tight truncate">
+              {formatRupiah(summary.agreedBudget)}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">
+              Total komitmen CSR final
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 font-medium">
-            Total komitmen CSR final
-          </p>
         </div>
 
         {/* Card 2: Dana Telah Masuk Kas Mitra */}
-        <div className="p-4 rounded-2xl bg-[#F0F8F5] border border-[#CCE9DD] border-b-[3px] border-b-[#10B981] shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
+        <div className="p-4 sm:p-4.5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 space-y-2 flex flex-col justify-between group">
           <div className="flex items-center justify-between text-slate-600">
-            <span className="text-xs font-semibold">Diterima Kas Mitra</span>
-            <div className="w-8 h-8 rounded-full bg-emerald-100/80 text-[#10B981] flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4 text-[#10B981]" />
+            <span className="text-xs font-semibold text-slate-600">Diterima Kas Mitra</span>
+            <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <Wallet className="w-4 h-4 text-white" />
             </div>
           </div>
-          <div className="text-lg font-black text-[#065F46] truncate">
-            {formatRupiah(summary.totalConfirmedReceived)}
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-[#047857] font-medium">
-            <span>{disbursementPercent}% terealisasi</span>
-            {summary.totalPendingConfirmation > 0 && (
-              <span className="text-amber-700 font-bold">
-                +{formatRupiah(summary.totalPendingConfirmation)} proses
-              </span>
-            )}
+          <div className="space-y-0.5">
+            <div className="text-lg sm:text-xl font-black text-[#102C59] tabular-nums tracking-tight truncate">
+              {formatRupiah(summary.totalConfirmedReceived)}
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-medium pt-0.5">
+              <span className="text-[#1769B2] font-bold">{disbursementPercent}% terealisasi</span>
+              {summary.totalPendingConfirmation > 0 && (
+                <span className="text-amber-700 font-bold bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md">
+                  +{formatRupiah(summary.totalPendingConfirmation)} proses
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Card 3: Serapan Pengeluaran & Nota */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] border-b-[3px] border-b-[#2563EB] shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
+        <div className="p-4 sm:p-4.5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 space-y-2 flex flex-col justify-between group">
           <div className="flex items-center justify-between text-slate-600">
-            <span className="text-xs font-semibold">Serapan Biaya</span>
-            <div className="w-8 h-8 rounded-full bg-blue-100/70 text-[#2563EB] flex items-center justify-center shrink-0">
-              <ReceiptText className="w-4 h-4 text-[#2563EB]" />
+            <span className="text-xs font-semibold text-slate-600">Serapan Biaya</span>
+            <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <ReceiptText className="w-4 h-4 text-white" />
             </div>
           </div>
-          <div className="text-lg font-black text-[#0A2558] truncate">
-            {formatRupiah(summary.totalExpensesReported)}
+          <div className="space-y-0.5">
+            <div className="text-lg sm:text-xl font-black text-[#102C59] tabular-nums tracking-tight truncate">
+              {formatRupiah(summary.totalExpensesReported)}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">
+              <span className="text-[#1769B2] font-bold">{summary.absorptionRate}%</span> terserap dari pagu
+            </p>
           </div>
-          <p className="text-[11px] text-[#059669] font-medium">
-            {summary.absorptionRate}% terserap dari pagu
-          </p>
         </div>
 
         {/* Card 4: Sisa Kas di Tangan Mitra */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] border-b-[3px] border-b-[#10B981] shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
+        <div className="p-4 sm:p-4.5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 space-y-2 flex flex-col justify-between group">
           <div className="flex items-center justify-between text-slate-600">
-            <span className="text-xs font-semibold">Sisa Saldo Kas</span>
-            <div className="w-8 h-8 rounded-full bg-emerald-100/70 text-[#10B981] flex items-center justify-center shrink-0">
-              <TrendingUp className="w-4 h-4 text-[#10B981]" />
+            <span className="text-xs font-semibold text-slate-600">Sisa Saldo Kas</span>
+            <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <TrendingUp className="w-4 h-4 text-white" />
             </div>
           </div>
-          <div className="text-lg font-black text-[#059669] truncate">
-            {formatRupiah(summary.remainingPartnerBalance)}
+          <div className="space-y-0.5">
+            <div className="text-lg sm:text-xl font-black text-[#102C59] tabular-nums tracking-tight truncate">
+              {formatRupiah(summary.remainingPartnerBalance)}
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium">
+              Kas aktif dipegang mitra
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 font-medium">
-            Kas aktif dipegang mitra
-          </p>
         </div>
       </div>
 
       {/* Progress Bars Deck */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3">
+      <div className="p-4 rounded-2xl bg-white border border-[#D9E8F9] shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
           <span className="font-bold text-[#0A2558]">
             Akuntabilitas Siklus Dana CSR:
           </span>
           <div className="flex items-center gap-4 text-[11px] text-slate-500 font-semibold">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#10519B]" />
               Penyaluran Kas: {disbursementPercent}%
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#1769B2]" />
               Serapan Nota: {summary.absorptionRate}%
             </span>
           </div>
         </div>
 
-        <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+        <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
           <div
-            className="h-full bg-gradient-to-r from-[#1D4ED8] to-[#38BDF8] transition-all duration-500 rounded-full"
+            className="h-full bg-[#10519B] transition-all duration-500 rounded-full"
             style={{ width: `${Math.min(disbursementPercent, 100)}%` }}
             title={`Penyaluran Dana: ${disbursementPercent}%`}
           />
@@ -236,14 +266,14 @@ export function ProgramFinancesTab({
       </div>
 
       {/* Sub-Section Switcher & Action Buttons */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#D9E8F9] pb-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSubSection("disbursements")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               subSection === "disbursements"
-                ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-sm"
+                ? "bg-[#10519B] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -256,7 +286,7 @@ export function ProgramFinancesTab({
             onClick={() => setSubSection("expenses")}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
               subSection === "expenses"
-                ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-sm"
+                ? "bg-[#10519B] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
             }`}
           >
@@ -428,7 +458,7 @@ export function ProgramFinancesTab({
                           size="sm"
                           onClick={() => setConfirmDisbursementItem(d)}
                           leftIcon={<CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
-                          className="bg-[#181343] hover:bg-[#25205c] text-white text-xs py-1 h-8 rounded-xl font-bold cursor-pointer shadow-xs"
+                          className="bg-[#10519B] hover:bg-[#0D427D] text-white text-xs py-1 h-8 rounded-xl font-bold cursor-pointer shadow-xs transition-all"
                         >
                           Konfirmasi Terima Dana
                         </Button>
@@ -573,7 +603,7 @@ export function ProgramFinancesTab({
                           size="sm"
                           onClick={() => setVerifyExpenseItem(exp)}
                           leftIcon={<ShieldCheck className="w-3.5 h-3.5 shrink-0" />}
-                          className="bg-[#181343] hover:bg-[#25205c] text-white text-xs py-1 h-8 rounded-xl font-bold cursor-pointer shadow-xs"
+                          className="bg-[#10519B] hover:bg-[#0D427D] text-white text-xs py-1 h-8 rounded-xl font-bold cursor-pointer shadow-xs transition-all"
                         >
                           Verifikasi Nota
                         </Button>
@@ -627,42 +657,85 @@ export function ProgramFinancesTab({
       />
 
       {/* MODAL 5: Photo Lightbox Preview */}
-      {previewPhotoUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-white rounded-3xl overflow-hidden max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in zoom-in-95">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <h4 className="text-xs font-extrabold text-slate-800 truncate">
-                {previewPhotoTitle}
-              </h4>
-              <div className="flex items-center gap-2">
-                <a
-                  href={previewPhotoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors"
-                  title="Buka tab baru"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-                <button
+      {previewPhotoUrl && mounted &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            onClick={() => setPreviewPhotoUrl(null)}
+          >
+            <div
+              className="relative bg-white rounded-3xl overflow-hidden max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D9E8F9] animate-in zoom-in-95 duration-150 my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="p-4 sm:p-5 border-b border-[#D9E8F9] flex items-center justify-between bg-[#F8FAFD]">
+                <div className="flex items-center gap-3 min-w-0 pr-3">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#10519B] flex items-center justify-center shrink-0 shadow-xs">
+                    <ReceiptText className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-sm font-extrabold text-[#0A2558] truncate">
+                      {previewPhotoTitle}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      Dokumen lampiran bukti pemindahbukuan dana / nota kas program
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={previewPhotoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-[#10519B] hover:text-[#0D427D] border border-blue-200/60 text-xs font-bold transition-all"
+                    title="Buka dokumen di tab baru"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Buka Tab Baru</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPhotoUrl(null)}
+                    className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                    aria-label="Tutup Pratinjau"
+                  >
+                    <XCircle className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Body */}
+              <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center bg-[#F8FAFD]/60">
+                <div className="relative max-w-full flex items-center justify-center">
+                  <img
+                    src={previewPhotoUrl}
+                    alt={previewPhotoTitle}
+                    className="max-h-[66vh] w-auto max-w-full object-contain rounded-2xl shadow-md border border-[#D9E8F9] bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-5 py-3.5 border-t border-[#D9E8F9] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 text-emerald-700 font-bold text-[11px]">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Dokumen tercatat &amp; terverifikasi dalam sistem pembukuan keuangan SIPENA</span>
+                </div>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setPreviewPhotoUrl(null)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"
+                  className="w-full sm:w-auto text-xs font-bold border-[#D9E8F9] hover:bg-slate-50 text-slate-700 rounded-xl"
                 >
-                  <XCircle className="w-5 h-5" />
-                </button>
+                  Tutup Pratinjau
+                </Button>
               </div>
             </div>
-            <div className="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-900/10">
-              <img
-                src={previewPhotoUrl}
-                alt={previewPhotoTitle}
-                className="max-h-[75vh] w-auto object-contain rounded-xl shadow-md"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -453,13 +453,13 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
               <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      <th className="py-3.5 px-5">Judul Peluang &amp; Bidang</th>
-                      <th className="py-3.5 px-4">Perusahaan Sponsor</th>
-                      <th className="py-3.5 px-4">Anggaran &amp; Lokasi</th>
-                      <th className="py-3.5 px-4">Proposal</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-5 text-right">Moderasi</th>
+                    <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                      <th className="py-3.5 px-5 text-center">Judul Peluang &amp; Bidang</th>
+                      <th className="py-3.5 px-4 text-center">Perusahaan Sponsor</th>
+                      <th className="py-3.5 px-4 text-center">Anggaran &amp; Lokasi</th>
+                      <th className="py-3.5 px-4 text-center">Proposal</th>
+                      <th className="py-3.5 px-4 text-center">Status</th>
+                      <th className="py-3.5 px-5 text-center">Moderasi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 text-xs">
@@ -693,13 +693,13 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
               <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      <th className="py-3.5 px-5">Proposal &amp; Pengusul</th>
-                      <th className="py-3.5 px-4">Perusahaan &amp; Peluang Tujuan</th>
-                      <th className="py-3.5 px-4">Usulan Anggaran</th>
-                      <th className="py-3.5 px-4">Skor AI</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-5 text-right">Inspeksi</th>
+                    <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                      <th className="py-3.5 px-5 text-center">Proposal &amp; Pengusul</th>
+                      <th className="py-3.5 px-4 text-center">Perusahaan &amp; Peluang Tujuan</th>
+                      <th className="py-3.5 px-4 text-center">Usulan Anggaran</th>
+                      <th className="py-3.5 px-4 text-center">Skor AI</th>
+                      <th className="py-3.5 px-4 text-center">Status</th>
+                      <th className="py-3.5 px-5 text-center">Inspeksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 text-xs">

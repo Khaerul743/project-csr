@@ -753,13 +753,11 @@ export function SubmitProposalPageView({
               </span>
             </div>
 
-            {/* Progress bar tipis & elegan */}
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            {/* Progress bar visualisasi garis biru gradasi */}
+            <div className="w-full bg-blue-100/60 h-2 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
-                  completenessDetails.isAllComplete ? "bg-[#009E75]" : "bg-[#181343]"
-                }`}
-                style={{ width: `${completenessDetails.percentage}%` }}
+                className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-[#0C3D75] via-[#10519B] to-[#38BDF8]"
+                style={{ width: `${Math.max(completenessDetails.percentage, 4)}%` }}
               />
             </div>
 
@@ -770,13 +768,13 @@ export function SubmitProposalPageView({
                   <div
                     className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
                       item.completed
-                        ? "bg-[#009E75] text-white"
+                        ? "bg-[#10519B] text-white"
                         : "border border-slate-300 text-transparent"
                     }`}
                   >
                     <Check className="w-2 h-2" />
                   </div>
-                  <span className={item.completed ? "font-medium text-slate-800" : "text-slate-500"}>
+                  <span className={item.completed ? "font-semibold text-[#0A2558]" : "text-slate-500"}>
                     {item.label}
                   </span>
                 </div>

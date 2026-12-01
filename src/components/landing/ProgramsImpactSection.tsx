@@ -216,7 +216,7 @@ export function ProgramsImpactSection() {
               type="button"
               onClick={() => handleScroll("left")}
               disabled={!canScrollLeft}
-              className="w-10 h-10 rounded-full border-2 border-slate-200 bg-white text-slate-800 hover:text-[#1765F5] hover:border-[#1765F5] flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer shadow-2xs active:scale-95"
+              className="w-10 h-10 rounded-full border-2 border-slate-200 bg-white text-slate-800 hover:text-[#0E60A1] hover:border-[#0E60A1] flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer shadow-2xs active:scale-95"
               aria-label="Ulasan Sebelumnya"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
@@ -226,7 +226,7 @@ export function ProgramsImpactSection() {
               type="button"
               onClick={() => handleScroll("right")}
               disabled={!canScrollRight}
-              className="w-10 h-10 rounded-full bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] text-white flex items-center justify-center shadow-md shadow-[#1765F5]/25 hover:brightness-110 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer active:scale-95"
+              className="w-10 h-10 rounded-full bg-[#0E60A1] hover:bg-[#0D5B99] text-white flex items-center justify-center shadow-md shadow-[#0E60A1]/20 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer active:scale-95"
               aria-label="Ulasan Berikutnya"
             >
               <ArrowRight className="w-4 h-4 stroke-[2.2]" />

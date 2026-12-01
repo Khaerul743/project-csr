@@ -177,11 +177,11 @@ export function DisburseFundModal({
         {/* Header */}
         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#181343] text-white flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#10519B] flex items-center justify-center shadow-xs">
               <Coins className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Penyaluran Dana Termin CSR
               </h3>
               <p className="text-xs text-slate-500 font-medium">
@@ -223,7 +223,7 @@ export function DisburseFundModal({
           {/* Sisa pagu notice */}
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs">
             <span className="text-slate-600 font-medium">Sisa Pagu yang Dapat Disalurkan:</span>
-            <span className={`font-bold ${remainingBudget <= 0 ? "text-slate-400" : "text-[#181343]"}`}>
+            <span className={`font-bold ${remainingBudget <= 0 ? "text-slate-400" : "text-[#0A2558]"}`}>
               {formatRupiah(remainingBudget)}
             </span>
           </div>
@@ -239,7 +239,7 @@ export function DisburseFundModal({
               value={trancheName}
               onChange={(e) => setTrancheName(e.target.value)}
               placeholder="Contoh: Termin 1 (DP Persiapan 40%)"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors"
             />
           </div>
 
@@ -267,7 +267,7 @@ export function DisburseFundModal({
                   className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-xs font-bold transition-colors focus:outline-none focus:ring-2 ${
                     isOverBudget && currentAmtNum > 0
                       ? "border-rose-400 text-rose-700 bg-rose-50/30 focus:ring-rose-500/20 focus:border-rose-500"
-                      : "border-slate-200 text-slate-900 focus:ring-[#181343]/15 focus:border-[#181343]"
+                      : "border-slate-200 text-slate-900 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                   }`}
                 />
               </div>
@@ -292,7 +292,7 @@ export function DisburseFundModal({
                   required
                   value={disbursedDate}
                   onChange={(e) => setDisbursedDate(e.target.value)}
-                  className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors"
+                  className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors"
                 />
               </div>
             </div>
@@ -301,7 +301,7 @@ export function DisburseFundModal({
           {/* Bank Information */}
           <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-3">
             <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#181343]" />
+              <Building2 className="w-3.5 h-3.5 text-[#10519B]" />
               Rekening Tujuan Transfer Mitra
             </h4>
 
@@ -313,7 +313,7 @@ export function DisburseFundModal({
                 <select
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors bg-white cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors bg-white cursor-pointer"
                 >
                   {COMMON_BANKS.map((b) => (
                     <option key={b} value={b}>
@@ -335,7 +335,7 @@ export function DisburseFundModal({
                     value={bankAccountNumber}
                     onChange={(e) => setBankAccountNumber(e.target.value)}
                     placeholder="Contoh: 1234567890"
-                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors bg-white"
+                    className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors bg-white"
                   />
                 </div>
               </div>
@@ -352,7 +352,7 @@ export function DisburseFundModal({
                   value={bankAccountHolder}
                   onChange={(e) => setBankAccountHolder(e.target.value)}
                   placeholder="Contoh: Yayasan Bina Lingkungan Nusantara"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors bg-white"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors bg-white"
                 />
               </div>
             </div>
@@ -382,7 +382,7 @@ export function DisburseFundModal({
                       href={transferProofUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[11px] text-[#181343] hover:underline inline-flex items-center gap-1 font-semibold"
+                      className="text-[11px] text-[#10519B] hover:text-[#0D427D] hover:underline inline-flex items-center gap-1 font-semibold"
                     >
                       Lihat Foto Asli
                     </a>
@@ -398,8 +398,8 @@ export function DisburseFundModal({
                 </button>
               </div>
             ) : (
-              <label className="border-2 border-dashed border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-2 hover:border-[#181343] hover:bg-slate-50/60 cursor-pointer transition-colors group">
-                <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 group-hover:text-[#181343] group-hover:bg-[#181343]/10 transition-colors">
+              <label className="border-2 border-dashed border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-2 hover:border-[#10519B] hover:bg-slate-50/60 cursor-pointer transition-colors group">
+                <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 group-hover:text-[#10519B] group-hover:bg-[#10519B]/10 transition-colors">
                   <Upload className="w-4 h-4" />
                 </div>
                 <div className="text-center">
@@ -429,7 +429,7 @@ export function DisburseFundModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Tambahkan pesan atau instruksi untuk mitra terkait termin ini..."
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] transition-colors resize-none"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors resize-none"
             />
           </div>
 
@@ -455,7 +455,7 @@ export function DisburseFundModal({
                 remainingBudget <= 0 ||
                 (currentAmtNum > 0 && isOverBudget)
               }
-              className="bg-[#181343] hover:bg-[#25205c] text-white rounded-xl h-10 px-5 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl h-10 px-5 text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? "Memproses..." : "Salurkan Dana Termin"}
             </Button>

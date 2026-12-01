@@ -329,13 +329,13 @@ export function ProposalDetailModal({
               <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 text-[11px]">
+                    <thead className="bg-[#BFE0FC] text-[#0A2558] font-bold border-b border-[#A8CEF6] text-xs">
                       <tr>
-                        <th className="py-2.5 px-3">Komponen Biaya</th>
+                        <th className="py-2.5 px-3 text-center">Komponen Biaya</th>
                         <th className="py-2.5 px-2 text-center w-16">Vol</th>
                         <th className="py-2.5 px-2 text-center w-16">Satuan</th>
-                        <th className="py-2.5 px-3 text-right">Harga Satuan</th>
-                        <th className="py-2.5 px-3 text-right">Subtotal</th>
+                        <th className="py-2.5 px-3 text-center">Harga Satuan</th>
+                        <th className="py-2.5 px-3 text-center">Subtotal</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">

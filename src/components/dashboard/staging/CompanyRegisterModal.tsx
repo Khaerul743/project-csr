@@ -8,6 +8,8 @@ import {
   Phone,
   AlertCircle,
   CheckCircle2,
+  Loader2,
+  Briefcase,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,7 @@ export function CompanyRegisterModal({
 }: CompanyRegisterModalProps) {
   const [formData, setFormData] = useState({
     name: "",
+    industry: "",
     description: "",
     email: "",
     phone: "",
@@ -112,17 +115,17 @@ export function CompanyRegisterModal({
           </div>
         )}
 
-        {/* Informasi Jalur Role */}
-        <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#181343] text-white flex items-center justify-center shrink-0">
+        {/* Informasi Jalur Role & Step Tracker */}
+        <div className="p-3.5 rounded-2xl bg-[#0E60A1] text-white border border-[#0D5B99] shadow-sm flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center shrink-0 shadow-xs">
             <Building2 className="w-5 h-5 text-white" />
           </div>
           <div className="text-xs">
-            <span className="font-bold text-[#181343] block">
-              Jalur Organisasi: Perusahaan Sponsor CSR
+            <span className="font-bold text-white block">
+              Langkah 3: Pengisian Profil Identitas Perusahaan
             </span>
-            <span className="text-slate-600">
-              Akun Anda akan otomatis ditetapkan sebagai peran <strong>MANAGEMENT</strong>.
+            <span className="text-blue-100">
+              Akun Anda akan otomatis ditetapkan sebagai peran <strong className="text-white font-semibold">MANAGEMENT</strong> setelah profil disimpan.
             </span>
           </div>
         </div>
@@ -145,6 +148,34 @@ export function CompanyRegisterModal({
             onChange={handleChange}
             required
           />
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700">
+              Sektor / Bidang Industri
+            </label>
+            <div className="relative">
+              <select
+                name="industry"
+                value={formData.industry}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, industry: e.target.value }))
+                }
+                className="w-full h-10 px-3 text-xs bg-white border border-slate-200 hover:border-slate-300 rounded-xl outline-none focus:border-[#10519B] focus:ring-2 focus:ring-[#10519B]/15 transition-all text-slate-800"
+              >
+                <option value="">Pilih Sektor Industri...</option>
+                <option value="Energi & Sumber Daya Mineral">Energi & Sumber Daya Mineral</option>
+                <option value="Perbankan & Jasa Keuangan">Perbankan & Jasa Keuangan</option>
+                <option value="Teknologi Informasi & Telekomunikasi">Teknologi Informasi & Telekomunikasi</option>
+                <option value="Manufaktur & Industri Berat">Manufaktur & Industri Berat</option>
+                <option value="Pertanian, Kehutanan & Perkebunan">Pertanian, Kehutanan & Perkebunan</option>
+                <option value="Kesehatan & Farmasi">Kesehatan & Farmasi</option>
+                <option value="Transportasi & Logistik">Transportasi & Logistik</option>
+                <option value="Konstruksi & Properti">Konstruksi & Properti</option>
+                <option value="Konsumen & FMCG">Konsumen & FMCG</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
 
           <Textarea
             label="Deskripsi Singkat & Visi Keberlanjutan"
@@ -233,20 +264,27 @@ export function CompanyRegisterModal({
             size="md"
             onClick={onClose}
             disabled={isLoading}
-            className="text-xs font-semibold cursor-pointer"
+            className="text-xs font-semibold cursor-pointer rounded-xl"
           >
             Batal
           </Button>
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="md"
-            isLoading={isLoading}
-            className="text-xs font-bold px-5 bg-[#181343] hover:bg-[#26224C] text-white border-[#181343] cursor-pointer"
-            leftIcon={<CheckCircle2 className="w-4 h-4 text-white" />}
+            disabled={isLoading}
+            className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white text-xs font-bold shadow-md shadow-[#10519B]/25 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Konfirmasi &amp; Daftarkan Perusahaan
-          </Button>
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Mendaftarkan Perusahaan...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4 text-white" />
+                <span>Konfirmasi &amp; Daftarkan Perusahaan</span>
+              </>
+            )}
+          </button>
         </div>
       </form>
     </Modal>

@@ -41,7 +41,7 @@ export function OrganizationAvatar({
   if (!logoUrl || hasError) {
     return (
       <div
-        className={`${sizeClasses[size]} bg-teal-50 border border-teal-200/80 text-teal-800 font-bold flex items-center justify-center shrink-0 select-none shadow-2xs`}
+        className={`${sizeClasses[size]} bg-[#EDF6FF] border border-[#CBE7FD] text-[#10519B] font-bold flex items-center justify-center shrink-0 select-none shadow-2xs`}
       >
         {initials}
       </div>
@@ -118,19 +118,19 @@ export function ConversationList({
   return (
     <div className="flex flex-col h-full bg-white w-full">
       {/* Header Panel Kiri */}
-      <div className="p-3.5 sm:p-4 border-b border-[#E8E8EA] space-y-2.5 shrink-0">
+      <div className="p-3.5 sm:p-4 border-b border-[#DBEAFE] space-y-2.5 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center font-bold">
+            <div className="w-7 h-7 rounded-lg bg-[#EDF6FF] text-[#1765F5] flex items-center justify-center font-bold">
               <MessageSquare className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-[#181343]">
+              <h2 className="text-sm font-extrabold text-[#0A2558]">
                 Pesan &amp; Negosiasi
               </h2>
             </div>
           </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-[#0A2558]">
             {conversations.length} Kemitraan
           </span>
         </div>
@@ -147,13 +147,13 @@ export function ConversationList({
             }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8.5 pr-8 py-1.5 rounded-xl border border-[#E8E8EA] text-xs text-[#181343] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#009E75]/20 focus:border-[#009E75] transition-all bg-[#F9F9FB]"
+            className="w-full pl-8.5 pr-8 py-1.5 rounded-xl border border-[#DBEAFE] text-xs text-[#0A2558] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] transition-all bg-[#F8FBFF]"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600"
+              className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -172,8 +172,8 @@ export function ConversationList({
               onClick={() => setStatusFilter(pill.id)}
               className={`px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1 text-[11px] ${
                 statusFilter === pill.id
-                  ? "bg-[#181343] text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+                  ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-2xs font-bold"
+                  : "bg-[#F8FBFF] border border-[#DBEAFE] text-slate-600 hover:bg-[#EDF6FF]"
               }`}
             >
               <span>{pill.label}</span>
@@ -234,7 +234,7 @@ export function ConversationList({
                 onClick={() => onSelect(item)}
                 className={`p-3 sm:p-3.5 cursor-pointer transition-all flex items-start gap-3 relative border-l-4 ${
                   isSelected
-                    ? "bg-[#EDF9F3] border-[#009E75]"
+                    ? "bg-[#EDF6FF] border-[#10519B]"
                     : "hover:bg-slate-50/80 border-transparent"
                 }`}
               >
@@ -248,7 +248,7 @@ export function ConversationList({
                 {/* Konten Percakapan */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <h3 className="text-xs font-bold text-[#181343] truncate">
+                    <h3 className="text-xs font-bold text-[#0A2558] truncate">
                       {targetName}
                     </h3>
                     <span className="text-[10px] text-slate-400 shrink-0 font-medium">
@@ -257,7 +257,7 @@ export function ConversationList({
                   </div>
 
                   {/* Judul Program CSR Terkait */}
-                  <p className="text-[11px] font-semibold text-teal-800 truncate mb-1">
+                  <p className="text-[11px] font-semibold text-[#10519B] truncate mb-1">
                     {item.opportunityTitle}
                   </p>
 
@@ -277,7 +277,7 @@ export function ConversationList({
                     </p>
 
                     {item.unreadCount > 0 && (
-                      <span className="w-4.5 h-4.5 rounded-full bg-[#009E75] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 shadow-2xs">
+                      <span className="w-4.5 h-4.5 rounded-full bg-[#1765F5] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 shadow-2xs">
                         {item.unreadCount > 9 ? "9+" : item.unreadCount}
                       </span>
                     )}

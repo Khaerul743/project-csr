@@ -151,19 +151,6 @@ export function PartnerProposalDetailFullPageView({
             {statusConfig.label}
           </Badge>
 
-          {proposal.status === "ACCEPTED" && onNavigateToCollaborations && (
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={onNavigateToCollaborations}
-              leftIcon={<FileCheck2 className="w-4 h-4" />}
-              className="text-xs font-semibold bg-[#181343] hover:bg-[#25205c] text-white rounded-xl px-4 py-2 cursor-pointer shadow-2xs"
-            >
-              Lihat Kolaborasi &amp; MoU
-            </Button>
-          )}
-
           {canEdit && (
             <Button
               type="button"
@@ -286,13 +273,13 @@ export function PartnerProposalDetailFullPageView({
       {/* 4. STATUS FEEDBACK ALERT (JIKA DISETUJUI / REVISI / DITOLAK)  */}
       {/* ============================================================ */}
       {proposal.status === "ACCEPTED" && (
-        <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <div className="p-5 rounded-2xl bg-[#EDF6FF] border border-[#BFDBFE] text-[#0A2558] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 font-bold text-sm text-emerald-900">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="flex items-center gap-2 font-bold text-sm text-[#0A2558]">
+              <CheckCircle2 className="w-4 h-4 text-[#10519B] shrink-0" />
               <span>Proposal Disetujui: Program Masuk Tahap Kolaborasi Resmi</span>
             </div>
-            <p className="text-xs text-emerald-800 leading-relaxed">
+            <p className="text-xs text-[#2A4365] leading-relaxed">
               Perusahaan telah menerima proposal inisiatif ini. Kolaborasi resmi telah terbentuk dan siap difinalisasi klausul kesepakatan serta penandatanganan dokumen MoU legal.
             </p>
           </div>
@@ -303,7 +290,7 @@ export function PartnerProposalDetailFullPageView({
               size="sm"
               onClick={onNavigateToCollaborations}
               leftIcon={<FileCheck2 className="w-4 h-4" />}
-              className="text-xs font-semibold bg-[#181343] hover:bg-[#25205c] text-white rounded-xl px-4 py-2 shrink-0 cursor-pointer shadow-xs"
+              className="text-xs font-semibold bg-[#10519B] hover:bg-[#0C3D75] text-white rounded-xl px-4 py-2 shrink-0 cursor-pointer shadow-xs"
             >
               Buka Kesepakatan &amp; MoU
             </Button>
@@ -561,13 +548,13 @@ export function PartnerProposalDetailFullPageView({
           <div className="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 text-[11px]">
+                <thead className="bg-[#BFE0FC] text-[#0A2558] font-bold border-b border-[#A8CEF6] text-xs">
                   <tr>
-                    <th className="py-3 px-4 font-bold">Komponen Biaya</th>
+                    <th className="py-3 px-4 font-bold text-center">Komponen Biaya</th>
                     <th className="py-3 px-3 text-center w-20">Volume</th>
                     <th className="py-3 px-3 text-center w-24">Satuan</th>
-                    <th className="py-3 px-4 text-right">Harga Satuan</th>
-                    <th className="py-3 px-4 text-right">Subtotal</th>
+                    <th className="py-3 px-4 text-center">Harga Satuan</th>
+                    <th className="py-3 px-4 text-center">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

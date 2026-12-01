@@ -159,6 +159,7 @@ export interface PartnerPillarScores {
   financialIntegrityScore: number;
   satisfactionScore: number;
   governanceScore: number;
+  timelinessScore: number;
 }
 
 export interface PartnerEvaluationItem {
@@ -181,11 +182,26 @@ export interface PartnerEvaluationItem {
   financialIntegrityScore: number;
   satisfactionScore: number;
   governanceScore: number;
+  timelinessScore: number;
   overallScore: number;
   tier: "TIER_1" | "TIER_2" | "TIER_3" | "TIER_4";
   tierLabel: string;
   tierBadgeVariant: "emerald" | "blue" | "amber" | "rose";
   tierRecommendation: string;
+  // Rincian metrik riil untuk catatan evaluasi internal perusahaan
+  totalActivitiesCount: number;
+  verifiedActivitiesCount: number;
+  revisionActivitiesCount: number;
+  totalExpensesCount: number;
+  verifiedExpensesCount: number;
+  pendingExpensesCount: number;
+  rejectedExpensesCount: number;
+  totalStagesCount: number;
+  completedStagesCount: number;
+  onTimeProgramsCount: number;
+  overdueProgramsCount: number;
+  avgReportingDelayDays: number | null;
+  reviewsCount: number;
   partner: {
     id: string;
     name: string;

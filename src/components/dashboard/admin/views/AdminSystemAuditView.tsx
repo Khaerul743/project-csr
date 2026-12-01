@@ -303,12 +303,12 @@ export function AdminSystemAuditView() {
                 <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        <th className="py-3.5 px-5">Waktu &amp; Eksekutor</th>
-                        <th className="py-3.5 px-4">Aksi Administratif</th>
-                        <th className="py-3.5 px-4">Entitas Sasaran</th>
-                        <th className="py-3.5 px-4">Perubahan</th>
-                        <th className="py-3.5 px-5">Alasan / Catatan</th>
+                      <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                        <th className="py-3.5 px-5 text-center">Waktu &amp; Eksekutor</th>
+                        <th className="py-3.5 px-4 text-center">Aksi Administratif</th>
+                        <th className="py-3.5 px-4 text-center">Entitas Sasaran</th>
+                        <th className="py-3.5 px-4 text-center">Perubahan</th>
+                        <th className="py-3.5 px-5 text-center">Alasan / Catatan</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 text-xs">

@@ -238,12 +238,12 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
           <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  <th className="py-3.5 px-5">Program &amp; Pihak Terlibat</th>
-                  <th className="py-3.5 px-4">Progres Aktivitas</th>
-                  <th className="py-3.5 px-4">Pagu &amp; Pencairan</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-5 text-right">Audit</th>
+                <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                  <th className="py-3.5 px-5 text-center">Program &amp; Pihak Terlibat</th>
+                  <th className="py-3.5 px-4 text-center">Progres Aktivitas</th>
+                  <th className="py-3.5 px-4 text-center">Pagu &amp; Pencairan</th>
+                  <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-5 text-center">Audit</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-xs">

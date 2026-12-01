@@ -166,7 +166,7 @@ export function OpportunityDetailModal({
             <span className="text-[11px] font-semibold text-slate-600 block">
               Estimasi Anggaran
             </span>
-            <span className="text-sm font-bold text-[#1765F5] mt-0.5 block truncate tabular-nums">
+            <span className="text-sm font-bold text-[#0A2558] mt-0.5 block truncate tabular-nums">
               {opportunity.estimatedBudget && parseFloat(opportunity.estimatedBudget) > 0
                 ? formatRupiah(opportunity.estimatedBudget)
                 : "Belum Ditentukan"}
@@ -233,16 +233,14 @@ export function OpportunityDetailModal({
               {sdgs.map((sdg) => (
                 <span
                   key={sdg.id}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg text-white shadow-2xs"
                   style={{
-                    backgroundColor: sdg.color + "14",
-                    borderColor: sdg.color + "40",
-                    color: sdg.color,
+                    backgroundColor: sdg.color,
                   }}
                   title={sdg.description}
                 >
-                  <span>{sdg.code}</span>
-                  <span className="font-medium text-slate-700">{sdg.name}</span>
+                  <span className="font-extrabold">{sdg.code}</span>
+                  <span className="text-white/95">{sdg.name}</span>
                 </span>
               ))}
             </div>
@@ -318,45 +316,49 @@ export function OpportunityDetailModal({
             </div>
           ) : (
             <div className="divide-y divide-[#EDF6FF] border border-[#DBEAFE] rounded-2xl overflow-hidden bg-white">
-              {invitations.map((inv) => (
-                <div
-                  key={inv.id}
-                  className="p-3.5 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <span className="font-bold text-[#0A2558] block truncate">
-                      {inv.partner?.name || "Mitra"}
-                    </span>
-                    <span className="text-[11px] text-slate-600 block">
-                      {inv.partner?.city} • Diundang pada {formatDate(inv.createdAt)}
-                    </span>
-                    {inv.message && (
-                      <p className="text-[11px] text-slate-700 mt-1.5 bg-[#F8FBFF] p-2.5 rounded-xl border border-[#DBEAFE] whitespace-pre-line leading-relaxed">
-                        {inv.message}
-                      </p>
-                    )}
+              {invitations.map((inv) => {
+                const partnerName = (inv as any).partnerName || inv.partner?.name || "Mitra";
+                const partnerCity = (inv as any).partnerCity || inv.partner?.city;
+                return (
+                  <div
+                    key={inv.id}
+                    className="p-3.5 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="font-bold text-[#0A2558] block truncate">
+                        {partnerName}
+                      </span>
+                      <span className="text-[11px] text-slate-600 block">
+                        {partnerCity ? `${partnerCity} • ` : ""}Diundang pada {formatDate(inv.createdAt)}
+                      </span>
+                      {inv.message && (
+                        <p className="text-[11px] text-slate-700 mt-1.5 bg-[#F8FBFF] p-2.5 rounded-xl border border-[#DBEAFE] whitespace-pre-line leading-relaxed">
+                          {inv.message}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      {inv.status === "ACCEPTED" ? (
+                        <Badge variant="emerald" size="sm" hasDot>
+                          Menerima
+                        </Badge>
+                      ) : inv.status === "DECLINED" ? (
+                        <Badge variant="rose" size="sm" hasDot>
+                          Menolak
+                        </Badge>
+                      ) : inv.status === "OVERDUE" ? (
+                        <Badge variant="rose" size="sm" hasDot>
+                          Overdue
+                        </Badge>
+                      ) : (
+                        <Badge variant="amber" size="sm" hasDot>
+                          Menunggu Respons
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    {inv.status === "ACCEPTED" ? (
-                      <Badge variant="emerald" size="sm" hasDot>
-                        Menerima
-                      </Badge>
-                    ) : inv.status === "DECLINED" ? (
-                      <Badge variant="rose" size="sm" hasDot>
-                        Menolak
-                      </Badge>
-                    ) : inv.status === "OVERDUE" ? (
-                      <Badge variant="rose" size="sm" hasDot>
-                        Overdue
-                      </Badge>
-                    ) : (
-                      <Badge variant="amber" size="sm" hasDot>
-                        Menunggu Respons
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

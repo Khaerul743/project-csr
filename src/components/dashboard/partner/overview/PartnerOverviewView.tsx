@@ -54,6 +54,7 @@ import {
   cleanProposalText,
 } from "../helpers";
 import { parseCollaborationPlan, PlanMilestoneItem } from "../../common/collaboration-plan";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 
 interface PartnerOverviewViewProps {
   user: {
@@ -1100,9 +1101,9 @@ export function PartnerOverviewView({
       {/* ========================================================================= */}
       {/* ROW 1: WELCOME HERO BANNER (Modern Enterprise & Overflowing NGO Character)*/}
       {/* ========================================================================= */}
-      <div className="relative pt-10 sm:pt-12 lg:pt-14 overflow-visible w-full mt-1 sm:mt-2">
+      <div className="relative pt-1.5 sm:pt-2.5 lg:pt-3 overflow-visible w-full">
         {/* Layer 1: Kotak Background Banner (overflow: hidden agar gedung & dekorasi mengikuti rounded corners) */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white border border-[#2B7CBD]/40 shadow-sm overflow-hidden min-h-[175px] sm:min-h-[185px] lg:min-h-[195px] flex items-center">
+        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white border border-[#2B7CBD]/40 shadow-sm overflow-hidden min-h-[175px] sm:min-h-[185px] lg:min-h-[190px] flex items-center">
           {/* Latar Belakang Gedung Perusahaan & Pepohonan di Sisi Kanan Banner */}
           <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[55%] md:w-[48%] pointer-events-none select-none overflow-hidden opacity-30 sm:opacity-35 mix-blend-luminosity">
             <Image
@@ -1177,17 +1178,17 @@ export function PartnerOverviewView({
             width={850}
             height={797}
             priority
-            className="w-[165px] sm:w-[185px] md:w-[205px] lg:w-[225px] xl:w-[240px] h-auto block align-bottom"
+            className="w-[150px] sm:w-[170px] md:w-[190px] lg:w-[210px] xl:w-[225px] h-auto block align-bottom"
             style={{ display: "block", verticalAlign: "bottom" }}
           />
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* ROW 2: 4 KPI CARDS (Left Accent Border 3px & Soft Tinted Background)      */}
+      {/* ROW 2: 4 KPI CARDS (Vibrant Gradient Blue SIPENA Modern & Fresh)           */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 w-full">
-        {/* KPI 1: Undangan Kolaborasi (Left Accent Border Biru #2563EB) */}
+        {/* KPI 1: Undangan Kolaborasi */}
         <div
           role="button"
           tabIndex={0}
@@ -1198,23 +1199,23 @@ export function PartnerOverviewView({
               onNavigateMenu("invitations");
             }
           }}
-          className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
+          className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Undangan Kolaborasi</span>
-            <div className="w-9 h-9 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <Inbox className="w-4 h-4" />
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Undangan Kolaborasi</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Inbox} className="w-4 h-4 text-sky-200" />
             </div>
           </div>
           <div className="space-y-1">
-            <div className="text-3xl sm:text-[34px] font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+            <div className="text-3xl sm:text-[34px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {invitations.length}
             </div>
             <div className="flex items-center gap-1.5 pt-1">
               {pendingInvitations.length > 0 && (
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-300 shrink-0 animate-pulse ring-2 ring-white/30" />
               )}
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-blue-100/90 truncate">
                 {pendingInvitations.length > 0
                   ? `${pendingInvitations.length} menunggu tanggapan`
                   : "Semua undangan telah direspons"}
@@ -1223,7 +1224,7 @@ export function PartnerOverviewView({
           </div>
         </div>
 
-        {/* KPI 2: Proposal Diajukan (Left Accent Border Hijau #059669) */}
+        {/* KPI 2: Proposal Diajukan */}
         <div
           role="button"
           tabIndex={0}
@@ -1234,25 +1235,25 @@ export function PartnerOverviewView({
               onNavigateMenu("proposals");
             }
           }}
-          className="p-5 rounded-2xl bg-[#F8FDFB] border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
+          className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Proposal Diajukan</span>
-            <div className="w-9 h-9 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <FileText className="w-4 h-4" />
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Proposal Diajukan</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={FileText} className="w-4 h-4 text-amber-300" />
             </div>
           </div>
           <div className="space-y-1">
-            <div className="text-3xl sm:text-[34px] font-black text-[#065F46] tabular-nums tracking-tight leading-none">
+            <div className="text-3xl sm:text-[34px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {proposals.length}
             </div>
-            <p className="text-xs text-slate-500 pt-1 truncate">
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
               {proposalStats.underReview} ditinjau • {proposalStats.revision} perlu revisi
             </p>
           </div>
         </div>
 
-        {/* KPI 3: Program Berjalan (Left Accent Border Biru #2563EB) */}
+        {/* KPI 3: Program Berjalan */}
         <div
           role="button"
           tabIndex={0}
@@ -1267,30 +1268,30 @@ export function PartnerOverviewView({
               tabSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           }}
-          className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs hover:shadow-sm hover:border-blue-300 transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
+          className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Program Berjalan</span>
-            <div className="w-9 h-9 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <Activity className="w-4 h-4" />
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Program Berjalan</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Activity} className="w-4 h-4 text-cyan-300" />
             </div>
           </div>
           <div className="space-y-1">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-[34px] font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+              <span className="text-3xl sm:text-[34px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
                 {inProgressPrograms.length}
               </span>
-              <span className="text-xs font-semibold text-slate-400 tabular-nums">
+              <span className="text-xs font-semibold text-blue-100/80 tabular-nums">
                 / {programs.length || agreedCollabs.length} program
               </span>
             </div>
-            <p className="text-xs text-slate-500 pt-1 truncate">
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
               {completedPrograms.length} program telah selesai
             </p>
           </div>
         </div>
 
-        {/* KPI 4: Realisasi Dana (Left Accent Border Hijau #059669) */}
+        {/* KPI 4: Realisasi Dana */}
         <div
           role="button"
           tabIndex={0}
@@ -1305,31 +1306,31 @@ export function PartnerOverviewView({
               tabSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           }}
-          className="p-5 rounded-2xl bg-[#F8FDFB] border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-xs hover:shadow-sm hover:border-emerald-300 transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
+          className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3 cursor-pointer group"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Realisasi Dana</span>
-            <div className="w-9 h-9 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <Wallet className="w-4 h-4" />
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Realisasi Dana</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Wallet} className="w-4 h-4 text-emerald-300" />
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl sm:text-[28px] font-black text-[#065F46] tabular-nums tracking-tight truncate leading-none">
+              <span className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight truncate leading-none drop-shadow-2xs">
                 {formatCompact(totalSpentBudget)}
               </span>
-              <span className="text-xs font-bold text-[#065F46] bg-emerald-100/90 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums shrink-0">
+              <span className="text-xs font-bold text-white bg-white/20 border border-white/30 px-2 py-0.5 rounded-full tabular-nums shrink-0 backdrop-blur-xs">
                 {budgetAbsorptionRate}%
               </span>
             </div>
             <div className="space-y-1 pt-0.5">
-              <div className="w-full h-1.5 rounded-full bg-emerald-100 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-black/15 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#10B981] transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-sky-200 via-white to-sky-100 transition-all duration-500 shadow-xs"
                   style={{ width: `${Math.min(100, Math.max(0, budgetAbsorptionRate))}%` }}
                 />
               </div>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-blue-100/90 truncate">
                 Dari komitmen {formatCompact(totalProgramBudget)}
               </p>
             </div>
@@ -1742,17 +1743,15 @@ export function PartnerOverviewView({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap h-9 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#10519B] ${
-                    isSelected
-                      ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white border-transparent shadow-xs font-semibold"
-                      : "bg-white text-[#0A2558] border-[#DBEAFE] hover:bg-[#F8FBFF]"
-                  }`}
+                  className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap h-9 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#10519B] ${isSelected
+                    ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white border-transparent shadow-xs font-semibold"
+                    : "bg-white text-[#0A2558] border-[#DBEAFE] hover:bg-[#F8FBFF]"
+                    }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
-                      isSelected ? "bg-white/20 text-white" : "bg-[#EDF6FF] text-[#0A2558]"
-                    }`}
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${isSelected ? "bg-white/20 text-white" : "bg-[#EDF6FF] text-[#0A2558]"
+                      }`}
                   >
                     {tab.count}
                   </span>
@@ -1776,567 +1775,567 @@ export function PartnerOverviewView({
         {/* TAB 1: ROADMAP & MILESTONE (Full Width, 5-Stage Stepper) */}
         {activeTab === "roadmap" && (
           <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-6 w-full">
-        {/* Header Roadmap */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <h2
-                className="text-base sm:text-lg font-bold text-[#0A2558]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Roadmap &amp; Milestone Program
-              </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Siklus Kemitraan
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Pantau tahapan siklus kemitraan dan progres capaian milestone program CSR.
-            </p>
-          </div>
-
-          {/* Program Dropdown Selector */}
-          {activeProgramList.length > 0 && (
-            <div className="flex items-center gap-2">
-              <label htmlFor="roadmap-program-select" className="text-xs font-semibold text-slate-600 shrink-0">
-                Program:
-              </label>
-              <select
-                id="roadmap-program-select"
-                value={selectedRoadmapProgramId}
-                onChange={(e) => setSelectedRoadmapProgramId(e.target.value)}
-                className="h-9 px-3 text-xs font-semibold text-[#0A2558] bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#1067A9] cursor-pointer max-w-[280px] truncate"
-              >
-                {activeProgramList.map((prog) => (
-                  <option key={prog.id} value={prog.id}>
-                    {prog.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* 5-Stage Horizontal Stepper */}
-        <div className="w-full overflow-x-auto pb-2">
-          <div className="min-w-[680px] grid grid-cols-5 gap-2 relative">
-            {roadmapStages.map((stage, idx) => {
-              const isCompleted = stage.status === "completed";
-              const isActive = stage.status === "active";
-              const isLast = idx === roadmapStages.length - 1;
-
-              return (
-                <div key={stage.num} className="relative flex flex-col items-center text-center">
-                  {/* Connecting Line to next step */}
-                  {!isLast && (
-                    <div
-                      className={`absolute top-4 left-[50%] right-[-50%] h-[3px] z-0 transition-colors ${isCompleted
-                        ? "bg-emerald-500"
-                        : isActive
-                          ? "bg-gradient-to-r from-blue-600 to-slate-200"
-                          : "bg-slate-200"
-                        }`}
-                    />
-                  )}
-
-                  {/* Stage Number / Check Icon */}
-                  <div
-                    className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-xs ${isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : isActive
-                        ? "bg-[#1067A9] text-white ring-4 ring-blue-100 animate-pulse"
-                        : "bg-white text-slate-400 border-2 border-slate-300"
-                      }`}
+            {/* Header Roadmap */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <h2
+                    className="text-base sm:text-lg font-bold text-[#0A2558]"
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {isCompleted ? <Check className="w-4 h-4 stroke-[3]" /> : stage.num}
-                  </div>
-
-                  {/* Stage Titles & Description */}
-                  <div className="mt-2.5 space-y-0.5 px-1">
-                    <p
-                      className={`text-xs font-bold leading-tight ${isCompleted
-                        ? "text-emerald-900"
-                        : isActive
-                          ? "text-[#0A2558]"
-                          : "text-slate-500"
-                        }`}
-                    >
-                      {stage.name}
-                    </p>
-                    <p className="text-[11px] text-slate-500 leading-tight">
-                      {stage.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Detail Milestone Program Terpilih */}
-        {selectedRoadmapProgram ? (
-          <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#1067A9] flex items-center justify-center shrink-0">
-                <Target className="w-5 h-5" />
-              </div>
-              <div className="space-y-0.5 min-w-0 flex-1">
-                <h3
-                  className="text-xs sm:text-sm font-bold text-[#0A2558] truncate max-w-[280px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[540px]"
-                  title={selectedRoadmapProgram.title.replace(/[—–]/g, "-")}
-                >
-                  {selectedRoadmapProgram.title.replace(/[—–]/g, "-")}
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
-                  <span className="truncate max-w-[180px] sm:max-w-[240px]">
-                    Mitra: {selectedRoadmapProgram.companyName || "Perusahaan Sponsor"}
+                    Roadmap &amp; Milestone Program
+                  </h2>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Siklus Kemitraan
                   </span>
-                  <span>•</span>
-                  <span>
-                    Progres:{" "}
-                    <strong className="text-emerald-700">
-                      {selectedRoadmapProgram.activityProgressPercent ?? 0}% Selesai
-                    </strong>
-                  </span>
-                  {selectedRoadmapProgram.endDate && (
-                    <>
-                      <span>•</span>
-                      <span>Target: {formatDate(selectedRoadmapProgram.endDate)}</span>
-                    </>
-                  )}
                 </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (onSelectProgramDetail) onSelectProgramDetail(selectedRoadmapProgram);
-                onNavigateMenu("programs");
-              }}
-              className="h-8 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 self-start md:self-auto shrink-0 shadow-2xs"
-            >
-              <span>Buka Detail Kegiatan &amp; Milestone</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : (
-          <div className="pt-4 border-t border-slate-100 text-center py-4">
-            <p className="text-xs text-slate-500">
-              Belum ada program CSR aktif yang berkontrak. Silakan eksplorasi peluang untuk memulai kemitraan.
-            </p>
-          </div>
-        )}
-        </div>
-      )}
-
-      {/* TAB 2: RINGKASAN PROGRAM AKTIF (60%) & AKTIVITAS TERBARU (40%) */}
-      {activeTab === "programs" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
-        {/* Kolom Kiri: Ringkasan Program Aktif (60% / lg:col-span-7) */}
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between">
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2
-                  className="text-base sm:text-lg font-bold text-[#0A2558]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  Program CSR Berjalan
-                </h2>
                 <p className="text-xs text-slate-500">
-                  Ikhtisar pelaksanaan program aktif dan serapan dana lapangan.
+                  Pantau tahapan siklus kemitraan dan progres capaian milestone program CSR.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigateMenu("programs")}
-                className="text-xs font-semibold text-[#1067A9] hover:text-[#0D5B99] flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <span>Lihat Semua Program</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {/* Program Dropdown Selector */}
+              {activeProgramList.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <label htmlFor="roadmap-program-select" className="text-xs font-semibold text-slate-600 shrink-0">
+                    Program:
+                  </label>
+                  <select
+                    id="roadmap-program-select"
+                    value={selectedRoadmapProgramId}
+                    onChange={(e) => setSelectedRoadmapProgramId(e.target.value)}
+                    className="h-9 px-3 text-xs font-semibold text-[#0A2558] bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#1067A9] cursor-pointer max-w-[280px] truncate"
+                  >
+                    {activeProgramList.map((prog) => (
+                      <option key={prog.id} value={prog.id}>
+                        {prog.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
-            {/* List Program Aktif */}
-            <div className="space-y-3">
-              {programs.length === 0 ? (
-                <div className="py-10 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
-                  <Activity className="w-8 h-8 text-slate-400 mx-auto" />
-                  <div className="space-y-1">
-                    <p className="text-xs sm:text-sm font-semibold text-slate-700">
-                      Belum ada program CSR yang sedang berjalan
-                    </p>
-                    <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                      Ajukan proposal melalui katalog peluang CSR untuk memulai program kemitraan baru.
+            {/* 5-Stage Horizontal Stepper */}
+            <div className="w-full overflow-x-auto pb-2">
+              <div className="min-w-[680px] grid grid-cols-5 gap-2 relative">
+                {roadmapStages.map((stage, idx) => {
+                  const isCompleted = stage.status === "completed";
+                  const isActive = stage.status === "active";
+                  const isLast = idx === roadmapStages.length - 1;
+
+                  return (
+                    <div key={stage.num} className="relative flex flex-col items-center text-center">
+                      {/* Connecting Line to next step */}
+                      {!isLast && (
+                        <div
+                          className={`absolute top-4 left-[50%] right-[-50%] h-[3px] z-0 transition-colors ${isCompleted
+                            ? "bg-emerald-500"
+                            : isActive
+                              ? "bg-gradient-to-r from-blue-600 to-slate-200"
+                              : "bg-slate-200"
+                            }`}
+                        />
+                      )}
+
+                      {/* Stage Number / Check Icon */}
+                      <div
+                        className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-xs ${isCompleted
+                          ? "bg-emerald-600 text-white"
+                          : isActive
+                            ? "bg-[#1067A9] text-white ring-4 ring-blue-100 animate-pulse"
+                            : "bg-white text-slate-400 border-2 border-slate-300"
+                          }`}
+                      >
+                        {isCompleted ? <Check className="w-4 h-4 stroke-[3]" /> : stage.num}
+                      </div>
+
+                      {/* Stage Titles & Description */}
+                      <div className="mt-2.5 space-y-0.5 px-1">
+                        <p
+                          className={`text-xs font-bold leading-tight ${isCompleted
+                            ? "text-emerald-900"
+                            : isActive
+                              ? "text-[#0A2558]"
+                              : "text-slate-500"
+                            }`}
+                        >
+                          {stage.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500 leading-tight">
+                          {stage.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Detail Milestone Program Terpilih */}
+            {selectedRoadmapProgram ? (
+              <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#1067A9] flex items-center justify-center shrink-0">
+                    <Target className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-0.5 min-w-0 flex-1">
+                    <h3
+                      className="text-xs sm:text-sm font-bold text-[#0A2558] truncate max-w-[280px] sm:max-w-[380px] md:max-w-[460px] lg:max-w-[540px]"
+                      title={selectedRoadmapProgram.title.replace(/[—–]/g, "-")}
+                    >
+                      {selectedRoadmapProgram.title.replace(/[—–]/g, "-")}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                      <span className="truncate max-w-[180px] sm:max-w-[240px]">
+                        Mitra: {selectedRoadmapProgram.companyName || "Perusahaan Sponsor"}
+                      </span>
+                      <span>•</span>
+                      <span>
+                        Progres:{" "}
+                        <strong className="text-emerald-700">
+                          {selectedRoadmapProgram.activityProgressPercent ?? 0}% Selesai
+                        </strong>
+                      </span>
+                      {selectedRoadmapProgram.endDate && (
+                        <>
+                          <span>•</span>
+                          <span>Target: {formatDate(selectedRoadmapProgram.endDate)}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onSelectProgramDetail) onSelectProgramDetail(selectedRoadmapProgram);
+                    onNavigateMenu("programs");
+                  }}
+                  className="h-8 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 self-start md:self-auto shrink-0 shadow-2xs"
+                >
+                  <span>Buka Detail Kegiatan &amp; Milestone</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="pt-4 border-t border-slate-100 text-center py-4">
+                <p className="text-xs text-slate-500">
+                  Belum ada program CSR aktif yang berkontrak. Silakan eksplorasi peluang untuk memulai kemitraan.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: RINGKASAN PROGRAM AKTIF (60%) & AKTIVITAS TERBARU (40%) */}
+        {activeTab === "programs" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full">
+            {/* Kolom Kiri: Ringkasan Program Aktif (60% / lg:col-span-7) */}
+            <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2
+                      className="text-base sm:text-lg font-bold text-[#0A2558]"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      Program CSR Berjalan
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Ikhtisar pelaksanaan program aktif dan serapan dana lapangan.
                     </p>
                   </div>
-                  <Button
+
+                  <button
                     type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onNavigateMenu("explore")}
-                    className="bg-[#0E60A1] hover:bg-[#0D5B99] text-xs font-semibold cursor-pointer"
+                    onClick={() => onNavigateMenu("programs")}
+                    className="text-xs font-semibold text-[#1067A9] hover:text-[#0D5B99] flex items-center gap-1 transition-colors cursor-pointer"
                   >
-                    Eksplorasi Peluang
-                  </Button>
+                    <span>Lihat Semua Program</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              ) : (
-                programs.slice(0, 3).map((prog) => {
-                  const visual = getFocusVisual(prog.focusArea);
-                  const IconComp = visual.icon;
-                  const progPercent = prog.activityProgressPercent ?? 0;
-                  const spent = prog.spentBudget ? parseFloat(prog.spentBudget) : 0;
-                  const total = prog.budget ? parseFloat(prog.budget) : 0;
-                  const absorption = total > 0 ? Math.round((spent / total) * 100) : 0;
 
-                  return (
-                    <div
-                      key={prog.id}
-                      className="p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:shadow-xs transition-all space-y-3 bg-white group"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${visual.badgeClass}`}
-                          >
-                            <IconComp className="w-3 h-3" />
-                            <span>{visual.label}</span>
-                          </span>
-                          <span className="text-xs text-slate-500 truncate flex items-center gap-1">
-                            <Building2 className="w-3 h-3 text-slate-400" />
-                            {prog.companyName || "Perusahaan Mitra"}
-                          </span>
-                        </div>
-
-                        {prog.targetCity && (
-                          <span className="text-xs text-slate-500 flex items-center gap-1 shrink-0">
-                            <MapPin className="w-3 h-3 text-slate-400" />
-                            {prog.targetCity}
-                          </span>
-                        )}
+                {/* List Program Aktif */}
+                <div className="space-y-3">
+                  {programs.length === 0 ? (
+                    <div className="py-10 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 p-6 space-y-3">
+                      <Activity className="w-8 h-8 text-slate-400 mx-auto" />
+                      <div className="space-y-1">
+                        <p className="text-xs sm:text-sm font-semibold text-slate-700">
+                          Belum ada program CSR yang sedang berjalan
+                        </p>
+                        <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                          Ajukan proposal melalui katalog peluang CSR untuk memulai program kemitraan baru.
+                        </p>
                       </div>
-
-                      <h3 className="font-bold text-sm text-[#0A2558] group-hover:text-[#1067A9] transition-colors leading-snug line-clamp-1">
-                        {prog.title}
-                      </h3>
-
-                      {/* Progress Bar & Metrik */}
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-medium">
-                            Progres:{" "}
-                            <strong className="text-slate-800 tabular-nums">
-                              {progPercent}%
-                            </strong>
-                          </span>
-                          <span className="text-slate-500 font-medium">
-                            Serapan:{" "}
-                            <strong className="text-emerald-700 tabular-nums">
-                              {absorption}%
-                            </strong>{" "}
-                            ({formatCompact(spent)})
-                          </span>
-                        </div>
-                        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full bg-gradient-to-r ${visual.barGradient} transition-all duration-500`}
-                            style={{ width: `${Math.min(100, Math.max(0, progPercent))}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                        <span className="text-slate-500">
-                          Periode:{" "}
-                          <span className="font-medium text-slate-700">
-                            {prog.startDate ? formatDate(prog.startDate) : "TBD"} -{" "}
-                            {prog.endDate ? formatDate(prog.endDate) : "TBD"}
-                          </span>
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (onSelectProgramDetail) onSelectProgramDetail(prog);
-                            onNavigateMenu("programs");
-                          }}
-                          className="font-bold text-[#1067A9] hover:text-[#0D5B99] flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>Detail</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => onNavigateMenu("explore")}
+                        className="bg-[#0E60A1] hover:bg-[#0D5B99] text-xs font-semibold cursor-pointer"
+                      >
+                        Eksplorasi Peluang
+                      </Button>
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
+                  ) : (
+                    programs.slice(0, 3).map((prog) => {
+                      const visual = getFocusVisual(prog.focusArea);
+                      const IconComp = visual.icon;
+                      const progPercent = prog.activityProgressPercent ?? 0;
+                      const spent = prog.spentBudget ? parseFloat(prog.spentBudget) : 0;
+                      const total = prog.budget ? parseFloat(prog.budget) : 0;
+                      const absorption = total > 0 ? Math.round((spent / total) * 100) : 0;
 
-        {/* Kolom Kanan: Aktivitas Terbaru (40% / lg:col-span-5) */}
-        <div className="lg:col-span-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between">
-          <div className="space-y-3.5">
-            <div>
-              <h2
-                className="text-base sm:text-lg font-bold text-[#0A2558]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Aktivitas Terbaru
-              </h2>
-              <p className="text-xs text-slate-500">
-                Linimasa riwayat kegiatan dan interaksi lembaga.
-              </p>
-            </div>
-
-            {/* Vertical Activity Timeline */}
-            <div className="space-y-3">
-              {recentActivities.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400 italic">
-                  Belum ada riwayat aktivitas terbaru.
-                </div>
-              ) : (
-                recentActivities.map((act) => {
-                  const IconComp = act.icon;
-                  return (
-                    <div
-                      key={act.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={act.onClick}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          act.onClick();
-                        }
-                      }}
-                      className="p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
+                      return (
                         <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${act.iconBg} ${act.iconColor}`}
+                          key={prog.id}
+                          className="p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:shadow-xs transition-all space-y-3 bg-white group"
                         >
-                          <IconComp className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <p className="text-xs font-bold text-[#0A2558] group-hover:text-[#1067A9] transition-colors truncate">
-                            {act.title}
-                          </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                            <span className="truncate max-w-[130px]">{act.subtitle}</span>
-                            <span>•</span>
-                            <span className="shrink-0">{formatDate(act.date)}</span>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${visual.badgeClass}`}
+                              >
+                                <IconComp className="w-3 h-3" />
+                                <span>{visual.label}</span>
+                              </span>
+                              <span className="text-xs text-slate-500 truncate flex items-center gap-1">
+                                <Building2 className="w-3 h-3 text-slate-400" />
+                                {prog.companyName || "Perusahaan Mitra"}
+                              </span>
+                            </div>
+
+                            {prog.targetCity && (
+                              <span className="text-xs text-slate-500 flex items-center gap-1 shrink-0">
+                                <MapPin className="w-3 h-3 text-slate-400" />
+                                {prog.targetCity}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-bold text-sm text-[#0A2558] group-hover:text-[#1067A9] transition-colors leading-snug line-clamp-1">
+                            {prog.title}
+                          </h3>
+
+                          {/* Progress Bar & Metrik */}
+                          <div className="space-y-1.5 pt-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-slate-500 font-medium">
+                                Progres:{" "}
+                                <strong className="text-slate-800 tabular-nums">
+                                  {progPercent}%
+                                </strong>
+                              </span>
+                              <span className="text-slate-500 font-medium">
+                                Serapan:{" "}
+                                <strong className="text-emerald-700 tabular-nums">
+                                  {absorption}%
+                                </strong>{" "}
+                                ({formatCompact(spent)})
+                              </span>
+                            </div>
+                            <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full bg-gradient-to-r ${visual.barGradient} transition-all duration-500`}
+                                style={{ width: `${Math.min(100, Math.max(0, progPercent))}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <span className="text-slate-500">
+                              Periode:{" "}
+                              <span className="font-medium text-slate-700">
+                                {prog.startDate ? formatDate(prog.startDate) : "TBD"} -{" "}
+                                {prog.endDate ? formatDate(prog.endDate) : "TBD"}
+                              </span>
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onSelectProgramDetail) onSelectProgramDetail(prog);
+                                onNavigateMenu("programs");
+                              }}
+                              className="font-bold text-[#1067A9] hover:text-[#0D5B99] flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>Detail</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
-                      </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
 
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${act.statusBadge.className}`}
-                      >
-                        {act.statusBadge.label}
-                      </span>
+            {/* Kolom Kanan: Aktivitas Terbaru (40% / lg:col-span-5) */}
+            <div className="lg:col-span-5 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+              <div className="space-y-3.5">
+                <div>
+                  <h2
+                    className="text-base sm:text-lg font-bold text-[#0A2558]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    Aktivitas Terbaru
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Linimasa riwayat kegiatan dan interaksi lembaga.
+                  </p>
+                </div>
+
+                {/* Vertical Activity Timeline */}
+                <div className="space-y-3">
+                  {recentActivities.length === 0 ? (
+                    <div className="py-8 text-center text-xs text-slate-400 italic">
+                      Belum ada riwayat aktivitas terbaru.
                     </div>
-                  );
-                })
-              )}
+                  ) : (
+                    recentActivities.map((act) => {
+                      const IconComp = act.icon;
+                      return (
+                        <div
+                          key={act.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={act.onClick}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              act.onClick();
+                            }
+                          }}
+                          className="p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${act.iconBg} ${act.iconColor}`}
+                            >
+                              <IconComp className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0 space-y-0.5">
+                              <p className="text-xs font-bold text-[#0A2558] group-hover:text-[#1067A9] transition-colors truncate">
+                                {act.title}
+                              </p>
+                              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                                <span className="truncate max-w-[130px]">{act.subtitle}</span>
+                                <span>•</span>
+                                <span className="shrink-0">{formatDate(act.date)}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border ${act.statusBadge.className}`}
+                          >
+                            {act.statusBadge.label}
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {/* TAB 3: RINGKASAN PENCAIRAN & REALISASI DANA (Full Width) */}
+        {activeTab === "finance" && (
+          <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-6 w-full">
+            {/* Header Ringkasan Keuangan */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <h2
+                    className="text-base sm:text-lg font-bold text-[#0A2558]"
+                    style={{ fontFamily: "var(--font-display)" }}
+                  >
+                    Ringkasan Pencairan &amp; Realisasi Dana
+                  </h2>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Transparansi Anggaran
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Akuntabilitas arus kas termin pencairan dan realisasi belanja kegiatan lapangan.
+                </p>
+              </div>
+            </div>
+
+            {/* 4 Financial Metric Cards (Calm Blue SIPENA Soft Theme) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Card 1: Total Disepakati */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 flex flex-col justify-between space-y-3 group">
+                <div className="flex items-center justify-between gap-2 text-slate-600">
+                  <span className="text-xs font-semibold text-slate-600">Total Komitmen Disepakati</span>
+                  <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <HeartHandshake className="w-4 h-4 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-2xl font-black text-[#102C59] tabular-nums tracking-tight leading-none">
+                    {formatCompact(totalProgramBudget)}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 truncate font-medium">
+                    Komitmen MoU dari {agreedCollabs.length || programs.length} program
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 2: Total Dicairkan */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 flex flex-col justify-between space-y-3 group">
+                <div className="flex items-center justify-between gap-2 text-slate-600">
+                  <span className="text-xs font-semibold text-slate-600">Dana Dicairkan (Termin)</span>
+                  <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <Layers className="w-4 h-4 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-black text-[#102C59] tabular-nums tracking-tight leading-none">
+                      {formatCompact(estimatedDisbursed)}
+                    </span>
+                    <span className="text-xs font-bold text-[#1769B2] bg-white border border-[#DCE5F0] px-2 py-0.5 rounded-full tabular-nums shrink-0">
+                      {totalProgramBudget > 0 ? Math.round((estimatedDisbursed / totalProgramBudget) * 100) : 0}%
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 truncate font-medium">
+                    Penyaluran bertahap dari mitra perusahaan
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 3: Total Direalisasikan */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 flex flex-col justify-between space-y-3 group">
+                <div className="flex items-center justify-between gap-2 text-slate-600">
+                  <span className="text-xs font-semibold text-slate-600">Dana Direalisasikan</span>
+                  <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <TrendingUp className="w-4 h-4 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-black text-[#102C59] tabular-nums tracking-tight leading-none">
+                      {formatCompact(totalSpentBudget)}
+                    </span>
+                    <span className="text-xs font-bold text-[#1769B2] bg-white border border-[#DCE5F0] px-2 py-0.5 rounded-full tabular-nums shrink-0">
+                      {budgetAbsorptionRate}%
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 truncate font-medium">
+                    Serapan nota lapangan terverifikasi
+                  </p>
+                </div>
+              </div>
+
+              {/* Card 4: Sisa Kas Lapangan */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs hover:shadow-xs hover:border-[#BED5EE] transition-all duration-200 flex flex-col justify-between space-y-3 group">
+                <div className="flex items-center justify-between gap-2 text-slate-600">
+                  <span className="text-xs font-semibold text-slate-600">Sisa Alokasi Pagu</span>
+                  <div className="w-8 h-8 rounded-full bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <Wallet className="w-4 h-4 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-2xl font-black text-[#102C59] tabular-nums tracking-tight leading-none">
+                    {formatCompact(cashRemaining)}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1 truncate font-medium">
+                    Alokasi untuk milestone kegiatan berikutnya
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Visualisasi Progres Aliran Dana Kemitraan */}
+            <div className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
+                    Perbandingan Aliran Dana Kemitraan
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Pemantauan serapan anggaran dari tahap pencairan termin hingga nota realisasi lapangan.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-[#1067A9] font-medium border border-blue-200/70">
+                    <span className="w-2 h-2 rounded-full bg-[#1067A9]" />
+                    Pencairan Termin: {totalProgramBudget > 0 ? Math.round((estimatedDisbursed / totalProgramBudget) * 100) : 0}%
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-[#059669] font-medium border border-emerald-200/70">
+                    <span className="w-2 h-2 rounded-full bg-[#059669]" />
+                    Serapan Lapangan: {budgetAbsorptionRate}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                {/* Bar 1: Pencairan Termin */}
+                <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 shadow-2xs">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#1067A9]" />
+                      Dana Dicairkan dari Perusahaan
+                    </span>
+                    <span className="font-bold text-[#0A2558] tabular-nums">
+                      {formatCompact(estimatedDisbursed)}{" "}
+                      <span className="font-normal text-slate-400">/ {formatCompact(totalProgramBudget)}</span>
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-gradient-to-r from-[#1067A9] to-[#2563EB] h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${totalProgramBudget > 0
+                          ? Math.min(100, Math.max(0, (estimatedDisbursed / totalProgramBudget) * 100))
+                          : 0}%`,
+                      }}
+                      title="Penyaluran Termin"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Termin aktif yang telah ditransfer ke rekening operasional program.
+                  </p>
+                </div>
+
+                {/* Bar 2: Serapan Lapangan */}
+                <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 shadow-2xs">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#059669]" />
+                      Realisasi Serapan Lapangan Terverifikasi
+                    </span>
+                    <span className="font-bold text-[#065F46] tabular-nums">
+                      {formatCompact(totalSpentBudget)}{" "}
+                      <span className="font-normal text-slate-400">/ {formatCompact(totalProgramBudget)}</span>
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div
+                      className="bg-gradient-to-r from-[#059669] to-[#10B981] h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, budgetAbsorptionRate))}%`,
+                      }}
+                      title="Serapan Lapangan"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Total nota belanja dan laporan SPJ kegiatan yang telah disetujui.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-      )}
-
-      {/* TAB 3: RINGKASAN PENCAIRAN & REALISASI DANA (Full Width) */}
-      {activeTab === "finance" && (
-        <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E2E8F0] shadow-xs p-5 sm:p-6 space-y-6 w-full">
-        {/* Header Ringkasan Keuangan */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <h2
-                className="text-base sm:text-lg font-bold text-[#0A2558]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Ringkasan Pencairan &amp; Realisasi Dana
-              </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Transparansi Anggaran
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Akuntabilitas arus kas termin pencairan dan realisasi belanja kegiatan lapangan.
-            </p>
-          </div>
-        </div>
-
-        {/* 4 Financial Metric Cards (Left Accent Border 3.5px & Design System Harmony) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Total Disepakati (Left Accent Border Biru #2563EB) */}
-          <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-600">Total Komitmen Disepakati</span>
-              <div className="w-8 h-8 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0">
-                <HeartHandshake className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-[#0A2558] tabular-nums tracking-tight">
-                {formatCompact(totalProgramBudget)}
-              </div>
-              <p className="text-xs text-slate-500 mt-1 truncate">
-                Komitmen MoU dari {agreedCollabs.length || programs.length} program
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Total Dicairkan (Left Accent Border Hijau #059669) */}
-          <div className="p-5 rounded-2xl bg-[#F8FDFB] border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-xs flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-600">Dana Dicairkan (Termin)</span>
-              <div className="w-8 h-8 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-extrabold text-[#065F46] tabular-nums tracking-tight">
-                  {formatCompact(estimatedDisbursed)}
-                </span>
-                <span className="text-xs font-bold text-[#065F46] bg-emerald-100/90 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums shrink-0">
-                  {totalProgramBudget > 0 ? Math.round((estimatedDisbursed / totalProgramBudget) * 100) : 0}%
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1 truncate">
-                Penyaluran bertahap dari mitra perusahaan
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Total Direalisasikan (Left Accent Border Biru #2563EB) */}
-          <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-600">Dana Direalisasikan</span>
-              <div className="w-8 h-8 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0">
-                <TrendingUp className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl font-extrabold text-[#0A2558] tabular-nums tracking-tight">
-                  {formatCompact(totalSpentBudget)}
-                </span>
-                <span className="text-xs font-bold text-[#0A2558] bg-blue-100/90 border border-blue-200/80 px-2 py-0.5 rounded-full tabular-nums shrink-0">
-                  {budgetAbsorptionRate}%
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-1 truncate">
-                Serapan nota lapangan terverifikasi
-              </p>
-            </div>
-          </div>
-
-          {/* Card 4: Sisa Kas Lapangan (Left Accent Border Netral #64748B) */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E2E8F0] border-l-[3.5px] border-l-slate-400 shadow-xs flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-600">Sisa Alokasi Pagu</span>
-              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
-                <Wallet className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold text-slate-800 tabular-nums tracking-tight">
-                {formatCompact(cashRemaining)}
-              </div>
-              <p className="text-xs text-slate-500 mt-1 truncate">
-                Alokasi untuk milestone kegiatan berikutnya
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Visualisasi Progres Aliran Dana Kemitraan */}
-        <div className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
-                Perbandingan Aliran Dana Kemitraan
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Pemantauan serapan anggaran dari tahap pencairan termin hingga nota realisasi lapangan.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5 text-xs shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-[#1067A9] font-medium border border-blue-200/70">
-                <span className="w-2 h-2 rounded-full bg-[#1067A9]" />
-                Pencairan Termin: {totalProgramBudget > 0 ? Math.round((estimatedDisbursed / totalProgramBudget) * 100) : 0}%
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-[#059669] font-medium border border-emerald-200/70">
-                <span className="w-2 h-2 rounded-full bg-[#059669]" />
-                Serapan Lapangan: {budgetAbsorptionRate}%
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-            {/* Bar 1: Pencairan Termin */}
-            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 shadow-2xs">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#1067A9]" />
-                  Dana Dicairkan dari Perusahaan
-                </span>
-                <span className="font-bold text-[#0A2558] tabular-nums">
-                  {formatCompact(estimatedDisbursed)}{" "}
-                  <span className="font-normal text-slate-400">/ {formatCompact(totalProgramBudget)}</span>
-                </span>
-              </div>
-              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-[#1067A9] to-[#2563EB] h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${totalProgramBudget > 0
-                      ? Math.min(100, Math.max(0, (estimatedDisbursed / totalProgramBudget) * 100))
-                      : 0}%`,
-                  }}
-                  title="Penyaluran Termin"
-                />
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Termin aktif yang telah ditransfer ke rekening operasional program.
-              </p>
-            </div>
-
-            {/* Bar 2: Serapan Lapangan */}
-            <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5 shadow-2xs">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#059669]" />
-                  Realisasi Serapan Lapangan Terverifikasi
-                </span>
-                <span className="font-bold text-[#065F46] tabular-nums">
-                  {formatCompact(totalSpentBudget)}{" "}
-                  <span className="font-normal text-slate-400">/ {formatCompact(totalProgramBudget)}</span>
-                </span>
-              </div>
-              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-[#059669] to-[#10B981] h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, Math.max(0, budgetAbsorptionRate))}%`,
-                  }}
-                  title="Serapan Lapangan"
-                />
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Total nota belanja dan laporan SPJ kegiatan yang telah disetujui.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      )}
     </div>
-  </div>
-);
+  );
 }

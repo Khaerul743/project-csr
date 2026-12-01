@@ -100,11 +100,11 @@ export function ChatWindow({
 
   if (!activeConversation) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#F9F9FB]/60 text-center text-slate-400">
-        <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E8EA] flex items-center justify-center text-slate-400 mb-3 shadow-2xs">
-          <MessageSquare className="w-5 h-5 text-slate-400" />
+      <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#F8FBFF]/60 text-center text-slate-400">
+        <div className="w-12 h-12 rounded-2xl bg-white border border-[#DBEAFE] flex items-center justify-center text-[#1765F5] mb-3 shadow-2xs">
+          <MessageSquare className="w-5 h-5 text-[#1765F5]" />
         </div>
-        <h3 className="text-sm font-bold text-[#181343] mb-1">
+        <h3 className="text-sm font-bold text-[#0A2558] mb-1">
           Pilih Percakapan
         </h3>
         <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
@@ -213,7 +213,7 @@ export function ChatWindow({
       {/* ============================================================ */}
       {/* 1. HEADER PERCAKAPAN (Clean, Sederhana, Tanpa Anggaran)       */}
       {/* ============================================================ */}
-      <div className="p-3.5 sm:p-4 bg-white border-b border-[#E8E8EA] flex items-center justify-between gap-4 shrink-0 shadow-2xs">
+      <div className="p-3.5 sm:p-4 bg-white border-b border-[#DBEAFE] flex items-center justify-between gap-4 shrink-0 shadow-2xs">
         <div className="flex items-center gap-3 min-w-0">
           <OrganizationAvatar
             logoUrl={targetLogo}
@@ -222,14 +222,14 @@ export function ChatWindow({
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xs sm:text-sm font-extrabold text-[#181343] truncate">
+              <h2 className="text-xs sm:text-sm font-extrabold text-[#0A2558] truncate">
                 {targetName}
               </h2>
               <Badge variant={statusCfg.variant} size="sm">
                 {statusCfg.label}
               </Badge>
             </div>
-            <p className="text-[11px] sm:text-xs text-teal-800 font-semibold truncate">
+            <p className="text-[11px] sm:text-xs text-[#10519B] font-semibold truncate">
               {activeConversation.opportunityTitle}
             </p>
           </div>
@@ -244,8 +244,8 @@ export function ChatWindow({
             onClick={() =>
               onViewCollaborationDetails(activeConversation.collaborationId)
             }
-            className="text-xs font-bold border-[#E8E8EA] text-[#181343] hover:text-[#009E75] hover:border-emerald-300 hover:bg-emerald-50 rounded-xl shrink-0 transition-all cursor-pointer"
-            leftIcon={<FileText className="w-3.5 h-3.5 text-teal-700" />}
+            className="text-xs font-bold border-[#DBEAFE] text-[#0A2558] hover:text-[#10519B] hover:border-[#93C5FD] hover:bg-[#F8FBFF] rounded-xl shrink-0 transition-all cursor-pointer"
+            leftIcon={<FileText className="w-3.5 h-3.5 text-[#10519B]" />}
           >
             Detail Kerja Sama
           </Button>
@@ -270,7 +270,7 @@ export function ChatWindow({
 
             {activeConversation.collaborationStatus === "AGREED" ? (
               <div className="max-w-sm space-y-1">
-                <h3 className="text-sm font-bold text-[#181343]">
+                <h3 className="text-sm font-bold text-[#0A2558]">
                   Mulai Koordinasi dengan Mitra
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
@@ -279,7 +279,7 @@ export function ChatWindow({
               </div>
             ) : (
               <div className="max-w-sm space-y-1">
-                <h3 className="text-sm font-bold text-[#181343]">
+                <h3 className="text-sm font-bold text-[#0A2558]">
                   Mulai Diskusi Kerja Sama
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
@@ -323,10 +323,10 @@ export function ChatWindow({
                   {/* Nama Pengirim untuk Pesan Mitra */}
                   {!isMe && (
                     <div className="flex items-center gap-1.5 mb-1 px-1">
-                      <span className="text-[11px] font-bold text-[#181343]">
+                      <span className="text-[11px] font-bold text-[#0A2558]">
                         {msg.senderName}
                       </span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold uppercase border border-slate-200/80">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-[#EDF6FF] text-[#10519B] font-semibold uppercase border border-[#CBE7FD]">
                         {msg.senderRole === "CSR_ADMIN"
                           ? "CSR Perusahaan"
                           : "Mitra Pelaksana"}
@@ -334,12 +334,12 @@ export function ChatWindow({
                     </div>
                   )}
 
-                  {/* Bubble Pesan (Subtle, Compact, Rounded Medium) */}
+                  {/* Bubble Pesan */}
                   <div
-                    className={`max-w-[85%] md:max-w-[72%] rounded-2xl p-3 shadow-2xs space-y-1.5 ${
+                    className={`max-w-[85%] md:max-w-[72%] rounded-2xl p-3.5 space-y-1.5 ${
                       isMe
-                        ? "bg-[#181343] text-white rounded-tr-xs"
-                        : "bg-[#F4F4F6] text-[#181343] border border-[#E8E8EA] rounded-tl-xs"
+                        ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white rounded-tr-xs shadow-xs"
+                        : "bg-[#F8FBFF] text-[#0A2558] border border-[#DBEAFE] rounded-tl-xs shadow-2xs"
                     }`}
                   >
                     <p className="text-xs leading-relaxed whitespace-pre-wrap break-words font-normal">
@@ -352,7 +352,7 @@ export function ChatWindow({
                         className={`p-2 rounded-xl border flex items-center gap-2 mt-1 ${
                           isMe
                             ? "bg-white/10 border-white/20 text-white"
-                            : "bg-white border-[#E8E8EA] text-[#181343]"
+                            : "bg-white border-[#DBEAFE] text-[#0A2558]"
                         }`}
                       >
                         {isImageAttachment ? (
@@ -366,7 +366,7 @@ export function ChatWindow({
                         ) : (
                           <div
                             className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                              isMe ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                              isMe ? "bg-white/20 text-white" : "bg-[#EDF6FF] text-[#10519B]"
                             }`}
                           >
                             <FileText className="w-4 h-4" />
@@ -383,8 +383,8 @@ export function ChatWindow({
                             rel="noreferrer"
                             className={`text-[10px] font-semibold underline inline-flex items-center gap-1 ${
                               isMe
-                                ? "text-emerald-300 hover:text-white"
-                                : "text-teal-700 hover:text-teal-900"
+                                ? "text-blue-100 hover:text-white"
+                                : "text-[#10519B] hover:text-[#073E8A]"
                             }`}
                           >
                             <span>Buka Berkas</span>
@@ -462,7 +462,7 @@ export function ChatWindow({
 
       <form
         onSubmit={handleSend}
-        className="p-3 bg-white border-t border-[#E8E8EA] flex items-center gap-2.5 shrink-0"
+        className="p-3 bg-white border-t border-[#DBEAFE] flex items-center gap-2.5 shrink-0"
       >
         <input
           type="file"
@@ -478,10 +478,10 @@ export function ChatWindow({
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading || isSending}
           title="Lampirkan Dokumen atau Gambar"
-          className="w-10 h-10 rounded-full border border-[#E8E8EA] text-slate-500 hover:text-[#181343] hover:bg-slate-50 hover:border-slate-300 transition-colors disabled:opacity-50 shrink-0 cursor-pointer flex items-center justify-center"
+          className="w-10 h-10 rounded-full border border-[#DBEAFE] text-slate-500 hover:text-[#10519B] hover:bg-[#EDF6FF] hover:border-[#93C5FD] transition-colors disabled:opacity-50 shrink-0 cursor-pointer flex items-center justify-center"
         >
           {isUploading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#009E75]" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#10519B]" />
           ) : (
             <Paperclip className="w-4 h-4" />
           )}
@@ -496,7 +496,7 @@ export function ChatWindow({
             onKeyDown={handleKeyDown}
             rows={1}
             placeholder="Tulis pesan (Enter untuk kirim, Shift+Enter untuk baris baru)..."
-            className="w-full h-10 min-h-[40px] max-h-32 px-4 py-2.5 rounded-full border border-[#E8E8EA] text-xs text-[#181343] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#009E75]/20 focus:border-[#009E75] transition-all resize-none leading-normal bg-[#F9F9FB] flex items-center"
+            className="w-full h-10 min-h-[40px] max-h-32 px-4 py-2 rounded-full border border-[#DBEAFE] text-xs text-[#0A2558] placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] transition-all resize-none leading-normal bg-[#F8FBFF] flex items-center"
           />
         </div>
 
@@ -505,7 +505,7 @@ export function ChatWindow({
           type="submit"
           disabled={(!inputText.trim() && !attachment) || isSending || isUploading}
           title="Kirim Pesan"
-          className="w-10 h-10 rounded-full bg-[#181343] hover:bg-[#25205c] text-white disabled:opacity-40 disabled:hover:bg-[#181343] disabled:cursor-not-allowed transition-all shrink-0 shadow-2xs cursor-pointer flex items-center justify-center"
+          className="w-10 h-10 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-105 active:scale-95 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0 shadow-sm shadow-[#10519B]/20 cursor-pointer flex items-center justify-center"
         >
           {isSending ? (
             <Loader2 className="w-4 h-4 animate-spin text-white" />

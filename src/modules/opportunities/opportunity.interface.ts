@@ -62,6 +62,13 @@ export interface OpportunityInvitationWithDetails extends OpportunityInvitation 
   partnerCity?: string | null;
   partnerFocusArea?: string | null;
   invitedByName?: string | null;
+  partner?: {
+    id: string;
+    name: string;
+    city?: string | null;
+    logoUrl?: string | null;
+    focusArea?: string | null;
+  };
 }
 
 export interface PartnerOpportunityInvitation extends OpportunityInvitation {

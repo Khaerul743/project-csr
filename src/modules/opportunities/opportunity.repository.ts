@@ -235,6 +235,13 @@ export class OpportunityRepository {
       partnerCity: r.partnerCity,
       partnerFocusArea: r.partnerFocusArea,
       invitedByName: r.invitedByName,
+      partner: {
+        id: r.invitation.partnerId,
+        name: r.partnerName || "Mitra",
+        city: r.partnerCity,
+        logoUrl: r.partnerLogo,
+        focusArea: r.partnerFocusArea,
+      },
     }));
   }
 
@@ -291,11 +298,16 @@ export class OpportunityRepository {
 
   async updateInvitationStatus(
     id: string,
-    status: "ACCEPTED" | "DECLINED"
+    status: "ACCEPTED" | "DECLINED",
+    responseMessage?: string | null
   ): Promise<OpportunityInvitation> {
     await db
       .update(opportunityInvitations)
-      .set({ status })
+      .set({
+        status,
+        responseMessage: responseMessage || null,
+        respondedAt: new Date(),
+      })
       .where(eq(opportunityInvitations.id, id));
 
     const [updated] = await db

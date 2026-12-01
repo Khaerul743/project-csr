@@ -7,11 +7,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Mail,
   ArrowLeft,
+  ArrowRight,
   AlertCircle,
   CheckCircle2,
   Loader2,
   RefreshCw,
   Clock,
+  ShieldCheck,
 } from "lucide-react";
 
 export interface VerifyEmailCardProps {
@@ -187,7 +189,7 @@ export function VerifyEmailCardContent({
       setTimeout(() => {
         router.push("/dashboard");
         router.refresh();
-      }, 1500);
+      }, 2400);
     } catch {
       setErrorMessage("Terjadi kesalahan jaringan atau server tidak merespon.");
     } finally {
@@ -316,7 +318,7 @@ export function VerifyEmailCardContent({
           <button
             type="button"
             onClick={() => setIsEditingEmail(!isEditingEmail)}
-            className="text-xs font-semibold text-[#181343] hover:text-emerald-700 shrink-0 transition-colors cursor-pointer underline underline-offset-2"
+            className="text-xs font-semibold text-[#10519B] hover:text-[#073E8A] shrink-0 transition-colors cursor-pointer underline underline-offset-2"
           >
             {isEditingEmail ? "Simpan" : "Ubah"}
           </button>
@@ -336,26 +338,103 @@ export function VerifyEmailCardContent({
         {infoMessage && (
           <div
             role="status"
-            className="mt-3.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-800 text-[13px] font-medium"
+            className="mt-3.5 p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5 text-[#10519B] text-[13px] font-medium"
           >
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#10519B]" />
             <span>{infoMessage}</span>
           </div>
         )}
       </div>
 
-      {/* Sukses Verifikasi State */}
+      {/* Sukses Verifikasi State (Notifikasi Konfirmasi Gmail Berhasil - Nuansa Biru & Putih) */}
       {isVerified ? (
-        <div className="mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center animate-fade-in">
-          <div className="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
-            <CheckCircle2 className="w-7 h-7" />
+        <div className="mt-4 p-6 sm:p-7 rounded-3xl bg-white border-2 border-[#BFDBFE] text-center shadow-lg shadow-[#10519B]/8 animate-fade-in relative overflow-hidden">
+          {/* Decorative background glow */}
+          <div
+            aria-hidden="true"
+            className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-[#93C5FD]/25 blur-2xl pointer-events-none"
+          />
+
+          {/* Badge Konfirmasi Berhasil */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#10519B] text-xs font-bold mb-4">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#10519B]" />
+            <span>Konfirmasi Email Berhasil • Akun Terverifikasi</span>
           </div>
-          <h3 className="text-base font-bold text-emerald-950">Email Berhasil Diverifikasi!</h3>
-          <p className="text-xs text-emerald-700 mt-1">
-            Akun Anda telah aktif. Mengalihkan Anda secara otomatis ke dashboard SIPENA...
+
+          {/* Animated checkmark icon */}
+          <div className="relative w-16 h-16 mx-auto mb-4">
+            <div className="absolute inset-0 rounded-full bg-[#10519B]/15 animate-ping opacity-75" />
+            <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-[#1A60B0] via-[#10519B] to-[#0E60A1] text-white flex items-center justify-center shadow-md shadow-[#10519B]/30">
+              <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
+            </div>
+          </div>
+
+          <h3
+            className="text-[20px] sm:text-[22px] font-extrabold text-[#181343] tracking-tight leading-snug"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Alamat Email Berhasil Dikonfirmasi!
+          </h3>
+
+          <p className="text-xs sm:text-[13px] text-[#47464F] mt-2 max-w-sm mx-auto leading-relaxed">
+            Akun Anda dengan email <strong className="text-[#181343]">{email}</strong> telah aktif dan terverifikasi di SIPENA.
           </p>
-          <div className="mt-4 flex justify-center">
-            <Loader2 className="w-5 h-5 text-emerald-600 animate-spin" />
+
+          {/* Progress Tracker Mini */}
+          <div className="mt-5 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-left shadow-2xs">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Status Alur Onboarding Akun
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between text-[#102B58] font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#10519B]" />
+                  1. Registrasi Akun Pribadi
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#10519B] font-bold">
+                  Selesai
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[#102B58] font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#10519B]" />
+                  2. Verifikasi Kode OTP Email
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[#10519B] font-bold">
+                  Selesai
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[#10519B] font-bold pt-1.5 border-t border-slate-100">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-4 h-4 rounded-full bg-[#10519B] text-white flex items-center justify-center shrink-0">
+                    <Clock className="w-2.5 h-2.5 text-white stroke-[2.5]" />
+                  </span>
+                  3. Penyiapan Profil Organisasi
+                </span>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-[#073E8A] font-bold">
+                  Tahap Berikutnya
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA Button to proceed (Compact & Centered) */}
+          <div className="mt-4 flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => {
+                router.push("/dashboard");
+                router.refresh();
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2 h-9 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white font-semibold text-xs shadow-sm shadow-[#10519B]/20 transition-all cursor-pointer"
+            >
+              <span>Lanjut ke Penyiapan Organisasi</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
+              <Loader2 className="w-3 h-3 text-[#10519B] animate-spin" />
+              <span>Mengalihkan otomatis ke ruang penyiapan peran...</span>
+            </div>
           </div>
         </div>
       ) : (
@@ -392,7 +471,7 @@ export function VerifyEmailCardContent({
                   onKeyDown={(e) => handleKeyDown(idx, e)}
                   onPaste={handlePaste}
                   disabled={isLoading}
-                  className="w-12 h-12 sm:w-14 sm:h-14 aspect-square text-center text-xl sm:text-2xl font-black font-mono text-[#181343] bg-[#F8FAFC] border-2 border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl sm:rounded-2xl outline-none focus:bg-white focus:border-[#181343] focus:ring-4 focus:ring-[#181343]/10 transition-all shadow-xs disabled:opacity-50"
+                  className="w-12 h-12 sm:w-14 sm:h-14 aspect-square text-center text-xl sm:text-2xl font-black font-mono text-[#10519B] bg-[#F8FAFC] border-2 border-[#CBD5E1] hover:border-[#93C5FD] focus:bg-white focus:border-[#10519B] focus:ring-4 focus:ring-[#10519B]/15 rounded-xl sm:rounded-2xl outline-none transition-all shadow-xs disabled:opacity-50"
                   aria-label={`Digit ke ${idx + 1}`}
                 />
               ))}
@@ -423,7 +502,7 @@ export function VerifyEmailCardContent({
                 ? isStaggerRevealed
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-2 pointer-events-none"
-                : "opacity-100 translate-y-0"
+            : "opacity-100 translate-y-0"
             }`}
             style={{
               transitionDelay: animateIn && isStaggerRevealed ? "530ms" : "0ms",
@@ -432,7 +511,7 @@ export function VerifyEmailCardContent({
             <button
               type="submit"
               disabled={isLoading || otp.join("").length !== 6}
-              className="mt-4 w-full h-11 rounded-full bg-[#181343] hover:bg-[#26224C] active:bg-[#110D30] text-white font-semibold text-[14.5px] shadow-[0_10px_24px_-8px_rgba(24,19,67,0.4)] transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] focus-visible:ring-offset-2"
+              className="mt-3.5 w-full h-10 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white font-semibold text-[13.5px] shadow-sm shadow-[#10519B]/20 transition-all cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] focus-visible:ring-offset-2"
             >
               {isLoading ? (
                 <>
@@ -465,7 +544,7 @@ export function VerifyEmailCardContent({
                   type="button"
                   onClick={handleResendOtp}
                   disabled={isResending}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#10519B] hover:text-[#073E8A] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isResending ? (
                     <>
@@ -534,47 +613,121 @@ export function VerifyEmailCard(props: VerifyEmailCardProps) {
 
 function VerifyEmailPageWrapper() {
   return (
-    <div className="min-h-screen w-full bg-[#F9F9FB] text-[#181343] relative overflow-hidden flex items-center justify-center font-sans select-none py-10 px-4">
+    <div className="min-h-screen w-full bg-gradient-to-br from-white via-[#F0F6FC] via-50% to-[#DCEAF8] text-[#181343] relative overflow-hidden flex items-center justify-center font-sans select-none py-10 px-4">
       {/* Pola titik latar khas SIPENA */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-[0.028] z-0"
         style={{
           backgroundImage:
-            "radial-gradient(#181343 1px, transparent 1px), radial-gradient(#181343 1px, #F9F9FB 1px)",
+            "radial-gradient(#10519B 1px, transparent 1px), radial-gradient(#10519B 1px, transparent 1px)",
           backgroundSize: "32px 32px",
           backgroundPosition: "0 0, 16px 16px",
         }}
       />
 
-      {/* Ambient glow mint & ice-blue */}
+      {/* Ambient glow biru lembut seragam */}
       <div
         aria-hidden="true"
-        className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full bg-[#EAF8F4] blur-[90px] opacity-90 pointer-events-none z-0"
+        className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full bg-[#BFDBFE] blur-[110px] opacity-75 pointer-events-none z-0"
       />
       <div
         aria-hidden="true"
-        className="absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-[#EDF5FA] blur-[100px] opacity-90 pointer-events-none z-0"
+        className="absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-[#E0F2FE] blur-[110px] opacity-80 pointer-events-none z-0"
       />
+
+      {/* Aksen garis gelombang halus bernuansa biru pada sudut kiri bawah */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block absolute bottom-0 left-0 w-[580px] pointer-events-none select-none z-0"
+      >
+        <svg
+          viewBox="0 0 700 280"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-auto block"
+        >
+          <defs>
+            <linearGradient
+              id="sipena-verify-hill-back"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#181343" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#1A60B0" stopOpacity="0.08" />
+            </linearGradient>
+            <linearGradient
+              id="sipena-verify-hill-mid"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stopColor="#1A60B0" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#10519B" stopOpacity="0.06" />
+            </linearGradient>
+            <linearGradient
+              id="sipena-verify-wave-stroke"
+              x1="0%"
+              y1="100%"
+              x2="100%"
+              y2="0%"
+            >
+              <stop offset="0%" stopColor="#1A60B0" stopOpacity="0.38" />
+              <stop offset="55%" stopColor="#10519B" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.15" />
+            </linearGradient>
+          </defs>
+
+          <path
+            d="M0 150C120 90 250 130 375 180C495 228 595 215 700 250V280H0V150Z"
+            fill="url(#sipena-verify-hill-back)"
+          />
+          <path
+            d="M0 198C115 162 245 198 365 232C480 264 585 250 700 280H0V198Z"
+            fill="url(#sipena-verify-hill-mid)"
+          />
+          <path
+            d="M-20 175C120 112 255 152 380 202C500 248 600 232 710 268"
+            stroke="url(#sipena-verify-wave-stroke)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-20 220C115 182 240 218 360 250C475 280 580 266 690 288"
+            stroke="#10519B"
+            strokeOpacity="0.15"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="148" cy="138" r="5" fill="#1A60B0" fillOpacity="0.4" />
+          <circle cx="298" cy="176" r="4" fill="#10519B" fillOpacity="0.3" />
+          <circle cx="445" cy="222" r="4.5" fill="#38BDF8" fillOpacity="0.45" />
+        </svg>
+      </div>
 
       <div className="w-full max-w-lg mx-auto relative z-10 flex flex-col items-center">
         {/* SIPENA Logo & Header Centered */}
         <div className="flex items-center gap-3 mb-6 animate-in fade-in slide-in-from-top-3 duration-500">
           <Image
-            src="/LOGO SIPENA.png"
+            src="/images/sipena-emblem-clean.png"
             alt="Logo SIPENA"
-            width={44}
-            height={44}
+            width={146}
+            height={260}
             className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
             priority
           />
           <div className="leading-tight text-left">
-            <span
-              className="text-2xl font-extrabold tracking-tight text-[#181343] block leading-none"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              SIPENA
-            </span>
+            <Image
+              src="/images/sipena-wordmark-clean.png"
+              alt="SIPENA"
+              width={743}
+              height={225}
+              className="h-[25px] sm:h-[27px] w-auto object-contain object-left"
+              priority
+            />
             <span className="text-[11px] font-semibold text-[#181343]/60 tracking-wide block mt-1">
               Petakan Kebutuhan, Pantau Perubahan
             </span>

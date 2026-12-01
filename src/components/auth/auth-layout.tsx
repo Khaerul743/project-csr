@@ -21,13 +21,13 @@ export function AuthLayout({
   footerActionHref,
 }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center relative overflow-hidden bg-[#F4F4F6]">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-[#F0F6FC] via-50% to-[#DCEAF8]">
       {/* Layered background - soft radial gradient wash for depth */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(24,19,67,0.04) 0%, transparent 70%), radial-gradient(ellipse 60% 50% at 80% 100%, rgba(217,56,95,0.03) 0%, transparent 60%)",
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,96,176,0.06) 0%, transparent 70%), radial-gradient(ellipse 60% 50% at 80% 100%, rgba(14,96,161,0.06) 0%, transparent 60%)",
         }}
       />
 
@@ -60,24 +60,26 @@ export function AuthLayout({
                 href="/"
                 className="inline-flex flex-col items-center gap-3 group focus:outline-hidden select-none"
               >
-                <div className="relative w-[56px] h-[56px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <div className="flex items-center gap-2.5 transition-transform duration-300 group-hover:scale-105">
                   <Image
-                    src="/LOGO SIPENA.png"
+                    src="/images/sipena-emblem-clean.png"
                     alt="Logo SIPENA"
-                    width={56}
-                    height={56}
-                    className="w-full h-full object-contain"
+                    width={146}
+                    height={260}
+                    className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
+                    priority
+                  />
+                  <Image
+                    src="/images/sipena-wordmark-clean.png"
+                    alt="SIPENA"
+                    width={743}
+                    height={225}
+                    className="h-6 sm:h-7 w-auto object-contain object-left"
                     priority
                   />
                 </div>
 
                 <div className="leading-tight">
-                  <span
-                    className="text-[22px] font-extrabold tracking-tight text-[#181343] block"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    SIPENA
-                  </span>
                   <span className="text-[11px] font-medium text-[#787680] block mt-0.5 tracking-wide uppercase">
                     Tata Kelola &amp; Kolaborasi CSR
                   </span>

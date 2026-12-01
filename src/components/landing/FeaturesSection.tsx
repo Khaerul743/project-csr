@@ -142,7 +142,7 @@ export function FeaturesSection() {
           <div className="lg:col-span-5 xl:col-span-4 space-y-4">
             <ScrollReveal animation="fade-right" delay={30}>
               {/* Eyebrow Label Capsule */}
-              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#2B4FB1]/10 border border-[#2B4FB1]/20 text-[#2B4FB1] text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#0E60A1]/10 border border-[#0E60A1]/20 text-[#0E60A1] text-xs font-bold uppercase tracking-wider mb-2">
                 <span>FITUR UTAMA SIPENA</span>
               </div>
 
@@ -159,13 +159,13 @@ export function FeaturesSection() {
                 Instrumen digital terpadu untuk tata kelola program CSR yang terukur, transparan, dan berdampak nyata bagi seluruh pemangku kepentingan.
               </p>
 
-              {/* Slider Arrow Navigation Buttons [<-] [->] */}
+              {/* Slider Arrow Navigation Buttons [<-] [->] (Tanpa gradasi, selaras dengan dashboard) */}
               <div className="flex items-center gap-3 pt-3">
                 <button
                   type="button"
                   onClick={() => handleScroll("left")}
                   disabled={!canScrollLeft}
-                  className="w-11 h-11 rounded-full border-2 border-slate-200 bg-white text-slate-800 hover:text-[#1765F5] hover:border-[#1765F5] flex items-center justify-center shadow-xs hover:shadow-sm transition-all cursor-pointer active:scale-95 disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed"
+                  className="w-11 h-11 rounded-full border-2 border-slate-200 bg-white text-slate-800 hover:text-[#0E60A1] hover:border-[#0E60A1] flex items-center justify-center shadow-xs hover:shadow-sm transition-all cursor-pointer active:scale-95 disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed"
                   aria-label="Fitur Sebelumnya"
                 >
                   <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
@@ -175,7 +175,7 @@ export function FeaturesSection() {
                   type="button"
                   onClick={() => handleScroll("right")}
                   disabled={!canScrollRight}
-                  className="w-11 h-11 rounded-full bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] text-white flex items-center justify-center shadow-md shadow-[#1765F5]/30 hover:brightness-110 transition-all cursor-pointer active:scale-95 disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none"
+                  className="w-11 h-11 rounded-full bg-[#0E60A1] hover:bg-[#0D5B99] text-white flex items-center justify-center shadow-md shadow-[#0E60A1]/20 transition-all cursor-pointer active:scale-95 disabled:opacity-35 disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none"
                   aria-label="Fitur Berikutnya"
                 >
                   <ArrowRight className="w-4 h-4 stroke-[2.2]" />
@@ -188,8 +188,8 @@ export function FeaturesSection() {
           {/* 2. RIGHT COLUMN: BALANCED CAROUSEL IN COLUMN (~65% WIDTH)                 */}
           {/* ========================================================================= */}
           <div className="lg:col-span-7 xl:col-span-8 relative min-w-0">
-            {/* Gradient Ribbon (Matched to Signature Button Gradient from-[#43A5FF] via-[#1765F5] to-[#1748D5]) */}
-            <div className="absolute top-0 left-0 right-0 h-32 sm:h-36 bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] rounded-2xl pointer-events-none -z-0 shadow-lg shadow-[#1765F5]/20" />
+            {/* Box Ribbon (Warna biru gradasi seragam dengan tab pill di beranda) */}
+            <div className="absolute top-0 left-0 right-0 h-32 sm:h-36 bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] rounded-2xl pointer-events-none -z-0 shadow-lg shadow-[#10519B]/25" />
 
             {/* Scrollable Cards Container (Spacious padding so Card 1 is not cramped against left corner) */}
             <div
@@ -202,16 +202,16 @@ export function FeaturesSection() {
                 return (
                   <div
                     key={item.title}
-                    className="relative w-[215px] sm:w-[225px] h-[245px] sm:h-[255px] shrink-0 bg-white rounded-2xl border border-slate-100/90 shadow-lg shadow-[#1765F5]/8 hover:shadow-xl hover:shadow-[#1765F5]/18 transition-all duration-300 hover:-translate-y-1.5 flex flex-col items-center justify-center p-4 sm:p-5 text-center group"
+                    className="relative w-[215px] sm:w-[225px] h-[245px] sm:h-[255px] shrink-0 bg-white rounded-2xl border border-slate-100/90 shadow-lg shadow-[#0E60A1]/8 hover:shadow-xl hover:shadow-[#0E60A1]/18 transition-all duration-300 hover:-translate-y-1.5 flex flex-col items-center justify-center p-4 sm:p-5 text-center group"
                   >
                     {/* Circular Icon Container */}
-                    <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#F0F4FD] border border-[#1765F5]/15 flex items-center justify-center mb-3 group-hover:scale-105 group-hover:bg-[#1765F5] transition-all duration-300 shadow-2xs">
-                      <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#1765F5] group-hover:text-white transition-colors duration-300 stroke-[1.8]" />
+                    <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#F0F4FD] border border-[#0E60A1]/15 flex items-center justify-center mb-3 group-hover:scale-105 group-hover:bg-[#0E60A1] transition-all duration-300 shadow-2xs">
+                      <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#0E60A1] group-hover:text-white transition-colors duration-300 stroke-[1.8]" />
                     </div>
 
                     {/* Feature Title (Title Case, Bold Navy) */}
                     <h3
-                      className="text-xs sm:text-[13px] font-bold text-[#0A2558] group-hover:text-[#1765F5] transition-colors tracking-tight leading-snug mb-2 px-1"
+                      className="text-xs sm:text-[13px] font-bold text-[#0A2558] group-hover:text-[#0E60A1] transition-colors tracking-tight leading-snug mb-2 px-1"
                       style={{ fontFamily: "var(--font-display)" }}
                     >
                       {item.title}
@@ -234,7 +234,7 @@ export function FeaturesSection() {
                   type="button"
                   onClick={() => scrollToSlide(i)}
                   className={`h-1.5 transition-all duration-300 rounded-full cursor-pointer ${activeSlide === i
-                    ? "w-7 bg-[#1765F5]"
+                    ? "w-7 bg-[#0E60A1]"
                     : "w-2.5 bg-slate-200 hover:bg-slate-300"
                     }`}
                   aria-label={`Lihat fitur ${i + 1}`}

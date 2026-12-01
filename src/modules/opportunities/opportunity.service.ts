@@ -38,7 +38,7 @@ import { OpportunityInvitation } from "@/db/schema/opportunity-invitations";
 export class OpportunityService {
   private readonly logger = new AppLogger("OpportunityService");
 
-  constructor(private readonly opportunityRepository: OpportunityRepository) {}
+  constructor(private readonly opportunityRepository: OpportunityRepository) { }
 
   async createOpportunity(
     userId: string,
@@ -248,6 +248,8 @@ export class OpportunityService {
                 : "Seluruh Wilayah Indonesia";
 
             customBodyText = rawTemplate
+              .replace(/<!--\s*DEADLINE_DAYS:\d+\s*-->/g, "")
+              .trim()
               .replace(/\{\{nama_yayasan\}\}/gi, item.partnerName)
               .replace(/\{\{nama_mitra\}\}/gi, item.partnerName)
               .replace(/\{\{nama_perusahaan\}\}/gi, item.companyName)
@@ -468,7 +470,8 @@ export class OpportunityService {
   async respondOpportunityInvitation(
     invitationId: string,
     partnerId: string | null,
-    status: "ACCEPTED" | "DECLINED"
+    status: "ACCEPTED" | "DECLINED",
+    responseMessage?: string | null
   ): Promise<OpportunityInvitation> {
     if (!partnerId) {
       throw new BadRequestError("Akun Anda tidak terhubung dengan organisasi mitra manapun");
@@ -496,9 +499,9 @@ export class OpportunityService {
       throw new BadRequestError("Undangan ini sudah Anda respons sebelumnya.");
     }
 
-    this.logger.info(`Partner ${partnerId} responded ${status} to invitation ${invitationId}`);
+    this.logger.info(`Partner ${partnerId} responded ${status} to invitation ${invitationId} with message: ${responseMessage ? "yes" : "no"}`);
 
-    return this.opportunityRepository.updateInvitationStatus(invitationId, status);
+    return this.opportunityRepository.updateInvitationStatus(invitationId, status, responseMessage);
   }
 
   async analyzeNeedPrioritization(

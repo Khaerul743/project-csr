@@ -197,6 +197,7 @@ export class OpportunityController {
 
       const body = await request.json();
       const status = body?.status;
+      const responseMessage = body?.responseMessage ? String(body.responseMessage).trim() : null;
       if (status !== "ACCEPTED" && status !== "DECLINED") {
         throw new BadRequestError("Status harus ACCEPTED atau DECLINED");
       }
@@ -204,7 +205,8 @@ export class OpportunityController {
       const result = await this.opportunityService.respondOpportunityInvitation(
         id,
         authUser.partnerId,
-        status
+        status,
+        responseMessage
       );
 
       const msg = status === "ACCEPTED" ? "Undangan inisiatif diterima" : "Undangan inisiatif ditolak";

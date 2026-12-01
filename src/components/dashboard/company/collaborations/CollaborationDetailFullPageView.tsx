@@ -56,7 +56,7 @@ const FORM_STEPS = [
 ];
 
 const INPUT_BASE_CLASS =
-  "w-full h-11 px-3.5 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed";
+  "w-full h-11 px-3.5 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed";
 
 function PartnerAvatarLogo({ logoUrl, name }: { logoUrl?: string | null; name: string }) {
   const [hasError, setHasError] = useState(false);
@@ -73,12 +73,12 @@ function PartnerAvatarLogo({ logoUrl, name }: { logoUrl?: string | null; name: s
         src={logoUrl}
         alt={name}
         onError={() => setHasError(true)}
-        className="w-12 h-12 rounded-2xl object-cover border border-[#E8E8EA] shrink-0"
+        className="w-12 h-12 rounded-2xl object-cover border border-[#DBEAFE] shrink-0"
       />
     );
   }
   return (
-    <div className="w-12 h-12 rounded-2xl bg-[#181343] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
+    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10519B] to-[#0A2558] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
       {initials}
     </div>
   );
@@ -550,12 +550,12 @@ export function CollaborationDetailFullPageView({
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 animate-in fade-in duration-200 pb-12">
       {/* 1. Header Identitas Halaman & Navigasi Kembali (Sesuai Gambar 1) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DBEAFE] w-full">
         <div className="space-y-1">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#181343] transition cursor-pointer mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0A2558] transition cursor-pointer mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Kelola Kerja Sama &amp; MoU</span>
@@ -563,7 +563,7 @@ export function CollaborationDetailFullPageView({
 
           <div className="flex items-center gap-3 flex-wrap">
             <h1
-              className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+              className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Detail Kesepakatan &amp; MoU
@@ -599,7 +599,7 @@ export function CollaborationDetailFullPageView({
                 size="sm"
                 onClick={() => onNavigateToMonitoring()}
                 leftIcon={<Activity className="w-3.5 h-3.5 text-emerald-400" />}
-                className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold rounded-xl cursor-pointer shadow-2xs"
+                className="text-xs font-bold rounded-xl cursor-pointer shadow-sm shadow-[#10519B]/20"
               >
                 Buka Monitoring Program
               </Button>
@@ -611,8 +611,8 @@ export function CollaborationDetailFullPageView({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenChat(collaboration.id)}
-                leftIcon={<MessageSquare className="w-3.5 h-3.5 text-slate-600" />}
-                className="text-xs font-semibold text-slate-700 rounded-xl border-[#E8E8EA] hover:bg-slate-50 cursor-pointer shadow-2xs"
+                leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#1765F5]" />}
+                className="text-xs font-semibold text-[#0A2558] rounded-xl border-[#DBEAFE] hover:bg-[#EDF6FF] cursor-pointer shadow-2xs"
               >
                 Chat Negosiasi
               </Button>
@@ -622,7 +622,7 @@ export function CollaborationDetailFullPageView({
       </div>
 
       {/* 2. Banner Konteks Kemitraan (Disederhanakan & Bersih) */}
-      <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
         {/* Sisi Kiri: Profil Mitra & Judul Proposal */}
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <PartnerAvatarLogo logoUrl={collaboration.partnerLogo} name={collaboration.partnerName || "Mitra"} />
@@ -631,13 +631,13 @@ export function CollaborationDetailFullPageView({
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Mitra Pelaksana:
               </span>
-              <span className="font-bold text-[#181343]">
+              <span className="font-bold text-[#0A2558]">
                 {collaboration.partnerName || "Mitra CSR"}
               </span>
               {collaboration.partnerCity && (
                 <span className="text-slate-500 text-[11px] flex items-center gap-1">
                   <span className="text-slate-300">•</span>
-                  <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                  <MapPin className="w-3 h-3 text-[#1765F5] shrink-0" />
                   {collaboration.partnerCity}
                 </span>
               )}
@@ -645,16 +645,16 @@ export function CollaborationDetailFullPageView({
                 <button
                   type="button"
                   onClick={() => onOpenChat(collaboration.id)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-[#181343] bg-slate-100 hover:bg-slate-200/80 px-2 py-0.5 rounded-md transition cursor-pointer ml-1"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0A2558] hover:text-[#1765F5] bg-[#EDF6FF] hover:bg-[#DBEAFE] px-2 py-0.5 rounded-md transition cursor-pointer ml-1"
                 >
-                  <MessageSquare className="w-3 h-3 text-slate-500" />
+                  <MessageSquare className="w-3 h-3 text-[#1765F5]" />
                   <span>Chat Mitra</span>
                 </button>
               )}
             </div>
 
             <h3
-              className="text-sm sm:text-base font-bold text-[#181343] leading-snug line-clamp-2"
+              className="text-sm sm:text-base font-bold text-[#0A2558] leading-snug line-clamp-2"
               title={cleanedTitle}
             >
               {cleanedTitle}
@@ -663,18 +663,18 @@ export function CollaborationDetailFullPageView({
         </div>
 
         {/* Sisi Kanan: Usulan Pagu Awal & Berkas Rujukan */}
-        <div className="flex items-center gap-5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l md:border-[#E8E8EA] md:pl-6">
+        <div className="flex items-center gap-5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l md:border-[#DBEAFE] md:pl-6">
           <div className="space-y-0.5">
             <span className="text-[11px] font-medium text-slate-400 block">
               Usulan Awal Mitra
             </span>
-            <span className="text-sm sm:text-base font-bold text-[#181343] block">
+            <span className="text-sm sm:text-base font-bold text-[#0A2558] block">
               {collaboration.proposedBudget ? formatRupiah(collaboration.proposedBudget) : "-"}
             </span>
           </div>
 
           {collaboration.proposalDocumentUrl && (
-            <div className="border-l border-[#E8E8EA] pl-5 space-y-0.5">
+            <div className="border-l border-[#DBEAFE] pl-5 space-y-0.5">
               <span className="text-[11px] font-medium text-slate-400 block">
                 Dokumen Rujukan
               </span>
@@ -682,7 +682,7 @@ export function CollaborationDetailFullPageView({
                 href={collaboration.proposalDocumentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#009E75] hover:text-emerald-800 transition py-0.5"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#159B75] hover:text-emerald-800 transition py-0.5"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Berkas Proposal</span>
@@ -694,7 +694,7 @@ export function CollaborationDetailFullPageView({
       </div>
 
       {/* 3. Stepper Card (Tahapan 1 - 3 seperti Buat Peluang CSR) */}
-      <div className="bg-white rounded-2xl border border-[#E8E8EA] p-3 sm:p-4 shadow-2xs">
+      <div className="bg-white rounded-2xl border border-[#DBEAFE] p-3 sm:p-4 shadow-2xs">
         {/* Desktop 3-Step Segments */}
         <div className="hidden sm:grid grid-cols-3 gap-3">
           {FORM_STEPS.map((step) => {
@@ -735,19 +735,19 @@ export function CollaborationDetailFullPageView({
                 }}
                 className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
                   isCurrent
-                    ? "bg-[#181343]/5 border border-[#181343]/20 shadow-2xs"
+                    ? "bg-[#EDF6FF] border border-[#CBE7FD] shadow-2xs"
                     : isCompleted
-                    ? "hover:bg-slate-50 border border-[#E8E8EA]/80"
+                    ? "hover:bg-slate-50 border border-[#DBEAFE]/80"
                     : "opacity-60 hover:opacity-100 border border-transparent"
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
                     isCurrent
-                      ? "bg-[#181343] text-white shadow-2xs"
+                      ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-2xs"
                       : isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      ? "bg-[#159B75] text-white"
+                      : "bg-[#EDF6FF] text-[#10519B]"
                   }`}
                 >
                   {isCompleted ? <Check className="w-4 h-4" /> : step.id}
@@ -755,7 +755,7 @@ export function CollaborationDetailFullPageView({
                 <div className="min-w-0">
                   <span
                     className={`text-xs sm:text-sm block truncate ${
-                      isCurrent ? "font-bold text-[#181343]" : "font-semibold text-slate-700"
+                      isCurrent ? "font-bold text-[#0A2558]" : "font-semibold text-slate-700"
                     }`}
                   >
                     {step.label}
@@ -772,7 +772,7 @@ export function CollaborationDetailFullPageView({
         {/* Mobile Stepper Bar */}
         <div className="sm:hidden space-y-2 px-1 py-1">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#181343]">
+            <span className="font-bold text-[#0A2558]">
               Langkah {currentStep} dari 3: {FORM_STEPS[currentStep - 1].label}
             </span>
             <span className="text-slate-500 font-semibold">
@@ -781,7 +781,7 @@ export function CollaborationDetailFullPageView({
           </div>
           <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-[#181343] rounded-full transition-all duration-300"
+              className="h-full bg-[#10519B] rounded-full transition-all duration-300"
               style={{ width: `${(currentStep / 3) * 100}%` }}
             />
           </div>
@@ -804,20 +804,20 @@ export function CollaborationDetailFullPageView({
       )}
 
       {/* 4. Main Step Form Card (Layout, Posisi & Format Persis Seperti Buat Peluang CSR) */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-2xs space-y-6">
+      <div className="bg-white rounded-2xl border border-[#DBEAFE] p-6 sm:p-8 shadow-2xs space-y-6">
         {/* ============================================================ */}
         {/* LANGKAH 1: KLAUSUL & PARAMETER PROGRAM */}
         {/* ============================================================ */}
         {currentStep === 1 && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header Tahap dengan Nomor Badge Persis Buat Peluang CSR */}
-            <div className="pb-4 border-b border-slate-100">
+            <div className="pb-4 border-b border-[#DBEAFE]/80">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#181343]/10 text-[#181343] flex items-center justify-center font-bold text-xs shrink-0 border border-[#181343]/10">
+                <div className="w-8 h-8 rounded-full bg-[#EDF6FF] text-[#10519B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#CBE7FD]">
                   1
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#0A2558]">
                     Klausul &amp; Parameter Kesepakatan
                   </h3>
                   <p className="text-xs text-[#64748B]">
@@ -831,7 +831,7 @@ export function CollaborationDetailFullPageView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {/* Field 1: Nilai Anggaran Disepakati */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-[#181343] block">
+                <label className="text-[13px] font-semibold text-[#0A2558] block">
                   Nilai Anggaran Disepakati <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
@@ -844,11 +844,11 @@ export function CollaborationDetailFullPageView({
                     value={finalBudget ? Number(finalBudget).toLocaleString("id-ID") : ""}
                     onChange={handleBudgetChange}
                     placeholder="Contoh: 30.000.000"
-                    className="w-full h-11 pl-11 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                    className="w-full h-11 pl-11 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
                   />
                 </div>
                 <div className="flex items-center justify-between text-[11px] pt-0.5">
-                  <span className="text-emerald-700 font-semibold">
+                  <span className="text-[#159B75] font-semibold">
                     Terbilang: {formatRupiah(finalBudget || "0")}
                   </span>
                   {collaboration.proposedBudget && (
@@ -861,7 +861,7 @@ export function CollaborationDetailFullPageView({
 
               {/* Field 2: Target Sasaran & Penerima Manfaat */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-[#181343] block">
+                <label className="text-[13px] font-semibold text-[#0A2558] block">
                   Target Sasaran &amp; Penerima Manfaat
                 </label>
                 <div className="relative">
@@ -872,7 +872,7 @@ export function CollaborationDetailFullPageView({
                     value={targetBeneficiaries}
                     onChange={(e) => setTargetBeneficiaries(e.target.value)}
                     placeholder="Contoh: 30 orang penerima manfaat langsung..."
-                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
                   />
                 </div>
                 <span className="text-[11px] text-[#64748B]">
@@ -882,11 +882,11 @@ export function CollaborationDetailFullPageView({
 
               {/* Field 3: Tanggal Mulai Pelaksanaan */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-[#181343] block">
+                <label className="text-[13px] font-semibold text-[#0A2558] block">
                   Tanggal Mulai Pelaksanaan <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1765F5] pointer-events-none" />
                   <input
                     type="date"
                     disabled={isAgreed || isCancelled}
@@ -896,18 +896,18 @@ export function CollaborationDetailFullPageView({
                       setStartDate(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
 
               {/* Field 4: Tanggal Selesai Pelaksanaan */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-[#181343] block">
+                <label className="text-[13px] font-semibold text-[#0A2558] block">
                   Tanggal Selesai Pelaksanaan <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1765F5] pointer-events-none" />
                   <input
                     type="date"
                     disabled={isAgreed || isCancelled}
@@ -917,7 +917,7 @@ export function CollaborationDetailFullPageView({
                       setEndDate(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -925,7 +925,7 @@ export function CollaborationDetailFullPageView({
 
             {/* Field 5: Catatan Negosiasi & Ketentuan Khusus */}
             <div className="flex flex-col gap-1.5 pt-1">
-              <label className="text-[13px] font-semibold text-[#181343] block">
+              <label className="text-[13px] font-semibold text-[#0A2558] block">
                 Catatan Negosiasi &amp; Ketentuan Khusus
               </label>
               <textarea
@@ -934,7 +934,7 @@ export function CollaborationDetailFullPageView({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Tuliskan kesepakatan khusus, mekanisme pencairan termin, atau persyaratan laporan yang disetujui bersama mitra..."
-                className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all font-medium leading-relaxed disabled:opacity-75 disabled:cursor-not-allowed"
+                className="w-full px-4 py-3 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium leading-relaxed disabled:opacity-75 disabled:cursor-not-allowed"
               />
               <span className="text-[11px] text-[#64748B] block">
                 Catatan ini akan tercatat dalam riwayat kesepakatan dan dapat dijadikan lampiran klausul kerja sama.
@@ -949,13 +949,13 @@ export function CollaborationDetailFullPageView({
         {currentStep === 2 && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header Tahap dengan Nomor Badge Persis Buat Peluang CSR */}
-            <div className="pb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="pb-4 border-b border-[#DBEAFE]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#181343]/10 text-[#181343] flex items-center justify-center font-bold text-xs shrink-0 border border-[#181343]/10">
+                <div className="w-8 h-8 rounded-full bg-[#EDF6FF] text-[#10519B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#CBE7FD]">
                   2
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#0A2558]">
                     Rencana Pelaksanaan &amp; Milestone
                   </h3>
                   <p className="text-xs text-[#64748B]">
@@ -1074,11 +1074,11 @@ export function CollaborationDetailFullPageView({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-lg bg-[#181343] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#10519B] to-[#0A2558] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
                           {idx + 1}
                         </span>
                         <div>
-                          <h4 className="text-xs sm:text-sm font-bold text-[#181343]">{st.title}</h4>
+                          <h4 className="text-xs sm:text-sm font-bold text-[#0A2558]">{st.title}</h4>
                           <span className="text-[11px] text-slate-500">
                             Target Waktu: <strong className="text-slate-700 font-semibold">{st.targetTimeline || "-"}</strong>
                           </span>
@@ -1151,7 +1151,7 @@ export function CollaborationDetailFullPageView({
                       disabled={isSubmitting}
                       onClick={handleSendToPartner}
                       leftIcon={<Send className="w-3.5 h-3.5" />}
-                      className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-semibold rounded-xl px-4 cursor-pointer"
+                      className="text-xs font-semibold rounded-xl px-4 cursor-pointer shadow-sm shadow-[#10519B]/20"
                     >
                       Ajukan Milestone ke Mitra
                     </Button>
@@ -1162,12 +1162,12 @@ export function CollaborationDetailFullPageView({
 
             {/* Insight Dampak AI (Kompak & Bersih) */}
             {aiEnabled && (
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-3">
+              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#DBEAFE] space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-teal-600" />
+                    <Sparkles className="w-4 h-4 text-[#1765F5]" />
                     <div>
-                      <h3 className="text-xs font-bold text-[#181343]">
+                      <h3 className="text-xs font-bold text-[#0A2558]">
                         Simulasi Potensi Dampak AI
                       </h3>
                       <p className="text-[11px] text-slate-500">
@@ -1251,13 +1251,13 @@ export function CollaborationDetailFullPageView({
         {currentStep === 3 && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header Tahap dengan Nomor Badge Persis Buat Peluang CSR */}
-            <div className="pb-4 border-b border-slate-100">
+            <div className="pb-4 border-b border-[#DBEAFE]/80">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#181343]/10 text-[#181343] flex items-center justify-center font-bold text-xs shrink-0 border border-[#181343]/10">
+                <div className="w-8 h-8 rounded-full bg-[#EDF6FF] text-[#10519B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#CBE7FD]">
                   3
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#0A2558]">
                     Dokumen &amp; Pengesahan MoU
                   </h3>
                   <p className="text-xs text-[#64748B]">
@@ -1269,13 +1269,13 @@ export function CollaborationDetailFullPageView({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Kolom 1: Berkas Dokumen MoU Resmi */}
-              <div className="p-5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] space-y-3.5">
+              <div className="p-5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#181343]">
+                  <span className="text-xs font-bold text-[#0A2558]">
                     Dokumen Perjanjian Kerja Sama (MoU/PKS)
                   </span>
                   {mouDocumentUrl ? (
-                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span className="text-[11px] font-semibold text-[#159B75] bg-[#ECFDF5] px-2 py-0.5 rounded border border-emerald-200">
                       Tersedia
                     </span>
                   ) : (
@@ -1286,11 +1286,11 @@ export function CollaborationDetailFullPageView({
                 </div>
 
                 {mouDocumentUrl ? (
-                  <div className="p-3.5 rounded-lg bg-white border border-[#E5E7EB] space-y-2.5">
+                  <div className="p-3.5 rounded-lg bg-white border border-[#DBEAFE] space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileCheck2 className="w-4 h-4 text-[#009E75] shrink-0" />
-                        <span className="text-xs font-semibold text-[#181343] truncate">
+                        <FileCheck2 className="w-4 h-4 text-[#159B75] shrink-0" />
+                        <span className="text-xs font-semibold text-[#0A2558] truncate">
                           {mouDocumentUrl.split("/").pop() || "Dokumen-MoU-Resmi.pdf"}
                         </span>
                       </div>
@@ -1298,7 +1298,7 @@ export function CollaborationDetailFullPageView({
                         href={mouDocumentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-bold text-[#009E75] hover:text-emerald-800 flex items-center gap-1 shrink-0"
+                        className="text-xs font-bold text-[#159B75] hover:text-emerald-800 flex items-center gap-1 shrink-0"
                       >
                         <span>Buka</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1306,7 +1306,7 @@ export function CollaborationDetailFullPageView({
                     </div>
 
                     {!isAgreed && !isCancelled && (
-                      <div className="pt-2 border-t border-[#E5E7EB] flex justify-end">
+                      <div className="pt-2 border-t border-[#DBEAFE] flex justify-end">
                         <button
                           type="button"
                           onClick={() => setMouDocumentUrl("")}
@@ -1319,15 +1319,15 @@ export function CollaborationDetailFullPageView({
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    <label className="block p-5 border-2 border-dashed border-[#E5E7EB] hover:border-[#181343] rounded-xl text-center cursor-pointer bg-white transition">
+                    <label className="block p-5 border-2 border-dashed border-[#CBD5E1] hover:border-[#1765F5] rounded-xl text-center cursor-pointer bg-white transition">
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx"
                         onChange={handleFileUpload}
                         className="hidden"
                       />
-                      <FileUp className="w-6 h-6 text-slate-400 mx-auto mb-1.5" />
-                      <span className="text-xs font-bold text-[#181343] block">
+                      <FileUp className="w-6 h-6 text-[#1765F5] mx-auto mb-1.5" />
+                      <span className="text-xs font-bold text-[#0A2558] block">
                         {isUploading ? "Mengunggah berkas..." : "Unggah Berkas MoU Resmi (PDF/DOCX)"}
                       </span>
                       <span className="text-[11px] text-slate-400 mt-0.5 block">
@@ -1339,7 +1339,7 @@ export function CollaborationDetailFullPageView({
                       <button
                         type="button"
                         onClick={() => setIsEditingUrl(!isEditingUrl)}
-                        className="text-[11px] text-slate-500 hover:text-[#181343] underline cursor-pointer"
+                        className="text-[11px] text-slate-500 hover:text-[#1765F5] underline cursor-pointer"
                       >
                         {isEditingUrl ? "Tutup input URL" : "Atau masukkan tautan dokumen (Google Drive/Cloud)"}
                       </button>
@@ -1359,13 +1359,13 @@ export function CollaborationDetailFullPageView({
               </div>
 
               {/* Kolom 2: Dokumen Proposal Sumber & Ringkasan */}
-              <div className="p-5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] space-y-3.5">
-                <span className="text-xs font-bold text-[#181343] block">
+              <div className="p-5 rounded-xl border border-[#DBEAFE] bg-[#F8FAFC] space-y-3.5">
+                <span className="text-xs font-bold text-[#0A2558] block">
                   Dokumen Proposal &amp; RAB Asli Mitra
                 </span>
 
                 {collaboration.proposalDocumentUrl ? (
-                  <div className="p-3.5 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-between gap-2">
+                  <div className="p-3.5 rounded-lg bg-white border border-[#DBEAFE] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <FileText className="w-4 h-4 text-slate-500 shrink-0" />
                       <span className="text-xs font-semibold text-slate-800 truncate">
@@ -1376,29 +1376,29 @@ export function CollaborationDetailFullPageView({
                       href={collaboration.proposalDocumentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-bold text-[#009E75] hover:text-emerald-800 flex items-center gap-1 shrink-0"
+                      className="text-xs font-bold text-[#159B75] hover:text-emerald-800 flex items-center gap-1 shrink-0"
                     >
                       <span>Lihat</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
                 ) : (
-                  <div className="p-3.5 rounded-lg bg-white border border-[#E5E7EB] text-center text-xs text-slate-400">
+                  <div className="p-3.5 rounded-lg bg-white border border-[#DBEAFE] text-center text-xs text-slate-400">
                     Tidak ada lampiran berkas proposal rujukan.
                   </div>
                 )}
 
                 {/* Ringkasan Parameter Akhir */}
-                <div className="p-3.5 rounded-lg bg-white border border-[#E5E7EB] space-y-2 text-xs">
+                <div className="p-3.5 rounded-lg bg-white border border-[#DBEAFE] space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">Anggaran Disepakati:</span>
-                    <strong className="text-emerald-700 font-bold">
+                    <strong className="text-[#159B75] font-bold">
                       {formatRupiah(finalBudget || "0")}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">Jadwal Pelaksanaan:</span>
-                    <strong className="text-slate-800 font-semibold">
+                    <strong className="text-[#0A2558] font-semibold">
                       {startDate ? formatDate(startDate) : "Belum diatur"}
                       {" s.d. "}
                       {endDate ? formatDate(endDate) : "Belum diatur"}
@@ -1406,7 +1406,7 @@ export function CollaborationDetailFullPageView({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500 font-medium">Total Tahapan Milestone:</span>
-                    <strong className="text-[#181343] font-bold">{milestones.length} Tahapan</strong>
+                    <strong className="text-[#0A2558] font-bold">{milestones.length} Tahapan</strong>
                   </div>
                 </div>
               </div>
@@ -1432,7 +1432,7 @@ export function CollaborationDetailFullPageView({
               <button
                 type="button"
                 onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
-                className="w-full sm:w-auto text-xs sm:text-sm font-semibold text-[#47464F] hover:text-[#181343] py-2.5 px-4 rounded-xl border border-[#E5E7EB] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+                className="w-full sm:w-auto text-xs sm:text-sm font-semibold text-[#47464F] hover:text-[#0A2558] py-2.5 px-4 rounded-xl border border-[#E5E7EB] hover:bg-slate-50 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Sebelumnya</span>
@@ -1449,7 +1449,7 @@ export function CollaborationDetailFullPageView({
                 size="md"
                 onClick={() => handleSubmit("NEGOTIATION")}
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-initial text-xs sm:text-sm font-semibold border-[#E5E7EB] text-[#47464F] hover:bg-slate-50 rounded-xl px-5 py-2.5 cursor-pointer"
+                className="flex-1 sm:flex-initial text-xs sm:text-sm font-semibold border-[#CBD5E1] text-[#0A2558] hover:bg-[#EDF6FF] rounded-xl px-5 py-2.5 cursor-pointer"
               >
                 {isSubmitting ? "Menyimpan..." : "Simpan Draf"}
               </Button>
@@ -1462,7 +1462,7 @@ export function CollaborationDetailFullPageView({
                 size="md"
                 onClick={handleNextStep}
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-initial bg-[#181343] hover:bg-[#25205c] text-white text-xs sm:text-sm font-bold rounded-xl px-6 py-2.5 shadow-2xs cursor-pointer inline-flex items-center justify-center gap-2"
+                className="flex-1 sm:flex-initial text-xs sm:text-sm font-bold rounded-xl px-6 py-2.5 shadow-sm shadow-[#10519B]/20 cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <span>Lanjut ke Langkah Berikutnya</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1486,7 +1486,7 @@ export function CollaborationDetailFullPageView({
                     size="md"
                     onClick={() => handleSubmit("AGREED")}
                     disabled={isSubmitting}
-                    className="flex-1 sm:flex-initial bg-[#009E75] hover:bg-[#008764] text-white text-xs sm:text-sm font-bold rounded-xl px-6 py-2.5 shadow-2xs cursor-pointer inline-flex items-center justify-center gap-2"
+                    className="flex-1 sm:flex-initial bg-[#159B75] hover:bg-[#128363] text-white text-xs sm:text-sm font-bold rounded-xl px-6 py-2.5 shadow-2xs cursor-pointer inline-flex items-center justify-center gap-2"
                   >
                     <ShieldCheck className="w-4 h-4" />
                     <span>Sahkan &amp; Sepakati MoU</span>
@@ -1501,15 +1501,15 @@ export function CollaborationDetailFullPageView({
       {/* Modal Dialog Form Tambah / Edit Milestone */}
       {isMilestoneModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-lg rounded-2xl border border-[#E8E8EA] shadow-xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E8E8EA] pb-3">
-              <h3 className="text-sm font-bold text-[#181343]">
+          <div className="bg-white w-full max-w-lg rounded-2xl border border-[#DBEAFE] shadow-xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#DBEAFE] pb-3">
+              <h3 className="text-sm font-bold text-[#0A2558]">
                 {editingMilestoneId ? "Edit Tahapan Milestone" : "Tambah Tahapan Milestone Baru"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsMilestoneModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                className="p-1 rounded-lg text-slate-400 hover:text-[#0A2558] hover:bg-slate-100 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1517,7 +1517,7 @@ export function CollaborationDetailFullPageView({
 
             <form onSubmit={handleSaveMilestone} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-[#0A2558]">
                   Judul Tahapan Kegiatan <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1526,12 +1526,12 @@ export function CollaborationDetailFullPageView({
                   placeholder="Contoh: Seleksi Peserta & Sosialisasi Lapangan"
                   value={milestoneFormTitle}
                   onChange={(e) => setMilestoneFormTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E8E8EA] focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-[#0A2558]">
                   Target Waktu Pelaksanaan
                 </label>
                 <input
@@ -1539,12 +1539,12 @@ export function CollaborationDetailFullPageView({
                   placeholder="Contoh: Bulan 1 (Minggu 1-2)"
                   value={milestoneFormTimeline}
                   onChange={(e) => setMilestoneFormTimeline(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E8E8EA] focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-[#0A2558]">
                   Deskripsi Kegiatan
                 </label>
                 <textarea
@@ -1552,13 +1552,13 @@ export function CollaborationDetailFullPageView({
                   placeholder="Uraian singkat rincian kegiatan pada tahapan ini..."
                   value={milestoneFormDesc}
                   onChange={(e) => setMilestoneFormDesc(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E8E8EA] focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343]"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-800">
+                  <label className="block text-xs font-semibold text-[#0A2558]">
                     Target Output / KPI
                   </label>
                   <input
@@ -1566,12 +1566,12 @@ export function CollaborationDetailFullPageView({
                     placeholder="Contoh: 60 peserta terpilih"
                     value={milestoneFormKpi}
                     onChange={(e) => setMilestoneFormKpi(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E8E8EA] focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343]"
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-slate-800">
+                  <label className="block text-xs font-semibold text-[#0A2558]">
                     Bukti Pelaksanaan
                   </label>
                   <input
@@ -1579,18 +1579,18 @@ export function CollaborationDetailFullPageView({
                     placeholder="Contoh: Berita Acara & Daftar Hadir"
                     value={milestoneFormEvidence}
                     onChange={(e) => setMilestoneFormEvidence(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#E8E8EA] focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343]"
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#E8E8EA]">
+              <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#DBEAFE]">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setIsMilestoneModalOpen(false)}
-                  className="text-xs rounded-xl border-[#E8E8EA] text-slate-700"
+                  className="text-xs rounded-xl border-[#DBEAFE] text-[#0A2558] hover:bg-[#EDF6FF]"
                 >
                   Batal
                 </Button>
@@ -1598,7 +1598,7 @@ export function CollaborationDetailFullPageView({
                   type="submit"
                   variant="primary"
                   size="sm"
-                  className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold rounded-xl px-4"
+                  className="text-xs font-bold rounded-xl px-4 shadow-sm shadow-[#10519B]/20"
                 >
                   Simpan Tahapan
                 </Button>

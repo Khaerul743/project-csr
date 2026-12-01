@@ -32,8 +32,10 @@ import {
   Check,
   RotateCcw,
   ChevronDown,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 import { Badge } from "@/components/ui/badge";
 import { formatRupiah, formatDate, FOCUS_AREA_CONFIG } from "../helpers";
 import { CsrLeaderItem, CompanyDetailedProfile } from "@/modules/companies/company.interface";
@@ -66,6 +68,7 @@ export function CompanyFullProfileView({
   const [activeTab, setActiveTab] = useState<"about" | "programs" | "legal" | "leaders">("about");
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editCategory, setEditCategory] = useState<ProfileCategoryTab>("info");
+  const [isCompletenessDismissed, setIsCompletenessDismissed] = useState(false);
 
   // Filters for Portofolio Program CSR
   const [programStatusFilter, setProgramStatusFilter] = useState<string>("ALL");
@@ -166,8 +169,8 @@ export function CompanyFullProfileView({
       return {
         status: "VERIFIED" as const,
         label: "Terverifikasi Administratif",
-        badgeBg: "bg-emerald-50 border-emerald-200 text-emerald-800",
-        iconColor: "text-emerald-600",
+        badgeBg: "bg-emerald-50 border-emerald-200 text-[#159B75]",
+        iconColor: "text-[#159B75]",
         icon: ShieldCheck,
         description: "Dokumen legalitas badan usaha (NIB & NPWP) telah terverifikasi sah dalam sistem SIPENA.",
       };
@@ -177,8 +180,8 @@ export function CompanyFullProfileView({
       return {
         status: "PENDING" as const,
         label: "Menunggu Verifikasi Legalitas",
-        badgeBg: "bg-amber-50 border-amber-200 text-amber-800",
-        iconColor: "text-amber-600",
+        badgeBg: "bg-amber-50 border-amber-200 text-[#E8A23A]",
+        iconColor: "text-[#E8A23A]",
         icon: Clock,
         description: "Dokumen legalitas sedang dalam proses peninjauan administratif oleh tim verifikator SIPENA.",
       };
@@ -417,26 +420,29 @@ export function CompanyFullProfileView({
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-16 animate-in fade-in">
+    <div className="space-y-6 max-w-6xl mx-auto pb-16 animate-in fade-in">
       {/* Top Navigation Bar (When viewed by partner or has onBack) */}
       {onBack && (
-        <div className="flex items-center justify-between gap-4 bg-white p-3.5 px-5 rounded-2xl border border-slate-200/80 shadow-xs">
-          <button
+        <div className="flex items-center justify-between gap-4 bg-white p-3.5 px-5 rounded-2xl border border-[#DCE5F0] shadow-2xs">
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+            leftIcon={<ArrowLeft className="w-4 h-4" />}
+            className="text-xs font-bold text-[#102C59]"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Halaman Sebelumnya</span>
-          </button>
+            Kembali ke Halaman Sebelumnya
+          </Button>
 
           <div className="flex items-center gap-2">
             {onOpenChat && (
               <Button
-                variant="outline"
+                type="button"
+                variant="secondary"
                 size="sm"
                 onClick={onOpenChat}
-                leftIcon={<Send className="w-3.5 h-3.5" />}
+                leftIcon={<Send className="w-3.5 h-3.5 shrink-0" />}
                 className="text-xs font-bold"
               >
                 Kirim Pesan
@@ -447,19 +453,22 @@ export function CompanyFullProfileView({
       )}
 
       {/* Main Header Card */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#DCE5F0] shadow-2xs overflow-hidden">
         {/* Cover Banner */}
-        <div className="relative h-40 sm:h-52 w-full bg-gradient-to-r from-[#181343] via-slate-900 to-[#064E3B] overflow-hidden">
+        <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-[#102C59] via-[#1769B2] to-[#102C59] overflow-hidden">
           {c.coverUrl ? (
-            <img
-              src={c.coverUrl}
-              alt={c.name}
-              className="w-full h-full object-cover opacity-90"
-            />
+            <>
+              <img
+                src={c.coverUrl}
+                alt={c.name}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#102C59]/80 via-slate-900/10 to-transparent" />
+            </>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300/80 p-6 text-center">
-              <Building2 className="w-10 h-10 text-white/30 mb-1.5" />
-              <p className="text-xs text-white/60 font-medium">
+            <div className="w-full h-full flex flex-col items-center justify-center text-blue-100/70 p-6 text-center">
+              <Building2 className="w-10 h-10 text-white/40 mb-1.5" />
+              <p className="text-xs text-white/80 font-medium">
                 Belum ada foto sampul profil perusahaan
               </p>
             </div>
@@ -473,7 +482,7 @@ export function CompanyFullProfileView({
                 setEditCategory("branding");
                 setIsEditingProfile(true);
               }}
-              className="absolute top-4 right-4 px-3 py-2 rounded-xl bg-slate-900/60 hover:bg-slate-900/80 text-white backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="absolute top-4 right-4 px-3 py-2 rounded-xl bg-[#102C59]/75 hover:bg-[#102C59]/90 text-white backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer border border-white/20 shadow-2xs"
             >
               <Camera className="w-3.5 h-3.5" />
               <span>Ganti Sampul</span>
@@ -487,8 +496,8 @@ export function CompanyFullProfileView({
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-12 sm:-mt-16 mb-4">
             <div className="relative group">
               <div
-                className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white shadow-md overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl ${
-                  c.logoUrl ? "bg-white" : "bg-[#181343] text-white"
+                className={`w-24 h-24 sm:w-32 sm:h-32 rounded-3xl border-4 border-white shadow-xl overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl ${
+                  c.logoUrl ? "bg-white" : "bg-gradient-to-br from-[#102C59] to-[#1769B2] text-white"
                 }`}
               >
                 {c.logoUrl ? (
@@ -508,7 +517,7 @@ export function CompanyFullProfileView({
                     setEditCategory("branding");
                     setIsEditingProfile(true);
                   }}
-                  className="absolute bottom-1 right-1 p-2 bg-[#059669] hover:bg-[#047857] text-white rounded-full shadow-md transition-transform active:scale-95 cursor-pointer"
+                  className="absolute bottom-1 right-1 p-2 bg-[#1769B2] hover:bg-[#102C59] text-white rounded-full shadow-md transition-transform active:scale-95 cursor-pointer"
                   title="Ganti Logo Perusahaan"
                 >
                   <Camera className="w-3.5 h-3.5" />
@@ -517,27 +526,47 @@ export function CompanyFullProfileView({
             </div>
 
             {/* Action Buttons Top-Right */}
-            <div className="flex items-center gap-3 self-end sm:self-auto w-full sm:w-auto justify-end">
+            <div className="flex items-center gap-2.5 self-end sm:self-auto w-full sm:w-auto justify-end">
               {isOwner ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditCategory("info");
-                    setIsEditingProfile(true);
-                  }}
-                  className="inline-flex items-center gap-2 h-[38px] px-4 rounded-xl bg-white border border-[#E5E7EB] text-[#181343] hover:bg-slate-50 hover:border-slate-300 transition-colors duration-150 text-xs sm:text-sm font-semibold shrink-0 cursor-pointer"
-                >
-                  <SquarePen className="w-4 h-4 text-[#181343] shrink-0" strokeWidth={1.75} />
-                  <span>Edit Profil Perusahaan</span>
-                </button>
+                <>
+                  {completeness.score < 100 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab("about");
+                        setIsCompletenessDismissed(false);
+                      }}
+                      className="hidden sm:inline-flex items-center gap-1.5 h-[38px] px-3.5 rounded-xl bg-[#EAF2FC] border border-[#DCE5F0] text-[#1769B2] hover:bg-[#EAF2FC]/80 transition-all text-xs font-bold cursor-pointer shadow-2xs"
+                      title="Lihat status kelengkapan profil organisasi"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#1769B2]" />
+                      <span>{completeness.score}% Lengkap</span>
+                    </button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setEditCategory("info");
+                      setIsEditingProfile(true);
+                    }}
+                    leftIcon={<SquarePen className="w-4 h-4 text-[#1769B2] shrink-0" strokeWidth={1.75} />}
+                    className="text-xs font-bold text-[#102C59]"
+                  >
+                    Edit Profil Perusahaan
+                  </Button>
+                </>
               ) : (
                 <div className="flex items-center gap-2">
                   {onOpenChat && (
                     <Button
+                      type="button"
                       variant="primary"
+                      size="sm"
                       onClick={onOpenChat}
                       leftIcon={<Send className="w-4 h-4 shrink-0" />}
-                      className="text-xs px-5 py-2.5"
+                      className="text-xs font-bold"
                     >
                       Kirim Pesan
                     </Button>
@@ -550,10 +579,7 @@ export function CompanyFullProfileView({
           {/* Name & Dynamic Administrative Verification Status */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1
-                className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h1 className="text-2xl sm:text-3xl font-black text-[#102C59] tracking-tight">
                 {c.name}
               </h1>
               
@@ -568,7 +594,7 @@ export function CompanyFullProfileView({
             </div>
 
             {c.tagline ? (
-              <p className="text-sm sm:text-base font-semibold text-slate-700 leading-snug max-w-3xl">
+              <p className="text-sm sm:text-base font-normal text-slate-600 leading-snug max-w-3xl">
                 {c.tagline}
               </p>
             ) : (
@@ -580,30 +606,30 @@ export function CompanyFullProfileView({
             )}
 
             {/* Quick Metadata Chips */}
-            <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-2 text-xs text-slate-500 font-medium">
+            <div className="flex flex-wrap items-center gap-y-2 gap-x-3 pt-2 text-xs font-medium">
               {c.industry && (
-                <span className="flex items-center gap-1 text-slate-700 font-semibold bg-slate-100 px-2.5 py-1 rounded-lg">
-                  <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="flex items-center gap-1.5 text-[#102C59] font-bold bg-[#EAF2FC] border border-[#DCE5F0] px-3 py-1 rounded-xl">
+                  <Briefcase className="w-3.5 h-3.5 text-[#1769B2]" />
                   {c.industry}
                 </span>
               )}
 
               {c.companySize && (
-                <span className="flex items-center gap-1 text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-                  <Users className="w-3.5 h-3.5 text-slate-500" />
+                <span className="flex items-center gap-1.5 text-[#102C59] font-semibold bg-[#EAF2FC] border border-[#DCE5F0] px-3 py-1 rounded-xl">
+                  <Users className="w-3.5 h-3.5 text-[#1769B2]" />
                   {c.companySize}
                 </span>
               )}
 
               {(c.city || c.province) && (
-                <span className="flex items-center gap-1 text-slate-600">
+                <span className="flex items-center gap-1.5 text-slate-600 bg-white border border-[#DCE5F0] px-3 py-1 rounded-xl font-medium">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   {[c.city, c.province].filter(Boolean).join(", ")}
                 </span>
               )}
 
               {c.foundedYear && (
-                <span className="flex items-center gap-1 text-slate-600">
+                <span className="flex items-center gap-1.5 text-slate-600 bg-white border border-[#DCE5F0] px-3 py-1 rounded-xl font-medium">
                   <Calendar className="w-3.5 h-3.5 text-slate-400" />
                   Berdiri {c.foundedYear}
                 </span>
@@ -614,9 +640,9 @@ export function CompanyFullProfileView({
                   href={c.website.startsWith("http") ? c.website : `https://${c.website}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-semibold"
+                  className="inline-flex items-center gap-1.5 bg-white text-[#102C59] border border-[#DCE5F0] hover:bg-[#EAF2FC] hover:border-[#1769B2]/40 active:bg-blue-100/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-2xs transition-all active:scale-[0.97]"
                 >
-                  <Globe className="w-3.5 h-3.5" />
+                  <Globe className="w-3.5 h-3.5 text-[#1769B2]" />
                   <span>Website Resmi</span>
                   <ExternalLink className="w-3 h-3 ml-0.5 opacity-70" />
                 </a>
@@ -624,90 +650,38 @@ export function CompanyFullProfileView({
 
               {c.linkedinUrl && (
                 <a
-                  href={c.linkedinUrl}
+                  href={c.linkedinUrl.startsWith("http") ? c.linkedinUrl : `https://${c.linkedinUrl}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+                  className="inline-flex items-center gap-1.5 bg-white text-[#102C59] border border-[#DCE5F0] hover:bg-[#EAF2FC] hover:border-[#1769B2]/40 active:bg-blue-100/60 px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-2xs transition-all active:scale-[0.97]"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1769B2]" />
                   <span>LinkedIn</span>
                 </a>
               )}
             </div>
           </div>
         </div>
-
-        {/* Profile Completeness Bar (Owner Only) */}
-        {isOwner && completeness.score < 100 && (
-          <div className="mx-6 sm:mx-8 mb-6 p-4 sm:p-5 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#059669]" />
-                <span className="text-xs font-bold text-[#181343]">
-                  Kelengkapan Profil Organisasi
-                </span>
-              </div>
-              <span className="text-xs font-bold text-[#059669] tabular-nums">
-                {completeness.score}% Lengkap
-              </span>
-            </div>
-
-            <p className="text-[11px] text-slate-500 leading-relaxed">
-              Lengkapi informasi publik perusahaan untuk membangun transparansi di hadapan mitra CSR (terpisah dari validasi dokumen legal NIB &amp; NPWP).
-            </p>
-
-            <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-              <div
-                className="bg-[#059669] h-full rounded-full transition-all duration-500"
-                style={{ width: `${completeness.score}%` }}
-              />
-            </div>
-
-            {completeness.missing.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                <span className="text-slate-500 font-medium">Lengkapi:</span>
-                {completeness.missing.slice(0, 3).map((item, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      if (item.includes("Logo") || item.includes("sampul") || item.includes("Tagline")) {
-                        setEditCategory("branding");
-                      } else if (item.includes("ESG") || item.includes("CSR")) {
-                        setEditCategory("csr");
-                      } else if (item.includes("NIB") || item.includes("Laporan")) {
-                        setEditCategory("legal");
-                      } else {
-                        setEditCategory("info");
-                      }
-                      setIsEditingProfile(true);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white border border-[#E5E7EB] text-[#059669] font-semibold hover:border-[#059669] hover:bg-emerald-50 transition cursor-pointer"
-                  >
-                    <span>+ {item}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* 4 Live Impact Highlight Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+      {/* 4 Live Impact Highlight Metrics Cards (Standar Modern Enterprise Dashboard) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 w-full">
+        {/* KPI 1: Realisasi Anggaran CSR */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">
               Realisasi Anggaran CSR
             </span>
-            <Coins className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Coins} className="w-4 h-4 text-emerald-300" />
+            </div>
           </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight block tabular-nums">
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {formatRupiah(realMetrics.totalRealizedBudget)}
-            </span>
-            <span
-              className="text-[11px] text-slate-400 font-medium mt-0.5 block truncate"
+            </div>
+            <p
+              className="text-xs text-blue-100/90 pt-1 truncate font-medium"
               title={
                 realMetrics.totalAllocatedBudget > 0
                   ? `Alokasi Anggaran: ${formatRupiah(realMetrics.totalAllocatedBudget)}`
@@ -717,74 +691,83 @@ export function CompanyFullProfileView({
               {realMetrics.totalAllocatedBudget > 0
                 ? `Alokasi: ${formatRupiah(realMetrics.totalAllocatedBudget)}`
                 : "Dana program terealisasi"}
-            </span>
+            </p>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+        {/* KPI 2: Program Selesai */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">
               Program Selesai
             </span>
-            <Award className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Award} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight block tabular-nums">
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {realMetrics.completedPrograms}
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium mt-0.5 block">
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
               Dari {realMetrics.totalPrograms} total program terkelola
-            </span>
+            </p>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+        {/* KPI 3: Mitra Berkolaborasi */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">
               Mitra Berkolaborasi
             </span>
-            <HeartHandshake className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={HeartHandshake} className="w-4 h-4 text-rose-300" />
+            </div>
           </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight block tabular-nums">
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {realMetrics.totalPartnersEngaged} Mitra
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium mt-0.5 block">
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
               {realMetrics.totalPartnersEngaged > 0
                 ? "Organisasi mitra pelaksana resmi"
                 : "Belum ada kemitraan aktif"}
-            </span>
+            </p>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E5E7EB] flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+        {/* KPI 4: Penilaian Penerima Manfaat */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-blue-50/95">
               Penilaian Penerima Manfaat
             </span>
-            <Star className="w-4 h-4 text-slate-400 shrink-0" />
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <Star className="w-4 h-4 fill-amber-300 text-amber-300" aria-hidden="true" />
+            </div>
           </div>
-          <div>
+          <div className="space-y-1">
             {realMetrics.totalReviews > 0 && realMetrics.averageRating > 0 ? (
               <>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight tabular-nums">
+                <div className="flex items-baseline gap-1.5 leading-none">
+                  <span className="text-2xl sm:text-[28px] font-black text-white tracking-tight tabular-nums drop-shadow-2xs">
                     {realMetrics.averageRating.toFixed(1)}
                   </span>
-                  <span className="text-xs font-bold text-slate-400">/ 5.0</span>
+                  <span className="text-xs font-bold text-blue-100/90">/ 5.0</span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-medium mt-0.5 block">
+                <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
                   Berdasarkan {realMetrics.totalReviews} ulasan masyarakat
-                </span>
+                </p>
               </>
             ) : (
               <>
-                <span className="text-xl sm:text-2xl font-black text-slate-400 tracking-tight block">
+                <div className="text-2xl sm:text-[28px] font-black text-white/70 tracking-tight leading-none">
                   -
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium mt-0.5 block">
+                </div>
+                <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
                   Belum ada evaluasi penerima manfaat
-                </span>
+                </p>
               </>
             )}
           </div>
@@ -813,18 +796,20 @@ export function CompanyFullProfileView({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/40 ${
+                className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B]/30 ${
                   isSelected
-                    ? "bg-[#181343] text-white border-[#181343]"
-                    : "bg-white text-slate-700 border-[#E5E7EB] hover:bg-slate-50"
+                    ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white border-transparent shadow-xs"
+                    : "bg-white text-[#0A2558] border border-[#CBE7FD] hover:bg-[#EDF6FF] hover:border-[#93C5FD] shadow-2xs"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-white" : "text-[#10519B]"}`} />
                 <span>{tab.label}</span>
                 {typeof tab.count === "number" && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
-                      isSelected ? "bg-white/15 text-white" : "bg-slate-100 text-slate-600"
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : "bg-[#EDF6FF] text-[#10519B] border border-[#CBE7FD]"
                     }`}
                   >
                     {tab.count}
@@ -835,20 +820,85 @@ export function CompanyFullProfileView({
           })}
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#DCE5F0] shadow-2xs overflow-hidden">
           {/* Tab Body */}
           <div className="p-6 sm:p-8">
             {/* TAB 1: PROFIL & INFORMASI PERUSAHAAN */}
             {activeTab === "about" && (
               <div className="space-y-8 animate-in fade-in duration-150">
+                {/* Profile Completeness Bar (Owner Only) - Soft Blue Surface Refined */}
+                {isOwner && completeness.score < 100 && !isCompletenessDismissed && (
+                  <div className="p-5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] space-y-3 relative overflow-hidden">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-[#1769B2]" />
+                        <span className="text-xs sm:text-sm font-bold text-[#102C59]">
+                          Kelengkapan Profil Organisasi
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-black text-[#1769B2] bg-white border border-[#DCE5F0] px-2.5 py-0.5 rounded-full tabular-nums shadow-2xs">
+                          {completeness.score}% Lengkap
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsCompletenessDismissed(true)}
+                          className="p-1 rounded-lg text-slate-400 hover:text-[#102C59] hover:bg-white transition cursor-pointer"
+                          title="Sembunyikan sementara"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                      Lengkapi informasi publik perusahaan untuk membangun transparansi di hadapan mitra CSR (terpisah dari validasi dokumen legal NIB &amp; NPWP).
+                    </p>
+
+                    <div className="w-full bg-white h-2 rounded-full overflow-hidden border border-[#DCE5F0]/60">
+                      <div
+                        className="bg-gradient-to-r from-[#1769B2] to-[#102C59] h-full rounded-full transition-all duration-500"
+                        style={{ width: `${completeness.score}%` }}
+                      />
+                    </div>
+
+                    {completeness.missing.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                        <span className="text-slate-500 font-semibold">Lengkapi:</span>
+                        {completeness.missing.slice(0, 3).map((item, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => {
+                              if (item.includes("Logo") || item.includes("sampul") || item.includes("Tagline")) {
+                                setEditCategory("branding");
+                              } else if (item.includes("ESG") || item.includes("CSR")) {
+                                setEditCategory("csr");
+                              } else if (item.includes("NIB") || item.includes("Laporan")) {
+                                setEditCategory("legal");
+                              } else {
+                                setEditCategory("info");
+                              }
+                              setIsEditingProfile(true);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#DCE5F0] text-[#1769B2] hover:text-[#102C59] hover:bg-white hover:border-[#1769B2]/50 text-xs font-semibold transition-all shadow-2xs cursor-pointer active:scale-95"
+                          >
+                            <span>+ {item}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Visi & Komitmen ESG */}
                 {c.csrVision && (
-                  <div className="p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200/70 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[#059669] text-xs font-bold">
-                      <Award className="w-4 h-4 text-[#059669]" />
+                  <div className="p-5 rounded-2xl bg-[#EAF2FC]/50 border border-[#DCE5F0] space-y-2">
+                    <div className="flex items-center gap-2 text-[#1769B2] text-xs font-bold">
+                      <Award className="w-4 h-4 text-[#1769B2]" />
                       <span>Visi &amp; Komitmen Keberlanjutan (ESG Vision)</span>
                     </div>
-                    <p className="text-sm sm:text-base text-[#181343] leading-relaxed font-medium">
+                    <p className="text-sm sm:text-base text-[#102C59] leading-relaxed font-medium italic">
                       &ldquo;{c.csrVision}&rdquo;
                     </p>
                   </div>
@@ -856,7 +906,7 @@ export function CompanyFullProfileView({
 
                 {/* Deskripsi Profil */}
                 <div className="space-y-2.5">
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#102C59]">
                     Profil Perusahaan &amp; Latar Belakang
                   </h3>
                   {c.description ? (
@@ -871,34 +921,34 @@ export function CompanyFullProfileView({
                 </div>
 
                 {/* Detail Kontak & Domisili Resmi */}
-                <div className="pt-6 border-t border-slate-100">
-                  <h4 className="text-xs font-bold text-[#181343] mb-4">
+                <div className="pt-6 border-t border-[#DCE5F0]">
+                  <h4 className="text-xs font-bold text-[#102C59] mb-4 uppercase tracking-wider">
                     Informasi Domisili &amp; Kontak Resmi
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
-                    <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-1">
+                    <div className="p-4 rounded-2xl bg-[#EAF2FC]/50 border border-[#DCE5F0] space-y-1.5 hover:border-[#1769B2]/30 transition-colors">
                       <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-slate-400" /> Email Resmi
+                        <Mail className="w-3.5 h-3.5 text-[#1769B2]" /> Email Resmi
                       </span>
-                      <span className="font-bold text-[#181343] block truncate">
+                      <span className="font-bold text-[#102C59] text-xs sm:text-sm block break-words">
                         {c.email || "-"}
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-1">
+                    <div className="p-4 rounded-2xl bg-[#EAF2FC]/50 border border-[#DCE5F0] space-y-1.5 hover:border-[#1769B2]/30 transition-colors">
                       <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-slate-400" /> Telepon
+                        <Phone className="w-3.5 h-3.5 text-[#1769B2]" /> Telepon
                       </span>
-                      <span className="font-bold text-[#181343] block">
+                      <span className="font-bold text-[#102C59] text-xs sm:text-sm block">
                         {c.phone || "-"}
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-1">
+                    <div className="p-4 rounded-2xl bg-[#EAF2FC]/50 border border-[#DCE5F0] space-y-1.5 hover:border-[#1769B2]/30 transition-colors">
                       <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" /> Kantor Pusat
+                        <MapPin className="w-3.5 h-3.5 text-[#1769B2]" /> Kantor Pusat
                       </span>
-                      <span className="font-bold text-[#181343] block truncate">
+                      <span className="font-bold text-[#102C59] text-xs sm:text-sm block break-words">
                         {c.address ? `${c.address}, ${c.city || ""}` : [c.city, c.province].filter(Boolean).join(", ") || "-"}
                       </span>
                     </div>
@@ -912,7 +962,7 @@ export function CompanyFullProfileView({
             <div className="space-y-6 animate-in fade-in duration-150">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900">
+                  <h3 className="text-base font-extrabold text-[#102C59]">
                     Portofolio Pelaksanaan Program CSR
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -920,7 +970,7 @@ export function CompanyFullProfileView({
                   </p>
                 </div>
 
-                {/* Filter Controls: Status Program & Fokus Program (Setara Dimensi & Alignment) */}
+                {/* Filter Controls: Status Program & Fokus Program */}
                 <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
                   {/* Status Program Filter */}
                   <div className="relative flex-1 sm:w-48 sm:flex-initial">
@@ -928,7 +978,7 @@ export function CompanyFullProfileView({
                       value={programStatusFilter}
                       onChange={(e) => setProgramStatusFilter(e.target.value)}
                       aria-label="Filter Status Program"
-                      className="w-full h-[38px] pl-3.5 pr-9 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
+                      className="w-full h-[38px] pl-3.5 pr-9 text-xs font-semibold rounded-xl border border-[#DCE5F0] bg-white text-[#102C59] shadow-2xs hover:border-[#1769B2]/40 focus:outline-none focus:ring-2 focus:ring-[#1769B2]/20 focus:border-[#1769B2] transition-all appearance-none cursor-pointer"
                     >
                       <option value="ALL">Semua Status</option>
                       <option value="PLANNED">Persiapan</option>
@@ -944,7 +994,7 @@ export function CompanyFullProfileView({
                       value={programFocusFilter}
                       onChange={(e) => setProgramFocusFilter(e.target.value)}
                       aria-label="Filter Fokus Program"
-                      className="w-full h-[38px] pl-3.5 pr-9 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all appearance-none cursor-pointer truncate"
+                      className="w-full h-[38px] pl-3.5 pr-9 text-xs font-semibold rounded-xl border border-[#DCE5F0] bg-white text-[#102C59] shadow-2xs hover:border-[#1769B2]/40 focus:outline-none focus:ring-2 focus:ring-[#1769B2]/20 focus:border-[#1769B2] transition-all appearance-none cursor-pointer truncate"
                     >
                       {focusOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -959,16 +1009,16 @@ export function CompanyFullProfileView({
 
               {/* Program Cards List / Loading State / Dynamic Empty State */}
               {isLoadingPrograms ? (
-                <div className="py-14 text-center rounded-2xl border border-slate-200/80 bg-slate-50/50 flex flex-col items-center justify-center space-y-3">
-                  <div className="w-8 h-8 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
+                <div className="py-14 text-center rounded-2xl border border-[#DCE5F0] bg-[#EAF2FC]/20 flex flex-col items-center justify-center space-y-3">
+                  <div className="w-8 h-8 rounded-full border-2 border-[#1769B2] border-t-transparent animate-spin" />
                   <p className="text-xs font-medium text-slate-500">Memuat data portofolio program CSR...</p>
                 </div>
               ) : filteredPrograms.length === 0 ? (
                 /* Dynamic Empty State Container */
-                <div className="py-12 sm:py-14 px-6 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 space-y-3">
-                  <Layers className="w-9 h-9 text-slate-300 mx-auto" />
+                <div className="py-12 sm:py-14 px-6 text-center rounded-2xl border border-dashed border-[#DCE5F0] bg-[#EAF2FC]/30 space-y-3">
+                  <Layers className="w-9 h-9 text-slate-400 mx-auto" />
                   <div className="space-y-1">
-                    <h4 className="text-base font-semibold text-[#181343]">
+                    <h4 className="text-base font-bold text-[#102C59]">
                       {emptyStateContent.title}
                     </h4>
                     <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
@@ -982,9 +1032,9 @@ export function CompanyFullProfileView({
                       <button
                         type="button"
                         onClick={handleResetFilters}
-                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-white border border-[#E5E7EB] text-[#181343] hover:bg-slate-50 hover:border-slate-300 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white border border-[#DCE5F0] text-[#102C59] hover:bg-[#EAF2FC] hover:border-[#1769B2]/40 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-[#181343]" />
+                        <RotateCcw className="w-3.5 h-3.5 text-[#1769B2]" />
                         <span>Reset Filter</span>
                       </button>
                     </div>
@@ -1016,7 +1066,7 @@ export function CompanyFullProfileView({
                     return (
                       <div
                         key={program.id}
-                        className="p-5 rounded-2xl border border-slate-200/80 bg-white hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                        className="p-5 rounded-2xl border border-[#DCE5F0] bg-white hover:border-[#1769B2]/40 hover:shadow-xs transition-all flex flex-col justify-between space-y-4"
                       >
                         <div className="space-y-3">
                           {/* Top Badges: Focus Area (SDGs/ESG) & Status */}
@@ -1032,7 +1082,7 @@ export function CompanyFullProfileView({
                           </div>
 
                           {/* Title */}
-                          <h4 className="font-extrabold text-slate-900 text-sm leading-snug">
+                          <h4 className="font-extrabold text-[#102C59] text-sm leading-snug">
                             {program.title}
                           </h4>
 
@@ -1045,23 +1095,23 @@ export function CompanyFullProfileView({
 
                           {/* Partner name if collaborating */}
                           {program.partnerName && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium bg-slate-50 p-2 rounded-xl">
-                              <HeartHandshake className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium bg-[#EAF2FC]/40 border border-[#DCE5F0] p-2 rounded-xl">
+                              <HeartHandshake className="w-3.5 h-3.5 text-[#1769B2] shrink-0" />
                               <span className="truncate">Mitra: <strong>{program.partnerName}</strong></span>
                             </div>
                           )}
 
                           {/* Financial Realization vs Allocation */}
-                          <div className="p-2.5 rounded-xl bg-slate-50/70 border border-slate-100 space-y-1 text-xs">
+                          <div className="p-2.5 rounded-xl bg-[#EAF2FC]/30 border border-[#DCE5F0] space-y-1 text-xs">
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="text-slate-500 font-medium">Realisasi Anggaran:</span>
-                              <span className="font-bold text-emerald-700">
+                              <span className="font-bold text-[#159B75]">
                                 {formatRupiah(program.spentBudget || 0)}
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="text-slate-400 font-medium">Alokasi Total:</span>
-                              <span className="font-semibold text-slate-700">
+                              <span className="font-semibold text-[#102C59]">
                                 {formatRupiah(program.budget)}
                               </span>
                             </div>
@@ -1069,7 +1119,7 @@ export function CompanyFullProfileView({
                         </div>
 
                         {/* Card Footer: Location & Beneficiaries */}
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <div className="pt-3 border-t border-[#DCE5F0] flex items-center justify-between text-xs text-slate-500">
                           <span className="flex items-center gap-1 text-[11px]">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" />
                             {[program.targetCity, program.targetProvince].filter(Boolean).join(", ") || "Lokasi belum ditentukan"}
@@ -1088,11 +1138,11 @@ export function CompanyFullProfileView({
                 </div>
               )}
 
-              {/* Peluang Kolaborasi Terbuka (Hanya tampil pada profil publik bagi calon mitra / NGO, bukan pada portofolio internal perusahaan) */}
+              {/* Peluang Kolaborasi Terbuka */}
               {!isOwner && openOpportunities.length > 0 && (
-                <div className="pt-8 border-t border-slate-100 space-y-4">
+                <div className="pt-8 border-t border-[#DCE5F0] space-y-4">
                   <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">
+                    <h4 className="text-sm font-extrabold text-[#102C59]">
                       Peluang Kolaborasi yang Sedang Dibuka ({openOpportunities.length})
                     </h4>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1110,19 +1160,19 @@ export function CompanyFullProfileView({
                       return (
                         <div
                           key={opp.id}
-                          className="p-5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-xs transition-all flex flex-col justify-between space-y-4"
+                          className="p-5 rounded-2xl border border-[#DCE5F0] bg-white hover:border-[#1769B2]/40 hover:shadow-xs transition-all flex flex-col justify-between space-y-4"
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <Badge variant={focusConfig.variant} size="sm">
                                 {focusConfig.label}
                               </Badge>
-                              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                              <span className="text-[11px] font-bold text-[#159B75] bg-emerald-50 px-2.5 py-0.5 rounded-full">
                                 {opp.budget && parseFloat(opp.budget) > 0 ? formatRupiah(opp.budget) : "Menyesuaikan Proposal"}
                               </span>
                             </div>
 
-                            <h5 className="font-extrabold text-slate-900 text-sm leading-snug">
+                            <h5 className="font-extrabold text-[#102C59] text-sm leading-snug">
                               {opp.title}
                             </h5>
 
@@ -1131,7 +1181,7 @@ export function CompanyFullProfileView({
                             </p>
                           </div>
 
-                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                          <div className="pt-3 border-t border-[#DCE5F0] flex items-center justify-between text-xs text-slate-500">
                             <span className="flex items-center gap-1 text-[11px]">
                               <MapPin className="w-3.5 h-3.5 text-slate-400" />
                               {[opp.city, opp.province].filter(Boolean).join(", ") || "Lokasi belum ditentukan"}
@@ -1175,17 +1225,17 @@ export function CompanyFullProfileView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* NIB Card */}
-                <div className="p-5 rounded-2xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-2">
+                <div className="p-5 rounded-2xl bg-[#EAF2FC]/30 border border-[#DCE5F0] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#059669]" />
+                      <ShieldCheck className="w-4 h-4 text-[#159B75]" />
                       Nomor Induk Berusaha (NIB OSS)
                     </span>
                     <Badge variant={c.nibNumber ? "emerald" : "slate"} size="sm">
                       {c.nibNumber ? "Terdaftar" : "Belum Ada"}
                     </Badge>
                   </div>
-                  <span className="text-base font-extrabold text-[#181343] block font-mono">
+                  <span className="text-base font-extrabold text-[#102C59] block font-mono">
                     {c.nibNumber || "Belum dicantumkan"}
                   </span>
                   <p className="text-[11px] text-slate-500">
@@ -1194,17 +1244,17 @@ export function CompanyFullProfileView({
                 </div>
 
                 {/* NPWP Card */}
-                <div className="p-5 rounded-2xl bg-[#F9F9FB] border border-[#E5E7EB] space-y-2">
+                <div className="p-5 rounded-2xl bg-[#EAF2FC]/30 border border-[#DCE5F0] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                      <FileText className="w-4 h-4 text-blue-600" />
+                      <FileText className="w-4 h-4 text-[#1769B2]" />
                       NPWP Perusahaan
                     </span>
                     <Badge variant={c.npwpNumber ? "blue" : "slate"} size="sm">
                       {c.npwpNumber ? "Wajib Pajak" : "Belum Ada"}
                     </Badge>
                   </div>
-                  <span className="text-base font-extrabold text-[#181343] block font-mono">
+                  <span className="text-base font-extrabold text-[#102C59] block font-mono">
                     {c.npwpNumber || "Belum dicantumkan"}
                   </span>
                   <p className="text-[11px] text-slate-500">
@@ -1214,13 +1264,13 @@ export function CompanyFullProfileView({
               </div>
 
               {/* Sustainability Report Download Card */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#F9F9FB] border border-[#E5E7EB] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-5 sm:p-6 rounded-2xl bg-[#EAF2FC]/40 border border-[#DCE5F0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#059669] border border-emerald-200/70 flex items-center justify-center shrink-0">
-                    <FileText className="w-5 h-5" />
+                  <div className="w-11 h-11 rounded-xl bg-[#102C59] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <FileText className="w-5 h-5 text-white" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-bold text-[#181343] text-sm sm:text-base">
+                    <h4 className="font-bold text-[#102C59] text-sm sm:text-base">
                       Laporan Keberlanjutan &amp; Dampak ESG (Sustainability Report)
                     </h4>
                     <p className="text-xs text-slate-600 max-w-xl leading-relaxed">
@@ -1234,7 +1284,7 @@ export function CompanyFullProfileView({
                     href={c.sustainabilityReportUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white font-semibold text-xs transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1769B2] hover:bg-[#102C59] text-white font-semibold text-xs transition-all shrink-0 cursor-pointer shadow-xs"
                   >
                     <Download className="w-4 h-4" />
                     <span>Unduh Laporan (PDF)</span>
@@ -1253,7 +1303,7 @@ export function CompanyFullProfileView({
             <div className="space-y-6 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-[#181343]">
+                  <h3 className="text-base font-bold text-[#102C59]">
                     Tim Pengelola &amp; Penanggung Jawab CSR
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1263,9 +1313,9 @@ export function CompanyFullProfileView({
               </div>
 
               {csrLeaders.length === 0 ? (
-                <div className="py-12 text-center rounded-2xl border border-dashed border-[#E5E7EB] bg-[#F9F9FB]">
-                  <Users className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-                  <p className="text-sm font-bold text-[#181343]">
+                <div className="py-12 text-center rounded-2xl border border-dashed border-[#DCE5F0] bg-[#EAF2FC]/30">
+                  <Users className="w-9 h-9 text-slate-400 mx-auto mb-2" />
+                  <p className="text-sm font-bold text-[#102C59]">
                     Belum ada kontak tim pengelola yang dicantumkan
                   </p>
                   <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
@@ -1279,10 +1329,10 @@ export function CompanyFullProfileView({
                   {csrLeaders.map((leader, idx) => (
                     <div
                       key={leader.id || idx}
-                      className="p-5 rounded-2xl border border-[#E5E7EB] bg-white hover:border-[#059669]/50 transition-colors space-y-3"
+                      className="p-5 rounded-2xl border border-[#DCE5F0] bg-white hover:border-[#1769B2]/40 hover:shadow-xs transition-all space-y-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-[#181343] text-white flex items-center justify-center font-bold text-base overflow-hidden shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-[#102C59] text-white flex items-center justify-center font-bold text-base overflow-hidden shrink-0">
                           {leader.photoUrl ? (
                             <img
                               src={leader.photoUrl}
@@ -1294,17 +1344,17 @@ export function CompanyFullProfileView({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-bold text-[#181343] text-sm truncate">
+                          <h4 className="font-bold text-[#102C59] text-sm truncate">
                             {leader.name}
                           </h4>
-                          <span className="text-[11px] font-semibold text-[#059669] block truncate">
+                          <span className="text-[11px] font-semibold text-[#1769B2] block truncate">
                             {leader.role}
                           </span>
                         </div>
                       </div>
 
                       {(leader.email || leader.phone) && (
-                        <div className="pt-2 border-t border-slate-100 space-y-1 text-xs text-slate-500">
+                        <div className="pt-2 border-t border-[#DCE5F0] space-y-1 text-xs text-slate-500">
                           {leader.email && (
                             <div className="flex items-center gap-1.5 truncate">
                               <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />

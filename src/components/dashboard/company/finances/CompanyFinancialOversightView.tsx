@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 import { CompanyProgramItem, CompanyProfile } from "../types";
 import { CsrFocusArea } from "@/db/schema/csr-focus-areas";
 import {
@@ -332,64 +333,84 @@ export function CompanyFinancialOversightView({
         </div>
       </div>
 
-      {/* 2. 4 Kartu KPI Keuangan yang Lega */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 w-full">
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Total Pagu Komitmen</span>
-            <Coins className="w-4 h-4 text-slate-400" />
+      {/* 2. 4 Kartu KPI Keuangan (Vibrant Gradient Blue SIPENA Modern & Fresh) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 w-full">
+        {/* KPI 1: Total Pagu Komitmen */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between text-blue-50/95">
+            <span className="text-xs font-semibold">Total Pagu Komitmen</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Coins} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <div className="text-2xl font-extrabold text-[#181343] tabular-nums truncate">
-            {formatRupiah(activeMetrics.totalBudget)}
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {formatRupiah(activeMetrics.totalBudget)}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
+              Alokasi dari {programs.length} program tercatat
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Alokasi dari {programs.length} program tercatat
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Realisasi Belanja</span>
-            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+        {/* KPI 2: Realisasi Belanja */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between text-blue-50/95">
+            <span className="text-xs font-semibold">Realisasi Belanja</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={CheckCircle2} className="w-4 h-4 text-emerald-300" />
+            </div>
           </div>
-          <div className="text-2xl font-extrabold text-[#059669] tabular-nums truncate">
-            {formatRupiah(activeMetrics.totalSpent)}
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {formatRupiah(activeMetrics.totalSpent)}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
+              Terverifikasi kuitansi belanja lapangan
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Terverifikasi kuitansi belanja lapangan
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Tingkat Serapan</span>
-            <TrendingUp className="w-4 h-4 text-slate-400" />
+        {/* KPI 3: Tingkat Serapan */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between text-blue-50/95">
+            <span className="text-xs font-semibold">Tingkat Serapan</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={TrendingUp} className="w-4 h-4 text-cyan-300" />
+            </div>
           </div>
-          <div className="text-3xl font-extrabold text-[#181343] tabular-nums">
-            {activeMetrics.absorptionRate.toFixed(1)}%
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {activeMetrics.absorptionRate.toFixed(1)}%
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
+              {activeMetrics.absorptionRate >= 70
+                ? "Kategori serapan sangat baik"
+                : activeMetrics.absorptionRate >= 35
+                  ? "Berjalan sesuai target"
+                  : "Perlu akselerasi realisasi"}
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            {activeMetrics.absorptionRate >= 70
-              ? "Kategori serapan sangat baik"
-              : activeMetrics.absorptionRate >= 35
-                ? "Berjalan sesuai target"
-                : "Perlu akselerasi realisasi"}
-          </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Biaya per Penerima</span>
-            <Users className="w-4 h-4 text-slate-400" />
+        {/* KPI 4: Biaya per Penerima */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between text-blue-50/95">
+            <span className="text-xs font-semibold">Biaya per Penerima</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Users} className="w-4 h-4 text-sky-200" />
+            </div>
           </div>
-          <div className="text-2xl font-extrabold text-[#181343] tabular-nums truncate">
-            {activeMetrics.avgCostPerBeneficiary > 0
-              ? formatRupiah(activeMetrics.avgCostPerBeneficiary)
-              : "Rp 0"}
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {activeMetrics.avgCostPerBeneficiary > 0
+                ? formatRupiah(activeMetrics.avgCostPerBeneficiary)
+                : "Rp 0"}
+            </div>
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
+              Rasio efisiensi dana per jiwa
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Rasio efisiensi dana per jiwa
-          </p>
         </div>
       </div>
 
@@ -450,16 +471,16 @@ export function CompanyFinancialOversightView({
           </span>
         </div>
 
-        <div className="overflow-x-auto -mx-5 sm:mx-0">
+        <div className="overflow-x-auto -mx-5 sm:mx-0 rounded-xl overflow-hidden border border-[#DBEAFE] shadow-2xs">
           <table className="w-full text-left text-xs border-collapse min-w-[800px]">
             <thead>
-              <tr className="border-b border-slate-200/90 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
-                <th className="py-3 px-4 whitespace-nowrap">Fokus Area</th>
-                <th className="py-3 px-4 text-center whitespace-nowrap">Jumlah Program</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Pagu Anggaran</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Realisasi Belanja</th>
-                <th className="py-3 px-4 text-center whitespace-nowrap">Porsi Anggaran</th>
-                <th className="py-3 px-4 text-center whitespace-nowrap">Tingkat Serapan</th>
+              <tr className="border-b border-[#A8CEF6] text-[#0A2558] font-bold bg-[#BFE0FC]">
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Fokus Area</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Jumlah Program</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Pagu Anggaran</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Realisasi Belanja</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Porsi Anggaran</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Tingkat Serapan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -594,17 +615,17 @@ export function CompanyFinancialOversightView({
         </div>
 
         {/* Tabel Data Finansial */}
-        <div className="overflow-x-auto -mx-5 sm:mx-0">
+        <div className="overflow-x-auto -mx-5 sm:mx-0 rounded-xl overflow-hidden border border-[#DBEAFE] shadow-2xs">
           <table className="w-full text-left text-xs border-collapse min-w-[850px]">
             <thead>
-              <tr className="border-b border-slate-200/90 text-slate-500 font-bold uppercase tracking-wider text-[10px] bg-slate-50/50">
-                <th className="py-3 px-4 max-w-[240px]">Program &amp; Mitra</th>
-                <th className="py-3 px-4 whitespace-nowrap">Fokus Area</th>
-                <th className="py-3 px-4 whitespace-nowrap">Status</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Pagu Anggaran</th>
-                <th className="py-3 px-4 text-right whitespace-nowrap">Realisasi Belanja</th>
-                <th className="py-3 px-4 text-center whitespace-nowrap">Tingkat Serapan</th>
-                <th className="py-3 px-4 text-center whitespace-nowrap">Aksi</th>
+              <tr className="border-b border-[#A8CEF6] text-[#0A2558] font-bold bg-[#BFE0FC]">
+                <th className="py-3.5 px-4 text-center max-w-[240px]">Program &amp; Mitra</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Fokus Area</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Pagu Anggaran</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Realisasi Belanja</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Tingkat Serapan</th>
+                <th className="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

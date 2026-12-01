@@ -30,6 +30,8 @@ import {
   FileText,
   Lock,
   Coins,
+  User,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +42,7 @@ import {
   STAGE_STATUS_CONFIG,
   cleanStageTitle,
 } from "./types";
-import { formatDate, formatRupiah } from "../analytics/helpers";
+import { formatDate, formatRupiah, formatCompactRupiah } from "../analytics/helpers";
 import { AddActivityModal } from "./AddActivityModal";
 import { VerifyActivityModal } from "./VerifyActivityModal";
 import { PhotoLightboxModal } from "./PhotoLightboxModal";
@@ -391,13 +393,13 @@ export function ActivityTimeline({
       {/* ========================================================================= */}
       <div className="space-y-6">
         {/* 1. Header Bagian Milestone & Tombol Aksi */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#D9E8F9]">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h3 className="text-base sm:text-lg font-bold text-[#181343]">
+              <h3 className="text-base sm:text-lg font-bold text-[#0A2558]">
                 Tahapan Pelaksanaan &amp; Log Bukti Lapangan
               </h3>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 tabular-nums">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#10519B] border border-blue-200/80 tabular-nums">
                 {activities.length} Laporan Tercatat
               </span>
             </div>
@@ -405,8 +407,8 @@ export function ActivityTimeline({
               {selectedStage
                 ? `Menampilkan laporan bukti khusus untuk: Tahap ${selectedStage.orderIndex} (${cleanStageTitle(selectedStage.title)})`
                 : selectedStageFilter === "UNASSIGNED"
-                ? "Menampilkan laporan umum yang belum terhubung ke tahapan milestone"
-                : "Dokumentasi tahapan kerja, serapan dana, dan bukti pertanggungjawaban lapangan mitra."}
+                  ? "Menampilkan laporan umum yang belum terhubung ke tahapan milestone"
+                  : "Dokumentasi tahapan kerja, serapan dana, dan bukti pertanggungjawaban lapangan mitra."}
             </p>
           </div>
 
@@ -415,8 +417,8 @@ export function ActivityTimeline({
               variant="outline"
               size="sm"
               onClick={() => setIsAiModalOpen(true)}
-              leftIcon={<Layers className="w-3.5 h-3.5 text-slate-500" />}
-              className="text-xs font-semibold rounded-xl border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              leftIcon={<Layers className="w-3.5 h-3.5 text-[#10519B]" />}
+              className="text-xs font-bold rounded-xl border-[#D9E8F9] text-[#0A2558] hover:text-[#10519B] hover:bg-blue-50/60 hover:border-blue-300 cursor-pointer shadow-2xs transition-all"
             >
               Atur Tahapan
             </Button>
@@ -449,11 +451,10 @@ export function ActivityTimeline({
                     <Lock className="w-3.5 h-3.5 text-slate-400" />
                   )
                 }
-                className={`text-xs font-semibold rounded-xl shadow-xs transition-all ${
-                  hasConfirmedDisbursement
-                    ? "bg-[#181343] hover:bg-[#25205c] text-white cursor-pointer"
-                    : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-80"
-                }`}
+                className={`text-xs font-semibold rounded-xl shadow-xs transition-all ${hasConfirmedDisbursement
+                  ? "bg-[#10519B] hover:bg-[#0D427D] text-white cursor-pointer"
+                  : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-80"
+                  }`}
                 title={
                   !hasConfirmedDisbursement
                     ? "Menunggu pencairan dana termin awal dari perusahaan"
@@ -466,32 +467,32 @@ export function ActivityTimeline({
           </div>
         </div>
 
-        {/* Notifikasi Status Pencairan Termin Awal (Kontras Kuning & Proporsional) */}
+        {/* Notifikasi Status Pencairan Termin Awal (Soft Blue Theme) */}
         {!isLoadingFinances && !hasConfirmedDisbursement && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-4.5 rounded-2xl bg-amber-50/90 border border-amber-200/90 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-4.5 rounded-2xl bg-[#EAF2FC] border border-[#DCE5F0] shadow-2xs">
             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#1769B2] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <Lock className="w-4 h-4" />
               </div>
               <div className="min-w-0 space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="text-sm font-bold text-amber-950">
+                  <h4 className="text-sm font-bold text-[#102C59]">
                     {hasPendingDisbursement
                       ? "Dana Termin Menunggu Konfirmasi Rekening Kas Mitra"
                       : "Menunggu Pencairan Termin 1 dari Perusahaan"}
                   </h4>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 border border-amber-300">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#1769B2] border border-[#DCE5F0] shadow-2xs">
                     Prasyarat Tahapan
                   </span>
                 </div>
-                <p className="text-xs text-amber-900/90 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {hasPendingDisbursement
                     ? role === "PARTNER"
                       ? "Pencairan dana telah diproses oleh perusahaan. Konfirmasi penerimaan di tab Keuangan agar kas operasional aktif."
                       : "Pencairan dana telah dikirimkan ke mitra dan sedang menunggu konfirmasi penerimaan rekening."
                     : role === "PARTNER"
-                    ? "Pelaporan kegiatan lapangan akan aktif setelah Termin 1 disalurkan oleh perusahaan ke rekening kas program."
-                    : "Salurkan dana termin awal (Termin 1) agar mitra pelaksana dapat memulai kegiatan lapangan."}
+                      ? "Pelaporan kegiatan lapangan akan aktif setelah Termin 1 disalurkan oleh perusahaan ke rekening kas program."
+                      : "Salurkan dana termin awal (Termin 1) agar mitra pelaksana dapat memulai kegiatan lapangan."}
                 </p>
               </div>
             </div>
@@ -504,7 +505,7 @@ export function ActivityTimeline({
                   size="sm"
                   onClick={handleContactCompany}
                   leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
-                  className="bg-[#181343] hover:bg-[#25205c] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
+                  className="bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
                 >
                   Hubungi Mitra
                 </Button>
@@ -515,12 +516,12 @@ export function ActivityTimeline({
                   size="sm"
                   onClick={handleNavigateToFinances}
                   leftIcon={<Wallet className="w-3.5 h-3.5" />}
-                  className="bg-[#181343] hover:bg-[#25205c] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
+                  className="bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
                 >
                   Konfirmasi Realisasi Dana
                 </Button>
               ) : (
-                <span className="text-xs font-bold text-amber-900 bg-amber-200/80 px-3 py-1 rounded-lg border border-amber-300/80 shrink-0 self-start sm:self-auto">
+                <span className="text-xs font-bold text-[#102C59] bg-white px-3 py-1 rounded-xl border border-[#DCE5F0] shadow-2xs shrink-0 self-start sm:self-auto">
                   Menunggu Konfirmasi Rekening
                 </span>
               )
@@ -531,7 +532,7 @@ export function ActivityTimeline({
                 size="sm"
                 onClick={() => setIsDisburseModalOpen(true)}
                 leftIcon={<Coins className="w-4 h-4" />}
-                className="bg-[#181343] hover:bg-[#25205c] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
+                className="bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
               >
                 Salurkan Termin 1
               </Button>
@@ -542,7 +543,7 @@ export function ActivityTimeline({
                 size="sm"
                 onClick={handleContactCompany}
                 leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
-                className="bg-[#181343] hover:bg-[#25205c] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
+                className="bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl text-xs font-bold h-9 px-4 shrink-0 whitespace-nowrap cursor-pointer shadow-xs self-start sm:self-auto"
               >
                 Hubungi Perusahaan
               </Button>
@@ -552,18 +553,18 @@ export function ActivityTimeline({
 
         {/* 2. Bar Filter & Ringkasan Progres Milestone (Kompak Dropdown) */}
         {stages.length > 0 && (
-          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+          <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#D9E8F9] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             {/* Sisi Kiri: Progres Pelaksanaan */}
             <div className="flex items-center gap-3 text-xs flex-wrap sm:flex-nowrap">
               <span className="text-slate-500 font-medium whitespace-nowrap">
                 Progres Pelaksanaan:
               </span>
-              <span className="font-bold text-[#181343] tabular-nums whitespace-nowrap">
+              <span className="font-bold text-[#0A2558] tabular-nums whitespace-nowrap">
                 {completedStagesCount} dari {stages.length} Tahap Selesai ({progressPercent}%)
               </span>
-              <div className="w-24 sm:w-36 bg-slate-100 rounded-full h-1.5 overflow-hidden shrink-0">
+              <div className="w-24 sm:w-36 bg-blue-100/60 rounded-full h-1.5 overflow-hidden shrink-0">
                 <div
-                  className="bg-[#181343] h-full rounded-full transition-all duration-500"
+                  className="bg-gradient-to-r from-[#1D4ED8] to-[#38BDF8] h-full rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -582,7 +583,7 @@ export function ActivityTimeline({
                     if (val === "ALL") setSelectedStageFilter(null);
                     else setSelectedStageFilter(val);
                   }}
-                  className="w-full text-xs font-semibold px-3 py-2 pr-8 rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-slate-300 focus:outline-hidden focus:ring-1 focus:ring-[#181343] focus:border-[#181343] cursor-pointer shadow-2xs transition appearance-none"
+                  className="w-full text-xs font-semibold px-3 py-2 pr-8 rounded-xl border border-[#D9E8F9] bg-white text-[#0A2558] hover:border-blue-300 focus:outline-hidden focus:ring-1 focus:ring-[#10519B] focus:border-[#10519B] cursor-pointer shadow-2xs transition appearance-none"
                 >
                   <option value="ALL">
                     Semua Tahap ({activities.length} Laporan)
@@ -607,17 +608,17 @@ export function ActivityTimeline({
         {/* 3. Daftar Laporan Milestone Lapangan (Full Width & Bernafas) */}
         <div className="space-y-4">
           {isLoading ? (
-            <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200/80 space-y-2.5">
-              <Activity className="w-5 h-5 animate-spin mx-auto text-[#181343]" />
+            <div className="p-12 text-center text-xs text-slate-500 bg-white rounded-2xl border border-[#D9E8F9] space-y-2.5">
+              <Activity className="w-5 h-5 animate-spin mx-auto text-[#10519B]" />
               <span>Memuat data log aktivitas lapangan...</span>
             </div>
           ) : groupedActivities.length === 0 ? (
-            <div className="p-10 sm:p-12 text-center bg-white rounded-2xl border border-dashed border-slate-200 space-y-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center mx-auto">
-                <Camera className="w-6 h-6 text-slate-600" />
+            <div className="p-10 sm:p-12 text-center bg-white rounded-2xl border border-dashed border-[#D9E8F9] space-y-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50/60 border border-[#D9E8F9] text-[#10519B] flex items-center justify-center mx-auto">
+                <Camera className="w-6 h-6 text-[#10519B]" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm sm:text-base font-bold text-[#181343]">
+                <h4 className="text-sm sm:text-base font-bold text-[#0A2558]">
                   {selectedStage
                     ? `Belum Ada Laporan untuk Tahap ${selectedStage.orderIndex} (${cleanStageTitle(selectedStage.title)})`
                     : "Belum Ada Laporan Kegiatan"}
@@ -626,8 +627,8 @@ export function ActivityTimeline({
                   {!hasConfirmedDisbursement
                     ? "Dokumentasi kegiatan akan aktif setelah dana termin awal (Termin 1) disalurkan."
                     : role === "PARTNER"
-                    ? "Mulai laporkan jalannya kegiatan lapangan dengan mengunggah narasi progres, target penerima manfaat, dan foto dokumentasi."
-                    : "Mitra pelaksana belum menambahkan laporan kegiatan lapangan untuk tahapan ini."}
+                      ? "Mulai laporkan jalannya kegiatan lapangan dengan mengunggah narasi progres, target penerima manfaat, dan foto dokumentasi."
+                      : "Mitra pelaksana belum menambahkan laporan kegiatan lapangan untuk tahapan ini."}
                 </p>
               </div>
               {role === "PARTNER" && (
@@ -651,11 +652,10 @@ export function ActivityTimeline({
                       <Lock className="w-3.5 h-3.5 text-slate-400" />
                     )
                   }
-                  className={`text-xs font-semibold rounded-xl px-4 py-2 shadow-xs transition-all ${
-                    hasConfirmedDisbursement
-                      ? "bg-[#181343] hover:bg-[#25205c] text-white cursor-pointer"
-                      : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
-                  }`}
+                  className={`text-xs font-semibold rounded-xl px-4 py-2 shadow-xs transition-all ${hasConfirmedDisbursement
+                    ? "bg-[#10519B] hover:bg-[#0D427D] text-white cursor-pointer"
+                    : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-80"
+                    }`}
                 >
                   {hasConfirmedDisbursement ? "Unggah Bukti Lapangan" : "Menunggu Pencairan Dana"}
                 </Button>
@@ -671,7 +671,7 @@ export function ActivityTimeline({
               return (
                 <div
                   key={act.id}
-                  className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs transition-all space-y-4"
+                  className="p-5 sm:p-6 rounded-3xl bg-white border border-[#D9E8F9] hover:border-blue-300 shadow-2xs hover:shadow-xs transition-all space-y-4"
                 >
                   {/* Baris Atas: Status Verifikasi, Metadata Tanggal & Aksi Cepat */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 text-xs">
@@ -738,7 +738,7 @@ export function ActivityTimeline({
                           size="sm"
                           onClick={() => setSelectedActivityForVerify(act)}
                           leftIcon={<ShieldCheck className="w-3.5 h-3.5 text-white" />}
-                          className="text-xs font-bold bg-[#181343] hover:bg-indigo-950 text-white rounded-xl px-4 py-2 cursor-pointer shadow-2xs"
+                          className="text-xs font-bold bg-[#10519B] hover:bg-[#0D427D] text-white rounded-xl px-4 py-2 cursor-pointer shadow-2xs transition-all"
                         >
                           {act.status === "VERIFIED" ? "Perbarui Verifikasi" : "Verifikasi & Evaluasi"}
                         </Button>
@@ -759,7 +759,7 @@ export function ActivityTimeline({
 
                   {/* Isi Konten Laporan: Full-Width Narasi */}
                   <div className="space-y-2">
-                    <h4 className="text-base sm:text-lg font-extrabold text-[#181343] leading-snug">
+                    <h4 className="text-base sm:text-lg font-extrabold text-[#0A2558] leading-snug">
                       {cleanStageTitle(act.title) || act.title}
                     </h4>
 
@@ -772,7 +772,7 @@ export function ActivityTimeline({
                           <button
                             type="button"
                             onClick={() => toggleExpand(act.id)}
-                            className="text-xs font-bold text-[#009E75] hover:underline mt-1 cursor-pointer inline-flex items-center gap-1"
+                            className="text-xs font-bold text-[#10519B] hover:underline mt-1 cursor-pointer inline-flex items-center gap-1"
                           >
                             {isExpanded ? (
                               <>
@@ -824,7 +824,7 @@ export function ActivityTimeline({
                               </div>
 
                               {isLastSlot && (
-                                <div className="absolute inset-0 bg-[#181343]/80 group-hover:bg-[#181343]/70 transition-colors flex flex-col items-center justify-center text-white">
+                                <div className="absolute inset-0 bg-[#0A2558]/85 group-hover:bg-[#0A2558]/75 transition-colors flex flex-col items-center justify-center text-white">
                                   <span className="text-base font-extrabold">+{photos.length - 3} Foto</span>
                                   <span className="text-[10px] text-slate-300">Lihat Semua</span>
                                 </div>
@@ -854,54 +854,54 @@ export function ActivityTimeline({
                     </div>
                   )}
 
-                                {/* Baris Parameter & Micro-Stats (Bottom Bar: Rapi, Terstruktur & Terpadu) */}
-                                {(act.beneficiariesReached || numFunds > 0 || act.documentUrl) && (
-                                  <div className="pt-3 border-t border-slate-100">
-                                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                                      {act.beneficiariesReached && (
-                                        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-700">
-                                          <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                                          <span>Penerima: <strong className="text-[#181343] font-bold">{act.beneficiariesReached}</strong></span>
-                                        </div>
-                                      )}
-                                      {numFunds > 0 && (
-                                        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-700">
-                                          <Wallet className="w-4 h-4 text-slate-500 shrink-0" />
-                                          <span>Dana Termin: <strong className="text-[#181343] font-bold">{formatRupiah(act.fundsSpent)}</strong></span>
-                                        </div>
-                                      )}
-                                      {act.documentUrl && (
-                                        <a
-                                          href={act.documentUrl}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 text-slate-700 hover:text-[#181343] transition-colors sm:ml-auto"
-                                        >
-                                          <FileCheck2 className="w-4 h-4 text-slate-500 shrink-0" />
-                                          <span className="font-bold">Unduh Berkas BAST</span>
-                                          <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                        </a>
-                                      )}
-                                    </div>
-                                  </div>
-                                )}
+                  {/* Baris Parameter & Micro-Stats (Bottom Bar: Rapi, Terstruktur & Terpadu) */}
+                  {(act.beneficiariesReached || numFunds > 0 || act.documentUrl) && (
+                    <div className="pt-3 border-t border-[#D9E8F9]">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+                        {act.beneficiariesReached && (
+                          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] text-slate-700">
+                            <Users className="w-4 h-4 text-[#10519B] shrink-0" />
+                            <span>Penerima: <strong className="text-[#0A2558] font-bold">{act.beneficiariesReached}</strong></span>
+                          </div>
+                        )}
+                        {numFunds > 0 && (
+                          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] text-slate-700">
+                            <Wallet className="w-4 h-4 text-[#10519B] shrink-0" />
+                            <span>Dana Termin: <strong className="text-[#0A2558] font-bold">{formatRupiah(act.fundsSpent)}</strong></span>
+                          </div>
+                        )}
+                        {act.documentUrl && (
+                          <a
+                            href={act.documentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50/60 hover:bg-blue-100/60 border border-[#D9E8F9] text-[#0A2558] hover:text-[#10519B] transition-colors sm:ml-auto"
+                          >
+                            <FileCheck2 className="w-4 h-4 text-[#10519B] shrink-0" />
+                            <span className="font-bold">Unduh Berkas BAST</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
-                                {/* Indikator Riwayat Versi / Audit Trail */}
-                                {history.length > 0 && (
-                                  <div className="pt-2 border-t border-slate-100">
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleAuditTrail(act.id)}
-                                      className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 transition cursor-pointer"
-                                    >
-                                      <History className="w-3.5 h-3.5 text-slate-400" />
-                                      <span>{history.length} Riwayat Pengajuan / Versi Terdahulu</span>
-                                      {isAuditTrailExpanded ? (
-                                        <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
-                                      ) : (
-                                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                                      )}
-                                    </button>
+                  {/* Indikator Riwayat Versi / Audit Trail */}
+                  {history.length > 0 && (
+                    <div className="pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => toggleAuditTrail(act.id)}
+                        className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <History className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{history.length} Riwayat Pengajuan / Versi Terdahulu</span>
+                        {isAuditTrailExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                        )}
+                      </button>
 
                       {isAuditTrailExpanded && (
                         <div className="mt-2.5 space-y-2 pl-4 border-l-2 border-slate-200">
@@ -923,242 +923,342 @@ export function ActivityTimeline({
                               </p>
                             </div>
                           ))}
-                                          </div>
+                        </div>
                       )}
                     </div>
                   )}
                 </div>
-                            );
-                          })
+              );
+            })
           )}
-                        </div>
-                      </div>
+        </div>
+      </div>
 
       {/* ========================================================================= */}
-                    {/* MODAL: DETAIL LENGKAP LAPORAN (Requirement 5)                             */}
-                    {/* ========================================================================= */}
-                    {selectedActivityForDetail && (
-                      <Modal
-                        isOpen={Boolean(selectedActivityForDetail)}
-                        onClose={() => setSelectedActivityForDetail(null)}
-                        title="Detail Laporan Kegiatan Lapangan"
-                        description={`Dokumentasi pelaksanaan untuk: ${selectedActivityForDetail.title}`}
-                        maxWidth="lg"
-                      >
-                        <div className="space-y-5 py-2">
-                          {/* Header info */}
-                          <div className="p-4 rounded-2xl bg-[#F9F9FB] border border-[#E8E8EA] space-y-2">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-bold text-[#181343]">
-                                {selectedActivityForDetail.title}
-                              </span>
-
-                              {selectedActivityForDetail.status === "VERIFIED" ? (
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF9F3] text-[#009E75] border border-[#35B98E]">
-                                  Terverifikasi
-                                </span>
-                              ) : selectedActivityForDetail.status === "REVISION_REQUESTED" ? (
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
-                                  Perlu Perbaikan
-                                </span>
-                              ) : (
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
-                                  Menunggu Verifikasi
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#787680]">
-                              <span>Tanggal: {formatDate(selectedActivityForDetail.activityDate)}</span>
-                              {selectedActivityForDetail.location && (
-                                <span>Lokasi: {selectedActivityForDetail.location}</span>
-                              )}
-                              <span>Pelapor: {selectedActivityForDetail.submitterName || "Mitra"}</span>
-                              {selectedActivityForDetail.stageTitle && (
-                                <span>
-                                  Tahapan: Tahap {selectedActivityForDetail.stageOrderIndex} ({cleanStageTitle(selectedActivityForDetail.stageTitle)})
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Narasi Penuh */}
-                          <div className="space-y-1">
-                            <span className="text-xs font-bold text-[#181343] block">
-                              Deskripsi Lengkap Kegiatan:
-                            </span>
-                            <p className="text-xs sm:text-sm text-[#47464F] leading-relaxed whitespace-pre-line p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
-                              {selectedActivityForDetail.description}
-                            </p>
-                          </div>
-
-                          {/* Capaian & Anggaran */}
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className="p-3 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] text-xs">
-                              <span className="text-[11px] font-semibold text-[#787680] block">
-                                Penerima Manfaat:
-                              </span>
-                              <span className="font-bold text-[#181343] text-sm mt-0.5 block">
-                                {selectedActivityForDetail.beneficiariesReached || "-"}
-                              </span>
-                            </div>
-
-                            <div className="p-3 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] text-xs">
-                              <span className="text-[11px] font-semibold text-[#787680] block">
-                                Realisasi Dana:
-                              </span>
-                              <span className="font-bold text-[#009E75] text-sm mt-0.5 block">
-                                {formatRupiah(selectedActivityForDetail.fundsSpent)}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Galeri Lengkap */}
-                          {parsePhotos(selectedActivityForDetail.mediaUrls).length > 0 && (
-                            <div className="space-y-2">
-                              <span className="text-xs font-bold text-[#181343] block">
-                                Dokumentasi Foto ({parsePhotos(selectedActivityForDetail.mediaUrls).length} Foto):
-                              </span>
-                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                                {parsePhotos(selectedActivityForDetail.mediaUrls).map((url, idx) => (
-                                  <div
-                                    key={idx}
-                                    onClick={() =>
-                                      handleOpenLightbox(
-                                        parsePhotos(selectedActivityForDetail.mediaUrls),
-                                        idx,
-                                        selectedActivityForDetail.title
-                                      )
-                                    }
-                                    className="relative h-24 rounded-xl overflow-hidden border border-[#E8E8EA] cursor-pointer group shadow-2xs hover:shadow-xs transition"
-                                  >
-                                    <img
-                                      src={url}
-                                      alt={`Dokumentasi ${idx + 1}`}
-                                      className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
-                                    />
-                                    <div className="absolute inset-0 bg-[#181343]/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white">
-                                      <Maximize2 className="w-4 h-4" />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Berkas BAST */}
-                          {selectedActivityForDetail.documentUrl && (
-                            <div className="p-3 rounded-xl bg-[#EDF9F3] border border-[#35B98E]/40 flex items-center justify-between text-xs">
-                              <div className="flex items-center gap-2 text-emerald-800 font-bold">
-                                <FileCheck2 className="w-4 h-4 text-emerald-600" />
-                                <span>Lampiran Dokumen BAST / Legalitas Terlampir</span>
-                              </div>
-                              <a
-                                href={selectedActivityForDetail.documentUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="px-3 py-1 rounded-lg bg-white border border-[#35B98E] text-emerald-700 font-bold hover:bg-emerald-50 transition flex items-center gap-1.5"
-                              >
-                                <span>Buka Berkas</span>
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                            </div>
-                          )}
-
-                          {/* Catatan Feedback */}
-                          {selectedActivityForDetail.companyFeedback && (
-                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-                              <span className="font-bold text-amber-900 block">
-                                Catatan Evaluasi Verifikator ({selectedActivityForDetail.verifierName || "CSR Admin"}):
-                              </span>
-                              <p className="text-slate-700 italic">
-                                "{selectedActivityForDetail.companyFeedback}"
-                              </p>
-                            </div>
-                          )}
-
-                          {/* Close Button */}
-                          <div className="pt-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="md"
-                              onClick={() => setSelectedActivityForDetail(null)}
-                              className="w-full font-bold"
-                            >
-                              Tutup Detail
-                            </Button>
-                          </div>
-                        </div>
-                      </Modal>
+      {/* MODAL: DETAIL LENGKAP LAPORAN (Requirement 5)                             */}
+      {/* ========================================================================= */}
+      {selectedActivityForDetail && (
+        <Modal
+          isOpen={Boolean(selectedActivityForDetail)}
+          onClose={() => setSelectedActivityForDetail(null)}
+          title="Detail Laporan Kegiatan Lapangan"
+          description="Dokumentasi pelaksanaan kegiatan dan verifikasi bukti riil lapangan"
+          maxWidth="4xl"
+          footer={
+            <div className="w-full flex items-center justify-between gap-3">
+              <span className="text-xs text-slate-500 flex items-center gap-1.5">
+                <Info className="w-4 h-4 text-[#10519B] shrink-0" />
+                Laporan diajukan resmi oleh mitra pelaksana program
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedActivityForDetail(null)}
+                className="font-bold text-xs px-5 border-[#D9E8F9] hover:bg-slate-50 rounded-xl"
+              >
+                Tutup Detail
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4 py-1">
+            {/* 1. Executive Summary & Status Banner */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#F8FAFD] to-[#F1F6FD] border border-[#D9E8F9] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-3 py-1 rounded-full text-xs font-black bg-[#10519B] text-white shadow-2xs">
+                      Tahap {selectedActivityForDetail.stageOrderIndex || 1}
+                    </span>
+                    {selectedActivityForDetail.stageTitle && (
+                      <span className="text-xs font-bold text-slate-600 bg-white/80 border border-[#D9E8F9] px-2.5 py-0.5 rounded-lg">
+                        {cleanStageTitle(selectedActivityForDetail.stageTitle)}
+                      </span>
                     )}
-
-                    {/* --- Modals Tambah, Verifikasi, Lightbox, AI, Penyaluran --- */}
-                    <AddActivityModal
-                      isOpen={isAddModalOpen}
-                      onClose={() => {
-                        setIsAddModalOpen(false);
-                        setActiveStageForAdd(undefined);
-                      }}
-                      programId={programId}
-                      programTitle={programTitle}
-                      stages={stages}
-                      defaultStageId={activeStageForAdd}
-                      hasConfirmedDisbursement={hasConfirmedDisbursement}
-                      remainingPartnerBalance={remainingPartnerBalance}
-                      onSuccess={() => {
-                        fetchActivities();
-                        fetchStages();
-                        fetchFinances();
-                        if (onActivityChanged) onActivityChanged();
-                      }}
-                    />
-
-                    {role === "COMPANY" && (
-                      <DisburseFundModal
-                        isOpen={isDisburseModalOpen}
-                        onClose={() => setIsDisburseModalOpen(false)}
-                        programId={programId}
-                        nextTrancheNumber={nextTrancheNumber}
-                        remainingBudget={remainingBudgetToDisburse}
-                        onSuccess={() => {
-                          fetchFinances();
-                          fetchActivities();
-                          fetchStages();
-                          if (onActivityChanged) onActivityChanged();
-                        }}
-                      />
-                    )}
-
-                    <VerifyActivityModal
-                      isOpen={Boolean(selectedActivityForVerify)}
-                      activity={selectedActivityForVerify}
-                      onClose={() => setSelectedActivityForVerify(null)}
-                      onSuccess={() => {
-                        fetchActivities();
-                        fetchStages();
-                        if (onActivityChanged) onActivityChanged();
-                      }}
-                    />
-
-                    <PhotoLightboxModal
-                      isOpen={isLightboxOpen}
-                      onClose={() => setIsLightboxOpen(false)}
-                      photos={lightboxPhotos}
-                      initialIndex={lightboxIndex}
-                      title={lightboxTitle}
-                    />
-
-                    <AiMilestonesModal
-                      isOpen={isAiModalOpen}
-                      onClose={() => setIsAiModalOpen(false)}
-                      programId={programId}
-                      programTitle={programTitle}
-                      onSuccess={() => {
-                        fetchStages();
-                        if (onActivityChanged) onActivityChanged();
-                      }}
-                    />
                   </div>
-                  );
+                  <h4 className="text-lg sm:text-xl font-black text-[#0A2558] tracking-tight leading-snug">
+                    {cleanStageTitle(selectedActivityForDetail.title)}
+                  </h4>
+                </div>
+
+                <div className="shrink-0 self-start sm:self-center">
+                  {selectedActivityForDetail.status === "VERIFIED" ? (
+                    <span className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      Terverifikasi
+                    </span>
+                  ) : selectedActivityForDetail.status === "REVISION_REQUESTED" ? (
+                    <span className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 shadow-2xs">
+                      <AlertCircle className="w-4 h-4 text-rose-600" />
+                      Perlu Perbaikan
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 shadow-2xs">
+                      <Clock className="w-4 h-4 text-amber-600" />
+                      Menunggu Verifikasi CSR
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Structured Metadata Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3.5 border-t border-[#D9E8F9]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-[#D9E8F9]">
+                  <div className="w-8 h-8 rounded-lg bg-[#EAF2FC] border border-[#D9E8F9] text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tanggal Pelaksanaan</span>
+                    <span className="text-xs font-bold text-[#0A2558] block mt-0.5">
+                      {formatDate(selectedActivityForDetail.activityDate)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-[#D9E8F9]">
+                  <div className="w-8 h-8 rounded-lg bg-[#EAF2FC] border border-[#D9E8F9] text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Pelapor Mitra</span>
+                    <span className="text-xs font-bold text-[#0A2558] block mt-0.5">
+                      {selectedActivityForDetail.submitterName || "Mitra Pelaksana"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-[#D9E8F9] sm:col-span-2 lg:col-span-1">
+                  <div className="w-8 h-8 rounded-lg bg-[#EAF2FC] border border-[#D9E8F9] text-[#10519B] flex items-center justify-center shrink-0 mt-0.5">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Lokasi Lapangan</span>
+                    <span className="text-xs font-bold text-[#0A2558] block mt-0.5 leading-snug">
+                      {selectedActivityForDetail.location || "Wilayah Program"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Capaian Penerima Manfaat & Realisasi Dana (2 Cards) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#D9E8F9] shadow-2xs flex items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Penerima Manfaat Riil</span>
+                  <div className="text-lg sm:text-xl font-black text-[#0A2558] leading-tight">
+                    {selectedActivityForDetail.beneficiariesReached || "-"}
+                  </div>
+                  <span className="text-xs text-slate-500 block">Warga terlayani pada tahap ini</span>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-[#EAF2FC] border border-[#D9E8F9] text-[#10519B] flex items-center justify-center shrink-0 shadow-2xs">
+                  <Users className="w-6 h-6" />
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#D9E8F9] shadow-2xs flex items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Realisasi Dana Tahap</span>
+                  <div className="text-lg sm:text-xl font-black text-[#059669] leading-tight flex items-baseline gap-2 flex-wrap">
+                    <span>{formatRupiah(selectedActivityForDetail.fundsSpent)}</span>
+                    {Number(selectedActivityForDetail.fundsSpent) > 0 && (
+                      <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                        {formatCompactRupiah(selectedActivityForDetail.fundsSpent)}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs text-slate-500 block">Biaya pelaksanaan kegiatan terdata</span>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs">
+                  <Wallet className="w-6 h-6" />
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Deskripsi Lengkap Kegiatan */}
+            <div className="p-5 rounded-2xl bg-white border border-[#D9E8F9] shadow-2xs space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0A2558] uppercase tracking-wider">
+                <FileText className="w-4 h-4 text-[#10519B]" />
+                <span>Uraian &amp; Laporan Lengkap Pelaksanaan</span>
+              </div>
+              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]/80 font-normal">
+                {selectedActivityForDetail.description}
+              </div>
+            </div>
+
+            {/* 4. Dokumentasi Foto Lapangan */}
+            {parsePhotos(selectedActivityForDetail.mediaUrls).length > 0 && (
+              <div className="p-5 rounded-2xl bg-white border border-[#D9E8F9] shadow-2xs space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0A2558] uppercase tracking-wider">
+                    <Camera className="w-4 h-4 text-[#10519B]" />
+                    <span>Dokumentasi Foto Lapangan</span>
+                  </div>
+                  <span className="text-xs font-bold text-[#10519B] bg-[#EAF2FC] border border-[#D9E8F9] px-3 py-0.5 rounded-full">
+                    {parsePhotos(selectedActivityForDetail.mediaUrls).length} Foto Terlampir
+                  </span>
+                </div>
+
+                {parsePhotos(selectedActivityForDetail.mediaUrls).length === 1 ? (
+                  <div
+                    onClick={() =>
+                      handleOpenLightbox(
+                        parsePhotos(selectedActivityForDetail.mediaUrls),
+                        0,
+                        selectedActivityForDetail.title
+                      )
+                    }
+                    className="relative max-w-md h-60 sm:h-64 rounded-2xl overflow-hidden border border-[#D9E8F9] cursor-pointer group shadow-2xs hover:shadow-md transition"
+                  >
+                    <img
+                      src={parsePhotos(selectedActivityForDetail.mediaUrls)[0]}
+                      alt="Dokumentasi foto kegiatan"
+                      className="w-full h-full object-cover group-hover:scale-102 transition duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A2558]/80 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition flex items-end p-4">
+                      <div className="flex items-center gap-2 text-white text-xs font-bold">
+                        <Maximize2 className="w-4 h-4" />
+                        <span>Klik untuk memperbesar foto</span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    {parsePhotos(selectedActivityForDetail.mediaUrls).map((url, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() =>
+                          handleOpenLightbox(
+                            parsePhotos(selectedActivityForDetail.mediaUrls),
+                            idx,
+                            selectedActivityForDetail.title
+                          )
+                        }
+                        className="relative h-32 sm:h-36 rounded-xl overflow-hidden border border-[#D9E8F9] cursor-pointer group shadow-2xs hover:shadow-sm transition"
+                      >
+                        <img
+                          src={url}
+                          alt={`Dokumentasi foto ${idx + 1}`}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                        />
+                        <div className="absolute inset-0 bg-[#0A2558]/40 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white gap-1">
+                          <Maximize2 className="w-4 h-4" />
+                          <span className="text-[11px] font-bold">Perbesar</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 5. Berkas Legalitas / BAST (Tema Biru SIPENA) */}
+            {selectedActivityForDetail.documentUrl && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F0F5FC] border border-[#BFDBFE] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-white text-[#10519B] border border-[#BFDBFE] flex items-center justify-center shrink-0 shadow-2xs">
+                    <FileCheck2 className="w-5 h-5 text-[#10519B]" />
+                  </div>
+                  <div>
+                    <span className="text-xs sm:text-sm font-bold text-[#0A2558] block">Lampiran Dokumen BAST &amp; Bukti Legalitas</span>
+                    <span className="text-xs text-[#10519B]">Berkas resmi serah terima / berita acara lapangan</span>
+                  </div>
+                </div>
+                <a
+                  href={selectedActivityForDetail.documentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#10519B]/40 hover:border-[#10519B] text-[#10519B] hover:bg-blue-50 text-xs font-bold transition flex items-center gap-2 shadow-2xs shrink-0"
+                >
+                  <span>Buka Dokumen</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            )}
+
+            {/* 6. Catatan Feedback Verifikator */}
+            {selectedActivityForDetail.companyFeedback && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs space-y-2 shadow-2xs">
+                <div className="flex items-center gap-2 text-amber-900 font-bold">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>Catatan Evaluasi Verifikator ({selectedActivityForDetail.verifierName || "CSR Admin"}):</span>
+                </div>
+                <p className="text-slate-800 italic pl-6 leading-relaxed">
+                  "{selectedActivityForDetail.companyFeedback}"
+                </p>
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* --- Modals Tambah, Verifikasi, Lightbox, AI, Penyaluran --- */}
+      <AddActivityModal
+        isOpen={isAddModalOpen}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setActiveStageForAdd(undefined);
+        }}
+        programId={programId}
+        programTitle={programTitle}
+        stages={stages}
+        defaultStageId={activeStageForAdd}
+        hasConfirmedDisbursement={hasConfirmedDisbursement}
+        remainingPartnerBalance={remainingPartnerBalance}
+        onSuccess={() => {
+          fetchActivities();
+          fetchStages();
+          fetchFinances();
+          if (onActivityChanged) onActivityChanged();
+        }}
+      />
+
+      {role === "COMPANY" && (
+        <DisburseFundModal
+          isOpen={isDisburseModalOpen}
+          onClose={() => setIsDisburseModalOpen(false)}
+          programId={programId}
+          nextTrancheNumber={nextTrancheNumber}
+          remainingBudget={remainingBudgetToDisburse}
+          onSuccess={() => {
+            fetchFinances();
+            fetchActivities();
+            fetchStages();
+            if (onActivityChanged) onActivityChanged();
+          }}
+        />
+      )}
+
+      <VerifyActivityModal
+        isOpen={Boolean(selectedActivityForVerify)}
+        activity={selectedActivityForVerify}
+        onClose={() => setSelectedActivityForVerify(null)}
+        onSuccess={() => {
+          fetchActivities();
+          fetchStages();
+          if (onActivityChanged) onActivityChanged();
+        }}
+      />
+
+      <PhotoLightboxModal
+        isOpen={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+        photos={lightboxPhotos}
+        initialIndex={lightboxIndex}
+        title={lightboxTitle}
+      />
+
+      <AiMilestonesModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        programId={programId}
+        programTitle={programTitle}
+        onSuccess={() => {
+          fetchStages();
+          if (onActivityChanged) onActivityChanged();
+        }}
+      />
+    </div>
+  );
 }

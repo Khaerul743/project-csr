@@ -19,10 +19,10 @@ import {
 import { VerifyEmailCard } from "./verify-email-view";
 
 const INPUT_BASE_CLASS =
-  "w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#C8C5D0] rounded-xl text-[14px] text-[#181343] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all";
+  "w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#10519B] focus-visible:ring-2 focus-visible:ring-[#10519B]/15 transition-all";
 
 const PASSWORD_INPUT_CLASS =
-  "w-full h-11 pl-10 pr-11 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#C8C5D0] rounded-xl text-[14px] text-[#181343] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#181343] focus-visible:ring-2 focus-visible:ring-[#181343]/15 transition-all";
+  "w-full h-11 pl-10 pr-11 bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-xl text-[14px] text-[#181343] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#10519B] focus-visible:ring-2 focus-visible:ring-[#10519B]/15 transition-all";
 
 export function RegisterView() {
   const router = useRouter();
@@ -120,30 +120,30 @@ export function RegisterView() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen w-full bg-[#F9F9FB] text-[#181343] relative overflow-y-auto lg:overflow-hidden flex items-center justify-center font-sans select-none">
+    <div className="min-h-screen lg:h-screen w-full bg-gradient-to-br from-white via-[#F0F6FC] via-50% to-[#DCEAF8] text-[#181343] relative overflow-y-auto lg:overflow-hidden flex items-center justify-center font-sans select-none">
       {/* Pola titik latar khas landing page SIPENA */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-[0.028] z-0"
         style={{
           backgroundImage:
-            "radial-gradient(#181343 1px, transparent 1px), radial-gradient(#181343 1px, #F9F9FB 1px)",
+            "radial-gradient(#10519B 1px, transparent 1px), radial-gradient(#10519B 1px, transparent 1px)",
           backgroundSize: "32px 32px",
           backgroundPosition: "0 0, 16px 16px",
         }}
       />
 
-      {/* Ambient glow mint & ice-blue sesuai token globals.css SIPENA */}
+      {/* Ambient glow biru lembut seragam */}
       <div
         aria-hidden="true"
-        className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full bg-[#EAF8F4] blur-[90px] opacity-90 pointer-events-none z-0"
+        className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full bg-[#BFDBFE] blur-[110px] opacity-75 pointer-events-none z-0"
       />
       <div
         aria-hidden="true"
-        className="absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-[#EDF5FA] blur-[100px] opacity-90 pointer-events-none z-0"
+        className="absolute -top-32 -right-20 w-[440px] h-[440px] rounded-full bg-[#E0F2FE] blur-[110px] opacity-80 pointer-events-none z-0"
       />
 
-      {/* Aksen garis gelombang halus khas SIPENA pada sudut kiri bawah */}
+      {/* Aksen garis gelombang halus bernuansa biru pada sudut kiri bawah */}
       <div
         aria-hidden="true"
         className="hidden lg:block absolute bottom-0 left-0 w-[620px] xl:w-[700px] pointer-events-none select-none z-0"
@@ -162,8 +162,8 @@ export function RegisterView() {
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#181343" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#059669" stopOpacity="0.04" />
+              <stop offset="0%" stopColor="#181343" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#1A60B0" stopOpacity="0.08" />
             </linearGradient>
             <linearGradient
               id="sipena-hill-mid"
@@ -172,8 +172,8 @@ export function RegisterView() {
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#059669" stopOpacity="0.11" />
-              <stop offset="100%" stopColor="#181343" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#1A60B0" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#10519B" stopOpacity="0.06" />
             </linearGradient>
             <linearGradient
               id="sipena-wave-stroke"
@@ -182,9 +182,9 @@ export function RegisterView() {
               x2="100%"
               y2="0%"
             >
-              <stop offset="0%" stopColor="#059669" stopOpacity="0.32" />
-              <stop offset="55%" stopColor="#181343" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#1A60B0" stopOpacity="0.38" />
+              <stop offset="55%" stopColor="#10519B" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.15" />
             </linearGradient>
           </defs>
 
@@ -204,14 +204,14 @@ export function RegisterView() {
           />
           <path
             d="M-20 220C115 182 240 218 360 250C475 280 580 266 690 288"
-            stroke="#181343"
-            strokeOpacity="0.12"
+            stroke="#10519B"
+            strokeOpacity="0.15"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          <circle cx="148" cy="138" r="5" fill="#059669" fillOpacity="0.35" />
-          <circle cx="298" cy="176" r="4" fill="#181343" fillOpacity="0.25" />
-          <circle cx="445" cy="222" r="4.5" fill="#10B981" fillOpacity="0.32" />
+          <circle cx="148" cy="138" r="5" fill="#1A60B0" fillOpacity="0.4" />
+          <circle cx="298" cy="176" r="4" fill="#10519B" fillOpacity="0.3" />
+          <circle cx="445" cy="222" r="4.5" fill="#38BDF8" fillOpacity="0.45" />
         </svg>
       </div>
 
@@ -245,20 +245,22 @@ export function RegisterView() {
 
             <div className="flex items-center gap-3">
               <Image
-                src="/LOGO SIPENA.png"
+                src="/images/sipena-emblem-clean.png"
                 alt="Logo SIPENA"
-                width={44}
-                height={44}
+                width={146}
+                height={260}
                 className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
                 priority
               />
               <div className="leading-tight">
-                <span
-                  className="text-2xl font-extrabold tracking-tight text-[#181343] block leading-none"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  SIPENA
-                </span>
+                <Image
+                  src="/images/sipena-wordmark-clean.png"
+                  alt="SIPENA"
+                  width={743}
+                  height={225}
+                  className="h-[25px] sm:h-[27px] w-auto object-contain object-left"
+                  priority
+                />
                 <span className="text-[11px] font-semibold text-[#181343]/60 tracking-wide block mt-1">
                   Petakan Kebutuhan, Pantau Perubahan
                 </span>
@@ -273,7 +275,7 @@ export function RegisterView() {
               <br />
               Lebih Terarah
               <br />
-              Bersama <span className="text-emerald-600">SIPENA</span>
+              Bersama <span className="text-[#10519B]">SIPENA</span>
             </h1>
 
             <p className="mt-3 max-w-[430px] text-[15px] leading-[1.6] text-[#47464F]">
@@ -333,9 +335,9 @@ export function RegisterView() {
               {infoMessage && (
                 <div
                   role="status"
-                  className="mt-4 p-3 rounded-xl bg-[#EAF8F4] border border-emerald-200 flex items-start gap-2.5 text-[#181343] text-[13px] font-medium"
+                  className="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5 text-[#10519B] text-[13px] font-medium"
                 >
-                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#047857]" />
+                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#10519B]" />
                   <span>{infoMessage}</span>
                 </div>
               )}
@@ -513,7 +515,7 @@ export function RegisterView() {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-11 rounded-full bg-[#181343] hover:bg-[#26224C] active:bg-[#110D30] text-white font-semibold text-[14.5px] shadow-[0_10px_24px_-8px_rgba(24,19,67,0.4)] transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] focus-visible:ring-offset-2"
+                    className="w-full h-11 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white font-semibold text-[14.5px] shadow-md shadow-[#10519B]/25 transition-all cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] focus-visible:ring-offset-2"
                   >
                     {isLoading ? (
                       <>
@@ -532,7 +534,7 @@ export function RegisterView() {
                     Sudah memiliki akun?{" "}
                     <Link
                       href="/login"
-                      className="font-semibold text-[#047857] hover:text-emerald-800 hover:underline rounded px-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343]"
+                      className="font-semibold text-[#10519B] hover:text-[#073E8A] hover:underline rounded px-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B]"
                     >
                       Masuk ke Akun
                     </Link>

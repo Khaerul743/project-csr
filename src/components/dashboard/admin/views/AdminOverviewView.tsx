@@ -565,24 +565,28 @@ export function AdminOverviewView({
           value={totalOrgs}
           subtitle={`${kpis.totalCompanies} Perusahaan Sponsor, ${kpis.totalPartners} Mitra NGO`}
           icon={Building2}
+          iconColor="blue"
         />
         <AdminKpiCard
           label="Rasio kepatuhan legal"
           value={`${complianceRate}%`}
           subtitle={`${verifiedOrgs} dari ${totalOrgs} organisasi lolos verifikasi berkas`}
           icon={ShieldCheck}
+          iconColor="emerald"
         />
         <AdminKpiCard
           label="Antrean tindakan admin"
           value={totalPendingVerification + totalProgramIssues}
           subtitle={`${totalPendingVerification} antrean legalitas, ${totalProgramIssues} anomali program`}
           icon={AlertTriangle}
+          iconColor="amber"
         />
         <AdminKpiCard
           label="Program aktif diawasi"
           value={kpis.inProgressPrograms}
           subtitle={`${kpis.completedPrograms} selesai dari ${kpis.totalPrograms} total program`}
           icon={Activity}
+          iconColor="teal"
         />
       </div>
 

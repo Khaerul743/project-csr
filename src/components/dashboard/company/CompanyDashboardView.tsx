@@ -62,8 +62,8 @@ import { Sidebar, CompanyNavMenu } from "../Sidebar";
 import { DashboardHeader, NotificationItem } from "../DashboardHeader";
 import { CreateOpportunityPageView, type OpportunityDraftData } from "./opportunities/CreateOpportunityPageView";
 import { EditOpportunityPageView } from "./opportunities/EditOpportunityPageView";
+import { OpportunityDetailPageView } from "./opportunities/OpportunityDetailPageView";
 import { InvitePartnerModal } from "./InvitePartnerModal";
-import { OpportunityDetailModal } from "./OpportunityDetailModal";
 import { DashboardHeaderBackdrop } from "../common/DashboardPageHeader";
 import { TemplateCustomizationView } from "./templates/TemplateCustomizationView";
 import {
@@ -102,6 +102,7 @@ import { CompanyFinancialOversightView } from "./finances/CompanyFinancialOversi
 import { PartnerPerformanceEvaluationView } from "./partners/PartnerPerformanceEvaluationView";
 import { BeneficiarySentimentDashboardView } from "./sentiment/BeneficiarySentimentDashboardView";
 import { UserProfileModal, UserProfileData } from "../UserProfileModal";
+import { FilledKpiIcon } from "../common/FilledKpiIcons";
 
 
 function getProgramCategoryVisual(focusArea: string | undefined | null) {
@@ -235,12 +236,12 @@ function ProposalPartnerLogo({ logoUrl, name }: { logoUrl?: string | null; name:
         src={logoUrl}
         alt={name}
         onError={() => setHasError(true)}
-        className="w-11 h-11 rounded-2xl object-cover border border-[#E8E8EA] shrink-0"
+        className="w-11 h-11 rounded-2xl object-cover border border-[#DBEAFE] shrink-0"
       />
     );
   }
   return (
-    <div className="w-11 h-11 rounded-2xl bg-[#181343] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
+    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#10519B] to-[#0A2558] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs">
       {initials}
     </div>
   );
@@ -1104,9 +1105,9 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
         : "Rencanakan dan kelola peluang kerja sama CSR berdasarkan kebutuhan masyarakat.",
     },
     partners: {
-      title: isManagement ? "Direktori Mitra CSR" : "Kurasi & Direktori Mitra",
+      title: isManagement ? "Eksplorasi Mitra CSR" : "Kurasi & Eksplorasi Mitra",
       subtitle: isManagement
-        ? "Pantau profil, legalitas, dan spesialisasi yayasan serta NGO terverifikasi."
+        ? "Eksplorasi dan seleksi profil organisasi mitra pelaksana program CSR berdasarkan keahlian bidang dan kelengkapan legalitas."
         : "Jelajahi yayasan dan NGO terverifikasi berdasarkan spesialisasi bidang",
     },
     proposals: {
@@ -1132,7 +1133,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
       subtitle: "Audit komparasi pagu alokasi dana, realisasi belanja lapangan, dan rasio efisiensi penyerapan anggaran program CSR",
     },
     "partner-performance": {
-      title: "Evaluasi Kinerja & Indeks Akuntabilitas Mitra",
+      title: "Evaluasi Kinerja Mitra",
       subtitle: "Audit kinerja operasional, kepatuhan laporan lapangan, dan integritas anggaran mitra pelaksana CSR perusahaan",
     },
     sentiment: {
@@ -1209,125 +1210,130 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
               ]
               : activeMenu === "opportunities" && isCreatingOpportunity
                 ? [
-                  { label: "Peluang CSR", onClick: () => setIsCreatingOpportunity(false) },
+                  { label: isManagement ? "Katalog Peluang CSR" : "Peluang CSR", onClick: () => setIsCreatingOpportunity(false) },
                   { label: "Buat Peluang Baru" },
                 ]
                 : activeMenu === "opportunities" && selectedOppForEdit
                   ? [
-                    { label: "Peluang CSR", onClick: () => setSelectedOppForEdit(null) },
+                    { label: isManagement ? "Katalog Peluang CSR" : "Peluang CSR", onClick: () => setSelectedOppForEdit(null) },
                     { label: "Edit Peluang" },
                   ]
-                  : activeMenu === "opportunities"
+                  : activeMenu === "opportunities" && selectedOppForDetail
                     ? [
-                      { label: isManagement ? "Inisiatif & Mitra" : "Utama" },
-                      { label: isManagement ? "Katalog Peluang CSR" : "Peluang CSR" },
+                      { label: isManagement ? "Katalog Peluang CSR" : "Peluang CSR", onClick: () => setSelectedOppForDetail(null) },
+                      { label: selectedOppForDetail.title },
                     ]
-                    : activeMenu === "proposals"
-                      ? selectedProposalForReview
-                        ? [
-                          { label: "Kolaborasi & Mitra" },
-                          {
-                            label: "Kelola Proposal",
-                            onClick: () => setSelectedProposalForReview(null),
-                          },
-                          { label: cleanProposalText(selectedProposalForReview.title) || selectedProposalForReview.title },
-                        ]
-                        : [
-                          { label: "Kolaborasi & Mitra" },
-                          { label: "Kelola Proposal" },
-                        ]
-                      : activeMenu === "collaborations"
-                        ? selectedCollabForDetail
+                    : activeMenu === "opportunities"
+                      ? [
+                        { label: isManagement ? "Inisiatif & Mitra" : "Utama" },
+                        { label: isManagement ? "Katalog Peluang CSR" : "Peluang CSR" },
+                      ]
+                      : activeMenu === "proposals"
+                        ? selectedProposalForReview
                           ? [
                             { label: "Kolaborasi & Mitra" },
                             {
-                              label: "Kelola Kerja Sama & MoU",
-                              onClick: () => setSelectedCollabForDetail(null),
+                              label: "Kelola Proposal",
+                              onClick: () => setSelectedProposalForReview(null),
                             },
-                            {
-                              label: cleanProposalText(selectedCollabForDetail.proposalTitle) ||
-                                selectedCollabForDetail.opportunityTitle ||
-                                "Detail Kesepakatan & MoU",
-                            },
+                            { label: cleanProposalText(selectedProposalForReview.title) || selectedProposalForReview.title },
                           ]
                           : [
                             { label: "Kolaborasi & Mitra" },
-                            { label: "Kelola Kerja Sama & MoU" },
+                            { label: "Kelola Proposal" },
                           ]
-                        : activeMenu === "partners"
-                          ? selectedPartnerForDetail
+                        : activeMenu === "collaborations"
+                          ? selectedCollabForDetail
                             ? [
-                              { label: isManagement ? "Inisiatif & Mitra" : "Kolaborasi & Mitra" },
+                              { label: "Kolaborasi & Mitra" },
                               {
-                                label: isManagement ? "Direktori Mitra" : "Kurasi Mitra",
-                                onClick: () => setSelectedPartnerForDetail(null),
+                                label: "Kelola Kerja Sama & MoU",
+                                onClick: () => setSelectedCollabForDetail(null),
                               },
-                              { label: selectedPartnerForDetail.name },
+                              {
+                                label: cleanProposalText(selectedCollabForDetail.proposalTitle) ||
+                                  selectedCollabForDetail.opportunityTitle ||
+                                  "Detail Kesepakatan & MoU",
+                              },
                             ]
                             : [
-                              { label: isManagement ? "Inisiatif & Mitra" : "Kolaborasi & Mitra" },
-                              { label: isManagement ? "Direktori Mitra" : "Kurasi Mitra" },
+                              { label: "Kolaborasi & Mitra" },
+                              { label: "Kelola Kerja Sama & MoU" },
                             ]
-                          : activeMenu === "programs"
-                            ? selectedProgramForDetail
+                          : activeMenu === "partners"
+                            ? selectedPartnerForDetail
                               ? [
-                                { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
+                                { label: isManagement ? "Inisiatif & Mitra" : "Kolaborasi & Mitra" },
                                 {
-                                  label: isManagement ? "Pengawasan Program" : "Pelaksanaan Program",
-                                  onClick: () => setSelectedProgramForDetail(null),
+                                  label: isManagement ? "Eksplorasi Mitra" : "Kurasi Mitra",
+                                  onClick: () => setSelectedPartnerForDetail(null),
                                 },
-                                { label: selectedProgramForDetail.title },
+                                { label: selectedPartnerForDetail.name },
                               ]
                               : [
-                                { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
-                                { label: isManagement ? "Pengawasan Program" : "Pelaksanaan Program" },
+                                { label: isManagement ? "Inisiatif & Mitra" : "Kolaborasi & Mitra" },
+                                { label: isManagement ? "Eksplorasi Mitra" : "Kurasi Mitra" },
                               ]
-                            : activeMenu === "team"
-                              ? [
-                                { label: isManagement ? "Tata Kelola Korporat" : "Organisasi" },
-                                { label: "Anggota Tim & Akses" },
-                              ]
-                              : activeMenu === "templates"
+                            : activeMenu === "programs"
+                              ? selectedProgramForDetail
                                 ? [
-                                  { label: "Organisasi" },
-                                  { label: "Kustomisasi Template" },
+                                  { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
+                                  {
+                                    label: isManagement ? "Pengawasan Program" : "Pelaksanaan Program",
+                                    onClick: () => setSelectedProgramForDetail(null),
+                                  },
+                                  { label: selectedProgramForDetail.title },
                                 ]
-                                : activeMenu === "profile"
+                                : [
+                                  { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
+                                  { label: isManagement ? "Pengawasan Program" : "Pelaksanaan Program" },
+                                ]
+                              : activeMenu === "team"
                                 ? [
                                   { label: isManagement ? "Tata Kelola Korporat" : "Organisasi" },
-                                  { label: "Profil Perusahaan" },
+                                  { label: "Anggota Tim & Akses" },
                                 ]
-                                : activeMenu === "finances"
+                                : activeMenu === "templates"
                                   ? [
-                                    { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
-                                    { label: "Pengawasan Anggaran & Keuangan" },
+                                    { label: "Organisasi" },
+                                    { label: "Kustomisasi Template" },
                                   ]
-                                  : activeMenu === "partner-performance"
+                                  : activeMenu === "profile"
                                     ? [
-                                      { label: isManagement ? "Pengawasan Eksekutif" : "Kolaborasi & Mitra" },
-                                      { label: "Evaluasi Kinerja Mitra" },
+                                      { label: isManagement ? "Tata Kelola Korporat" : "Organisasi" },
+                                      { label: "Profil Perusahaan" },
                                     ]
-                                    : activeMenu === "sentiment"
+                                    : activeMenu === "finances"
                                       ? [
                                         { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
-                                        { label: "Suara Warga & Sentimen" },
+                                        { label: "Pengawasan Anggaran & Keuangan" },
                                       ]
-                                      : activeMenu === "analytics"
+                                      : activeMenu === "partner-performance"
                                         ? [
-                                          { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
-                                          { label: "Laporan & Dampak ESG" },
+                                          { label: isManagement ? "Pengawasan Eksekutif" : "Kolaborasi & Mitra" },
+                                          { label: "Evaluasi Kinerja Mitra" },
                                         ]
-                                        : activeMenu === "chat"
+                                        : activeMenu === "sentiment"
                                           ? [
-                                            { label: "Konsultasi Strategis" },
-                                            { label: "AI CSR Advisor" },
+                                            { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
+                                            { label: "Suara Warga & Sentimen" },
                                           ]
-                                          : activeMenu === "conversations"
+                                          : activeMenu === "analytics"
                                             ? [
-                                              { label: "Kolaborasi & Mitra" },
-                                              { label: "Pesan & Negosiasi" },
+                                              { label: isManagement ? "Pengawasan Eksekutif" : "Pelaksanaan & Dampak" },
+                                              { label: "Laporan & Dampak ESG" },
                                             ]
-                                            : undefined
+                                            : activeMenu === "chat"
+                                              ? [
+                                                { label: "Konsultasi Strategis" },
+                                                { label: "AI CSR Advisor" },
+                                              ]
+                                              : activeMenu === "conversations"
+                                                ? [
+                                                  { label: "Kolaborasi & Mitra" },
+                                                  { label: "Pesan & Negosiasi" },
+                                                ]
+                                                : undefined
           }
           title={
             activeMenu === "opportunities" && isCreatingOpportunity
@@ -1353,11 +1359,15 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
 
         {/* Content Body Container */}
         <div className="relative flex-1 flex flex-col min-w-0 min-h-0 overflow-x-clip">
-          {(activeMenu === "overview" ||
-            activeMenu === "opportunities" ||
-            activeMenu === "chat" ||
-            (!isManagement && activeMenu === "templates")) && (
+          {activeMenu === "overview" ? (
             <DashboardHeaderBackdrop />
+          ) : (
+            activeMenu !== "chat" && activeMenu !== "conversations" && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute inset-x-0 top-0 h-72 sm:h-80 bg-gradient-to-b from-[#EBF3FC]/75 via-[#F4F8FD]/35 to-transparent z-0"
+              />
+            )
           )}
           <main
             style={
@@ -1372,1494 +1382,1502 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                 : "flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl space-y-8"
               }`}
           >
-          {/* ============================================================ */}
-          {/* VIEW: OVERVIEW (RINGKASAN EKSEKUTIF & BI ANALYTICS) */}
-          {/* ============================================================ */}
-          {activeMenu === "overview" && (
-            <ExecutiveOverviewView
-              company={company}
-              user={user}
-              opportunities={opportunities}
-              partners={partners}
-              proposals={proposals}
-              collaborations={collaborations}
-              programs={programs}
-              metrics={metrics}
-              onNavigateMenu={(menu) => setActiveMenu(menu)}
-              onOpenCreateOpportunity={
-                !isManagement
-                  ? (initialProvince) => {
-                    setActiveMenu("opportunities");
-                    setIsCreatingOpportunity(true);
-                    if (initialProvince) {
-                      setOpportunityPrefillProvince(initialProvince);
-                    } else {
-                      setOpportunityPrefillProvince(null);
-                    }
-                  }
-                  : undefined
-              }
-              onSelectOpportunityDetail={(opp) => setSelectedOppForDetail(opp)}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: OPPORTUNITIES (PELUANG CSR & BI INITIATIVES) */}
-          {/* ============================================================ */}
-          {activeMenu === "opportunities" && (
-            !isManagement && isCreatingOpportunity ? (
-              <CreateOpportunityPageView
-                initialProvince={opportunityPrefillProvince || undefined}
-                initialDraft={opportunityPrefillDraft || undefined}
-                onBack={() => {
-                  setIsCreatingOpportunity(false);
-                  setOpportunityPrefillProvince(null);
-                  setOpportunityPrefillDraft(null);
-                }}
-                onSuccess={() => {
-                  setIsCreatingOpportunity(false);
-                  setOpportunityPrefillProvince(null);
-                  setOpportunityPrefillDraft(null);
-                  fetchOpportunities();
-                }}
-              />
-            ) : !isManagement && selectedOppForEdit ? (
-              <EditOpportunityPageView
-                opportunity={selectedOppForEdit}
-                onBack={() => setSelectedOppForEdit(null)}
-                onSuccess={() => {
-                  setSelectedOppForEdit(null);
-                  fetchOpportunities();
-                }}
-              />
-            ) : (
-              <OpportunitiesManagementView
+            {/* ============================================================ */}
+            {/* VIEW: OVERVIEW (RINGKASAN EKSEKUTIF & BI ANALYTICS) */}
+            {/* ============================================================ */}
+            {activeMenu === "overview" && (
+              <ExecutiveOverviewView
+                company={company}
+                user={user}
                 opportunities={opportunities}
-                isLoading={isLoadingOpportunities}
-                onRefresh={fetchOpportunities}
-                onOpenCreateModal={!isManagement ? () => setIsCreatingOpportunity(true) : undefined}
-                onOpenEditModal={!isManagement ? (opp) => setSelectedOppForEdit(opp) : undefined}
-                onOpenDetailModal={(opp) => setSelectedOppForDetail(opp)}
-                onDeleteOpportunity={!isManagement ? handleDeleteOpportunity : undefined}
-                isManagement={isManagement}
-              />
-            )
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: PARTNERS (KURASI MITRA & BI ECOSYSTEM) */}
-          {/* ============================================================ */}
-          {activeMenu === "partners" && (
-            selectedPartnerForDetail ? (
-              <PartnerFullProfileView
-                partner={selectedPartnerForDetail}
-                isOwner={false}
-                onBack={() => setSelectedPartnerForDetail(null)}
-                onInvitePitch={
-                  !isManagement
-                    ? () => {
-                      const p = selectedPartnerForDetail;
-                      setSelectedPartnerForDetail(null);
-                      setSelectedPartnerForInvite(p);
-                    }
-                    : undefined
-                }
-                onOpenChat={
-                  !isManagement
-                    ? () => {
-                      setSelectedPartnerForDetail(null);
-                      setActiveMenu("conversations");
-                    }
-                    : undefined
-                }
-              />
-            ) : (
-              <PartnerCurationView
                 partners={partners}
-                isLoading={isLoadingPartners}
-                focusFilter={partnerFocusFilter}
-                onFocusFilterChange={(focus) => setPartnerFocusFilter(focus)}
-                onRefresh={fetchPartners}
-                onViewPartnerDetail={handleViewPartnerDetail}
-                onInvitePitch={
-                  !isManagement ? (partner) => setSelectedPartnerForInvite(partner) : undefined
+                proposals={proposals}
+                collaborations={collaborations}
+                programs={programs}
+                metrics={metrics}
+                onNavigateMenu={(menu) => setActiveMenu(menu)}
+                onOpenCreateOpportunity={
+                  !isManagement
+                    ? (initialProvince) => {
+                      setActiveMenu("opportunities");
+                      setIsCreatingOpportunity(true);
+                      if (initialProvince) {
+                        setOpportunityPrefillProvince(initialProvince);
+                      } else {
+                        setOpportunityPrefillProvince(null);
+                      }
+                    }
+                    : undefined
                 }
-                isLoadingDetail={isLoadingPartnerDetail}
-                isManagement={isManagement}
+                onSelectOpportunityDetail={(opp) => setSelectedOppForDetail(opp)}
               />
-            )
-          )}
+            )}
 
-          {/* ============================================================ */}
-          {/* VIEW: PROPOSALS (KELOLA PROPOSAL - KHUSUS CSR_ADMIN) */}
-          {/* ============================================================ */}
-          {!isManagement && activeMenu === "proposals" && (
-            selectedProposalForReview ? (
-              <ReviewProposalPageView
-                proposal={selectedProposalForReview}
-                onBack={() => setSelectedProposalForReview(null)}
-                onSuccess={() => {
-                  fetchProposals();
-                  fetchOpportunities();
-                  fetchCollaborations();
-                }}
-                onNavigateToCollaboration={() => {
-                  setSelectedProposalForReview(null);
-                  setActiveMenu("collaborations");
-                }}
-              />
-            ) : (
-              <div className="w-full space-y-6 animate-in fade-in duration-300">
-                {/* Header Identitas & Ringkasan Total */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
-                  <div>
-                    <h1
-                      className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      Kelola Proposal CSR
-                    </h1>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                      Pantau dan kelola seluruh proposal kerja sama CSR yang terdaftar di sistem.
-                    </p>
-                  </div>
-                  <div className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-[#E8E8EA] text-xs font-semibold text-[#181343] self-start sm:self-auto shrink-0 shadow-2xs">
-                    Total <span className="font-bold text-[#181343]">{proposals.length}</span> Proposal
-                  </div>
-                </div>
-
-                {/* 3 KPI Cards Horizontal (Statistik Read-Only - Seragam & Anti-Slop) */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-                  {/* KPI 1: Menunggu Tinjauan */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex items-center gap-4 cursor-default">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
-                      <FileSearch className="w-5 h-5 text-slate-700" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-slate-600 block">
-                        Menunggu Tinjauan
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-0.5 tabular-nums">
-                        {proposalKpis.waitingReview}
-                      </div>
-                      <span className="text-xs text-slate-400 block">
-                        Proposal baru masuk
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* KPI 2: Dalam Tinjauan */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex items-center gap-4 cursor-default">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
-                      <ClipboardList className="w-5 h-5 text-slate-700" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-slate-600 block">
-                        Dalam Tinjauan
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-0.5 tabular-nums">
-                        {proposalKpis.underReview}
-                      </div>
-                      <span className="text-xs text-slate-400 block">
-                        Sedang dievaluasi tim CSR
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* KPI 3: Perlu Revisi */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex items-center gap-4 cursor-default">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
-                      <FileEdit className="w-5 h-5 text-slate-700" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-slate-600 block">
-                        Perlu Revisi
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-0.5 tabular-nums">
-                        {proposalKpis.needsRevision}
-                      </div>
-                      <span className="text-xs text-slate-400 block">
-                        Menunggu pembaruan mitra
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Toolbar Pencarian & Filter Selebar Area Konten */}
-                <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-4">
-                  <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
-                    {/* Search Input: ~70-75% width */}
-                    <div className="relative flex-1 md:flex-[3]">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={proposalSearch}
-                        onChange={(e) => setProposalSearch(e.target.value)}
-                        placeholder="Cari judul proposal, nama mitra, atau peluang CSR..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E8E8EA] bg-[#F9F9FB] text-xs focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 text-[#181343] placeholder:text-[#9A98A6]"
-                      />
-                    </div>
-
-                    {/* Dropdown Peluang CSR Filter: ~25-30% width */}
-                    <div className="w-full md:flex-1 md:max-w-xs">
-                      <select
-                        value={proposalOppFilter}
-                        onChange={(e) => setProposalOppFilter(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EA] text-xs font-semibold text-[#181343] bg-[#F9F9FB] focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 cursor-pointer"
-                      >
-                        <option value="ALL">Semua Peluang CSR</option>
-                        {opportunities.map((opp) => (
-                          <option key={opp.id} value={opp.id}>
-                            {opp.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Status Filter Buttons (Chips) */}
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs w-full">
-                    {[
-                      { id: "ALL", label: "Semua" },
-                      { id: "SUBMITTED", label: "Menunggu Tinjauan" },
-                      { id: "UNDER_REVIEW", label: "Dalam Tinjauan" },
-                      { id: "REVISION_REQUESTED", label: "Perlu Revisi" },
-                      { id: "ACCEPTED", label: "Disetujui" },
-                      { id: "REJECTED", label: "Ditolak" },
-                    ].map((st) => {
-                      const isSelected = proposalStatusFilter === st.id;
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => setProposalStatusFilter(st.id)}
-                          className={`px-3.5 py-1.5 rounded-xl font-semibold transition shrink-0 cursor-pointer text-xs ${isSelected
-                            ? "bg-[#181343] text-white shadow-2xs font-bold"
-                            : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
-                            }`}
-                        >
-                          {st.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Proposals Cards List (Responsive Grid) */}
-                {isLoadingProposals ? (
-                  <CardGridSkeleton count={3} />
-                ) : filteredProposals.length === 0 ? (
-                  <div className="py-16 text-center bg-white rounded-3xl border border-dashed border-[#C8C5D0] p-8 space-y-3 w-full">
-                    <div className="w-12 h-12 rounded-2xl bg-[#181343]/5 text-[#181343] flex items-center justify-center mx-auto">
-                      <Inbox className="w-6 h-6" />
-                    </div>
-                    <h4 className="font-bold text-[#181343] text-sm">
-                      {proposals.length === 0
-                        ? "Belum Ada Proposal Masuk"
-                        : "Tidak Ada Proposal Sesuai Filter"}
-                    </h4>
-                    <p className="text-xs text-[#787680] max-w-sm mx-auto leading-relaxed">
-                      {proposals.length === 0
-                        ? "Saat mitra pelaksana mengajukan proposal untuk peluang inisiatif Anda, proposal mereka akan muncul di sini untuk ditinjau."
-                        : "Coba sesuaikan kata kunci pencarian atau pilih filter status lainnya."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
-                    {filteredProposals.map((prop) => {
-                      const statusBadge = getProposalStatusBadge(prop.status);
-
-                      return (
-                        <div
-                          key={prop.id}
-                          className="w-full bg-white rounded-2xl border border-[#E8E8EA] hover:border-slate-300 shadow-2xs hover:shadow-xs transition-all p-5 flex flex-col justify-between space-y-4 group"
-                        >
-                          {/* Baris 1: Icon status di kiri atas (disamakan dengan referensi), Status badge di kanan atas */}
-                          <div className="flex items-center justify-between gap-2 w-full">
-                            {statusBadge.icon}
-
-                            {/* Status Badge di samping kanan kecil sesuai referensi Gambar 2 */}
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-colors border ${statusBadge.bg} ${statusBadge.text} ${statusBadge.border}`}
-                            >
-                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusBadge.dot}`} />
-                              <span>{statusBadge.label}</span>
-                            </span>
-                          </div>
-
-                          {/* Baris 2: Tulisan Yayasan di bawah icon, lalu Judul Proposal */}
-                          <div className="space-y-1 flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                              <span className="truncate" title={prop.partnerName || "Mitra Pelaksana"}>
-                                {prop.partnerName || "Mitra Pelaksana"}
-                              </span>
-                              {prop.partnerCity && (
-                                <span className="text-[11px] text-slate-400 font-normal shrink-0">
-                                  • {prop.partnerCity}
-                                </span>
-                              )}
-                            </div>
-
-                            <h3
-                              className="text-base font-bold text-[#181343] leading-snug group-hover:text-[#25205c] transition-colors line-clamp-2 cursor-pointer pt-0.5"
-                              onClick={() => setSelectedProposalForReview(prop)}
-                              title={cleanProposalText(prop.title) || prop.title}
-                            >
-                              {cleanProposalText(prop.title) || prop.title}
-                            </h3>
-                            <p className="text-xs text-[#787680] truncate">
-                              Peluang: <span className="text-slate-700 font-medium">{prop.opportunityTitle || "Peluang Umum"}</span>
-                            </p>
-                          </div>
-
-                          {/* Baris 3: Informasi Ringkas (Anggaran & Tanggal Pengajuan) */}
-                          <div className="p-3.5 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] grid grid-cols-2 gap-3 text-xs w-full">
-                            <div>
-                              <span className="text-[10px] uppercase font-bold text-[#787680] tracking-wider block">
-                                Anggaran
-                              </span>
-                              <span className="text-xs sm:text-sm font-bold text-[#181343] mt-0.5 block truncate">
-                                {formatRupiah(prop.proposedBudget)}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] uppercase font-bold text-[#787680] tracking-wider block">
-                                Diajukan
-                              </span>
-                              <span className="text-xs sm:text-sm font-semibold text-[#181343] mt-0.5 block truncate">
-                                {formatDate(prop.createdAt)}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Baris 4: Footer Meta & Aksi Lihat Detail */}
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0F0F2] w-full text-xs">
-                            <div>
-                              {prop.aiScore != null ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs">
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
-                                  <span>Skor {prop.aiScore}</span>
-                                </span>
-                              ) : prop.feedback && prop.status !== "ACCEPTED" ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/70">
-                                  <MessageSquareQuote className="w-3 h-3 text-amber-600" />
-                                  <span>Ada Catatan</span>
-                                </span>
-                              ) : prop.partnerCity ? (
-                                <span className="text-[11px] text-[#787680] flex items-center gap-1">
-                                  <MapPin className="w-3 h-3 text-slate-400" />
-                                  {prop.partnerCity}
-                                </span>
-                              ) : (
-                                <span className="text-[11px] text-slate-400">
-                                  {prop.durationMonths ? `${prop.durationMonths} Bulan` : "Fleksibel"}
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => setSelectedProposalForReview(prop)}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#181343] hover:text-[#25205c] transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-slate-50"
-                            >
-                              <span>Lihat Detail</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: COLLABORATIONS (KELOLA KERJA SAMA & MOU - KHUSUS CSR_ADMIN) */}
-          {/* ============================================================ */}
-          {!isManagement && activeMenu === "collaborations" && (
-            selectedCollabForDetail ? (
-              <CollaborationDetailFullPageView
-                collaboration={selectedCollabForDetail}
-                onBack={() => setSelectedCollabForDetail(null)}
-                onSuccess={() => {
-                  fetchCollaborations();
-                  fetchOpportunities();
-                  fetchProposals();
-                  fetchPrograms();
-                }}
-                onOpenChat={(collabId) => {
-                  setSelectedCollabForDetail(null);
-                  setActiveCollaborationChatId(collabId);
-                  setActiveMenu("conversations");
-                }}
-                onNavigateToMonitoring={() => {
-                  const linkedProg = programs.find(
-                    (p) =>
-                      p.collaborationId === selectedCollabForDetail.id ||
-                      (p.opportunityId === selectedCollabForDetail.opportunityId &&
-                        p.partnerId === selectedCollabForDetail.partnerId)
-                  );
-                  setSelectedCollabForDetail(null);
-                  if (linkedProg) {
-                    setSelectedProgramForDetail(linkedProg);
+            {/* ============================================================ */}
+            {/* VIEW: OPPORTUNITIES (PELUANG CSR & BI INITIATIVES) */}
+            {/* ============================================================ */}
+            {activeMenu === "opportunities" && (
+              !isManagement && isCreatingOpportunity ? (
+                <CreateOpportunityPageView
+                  initialProvince={opportunityPrefillProvince || undefined}
+                  initialDraft={opportunityPrefillDraft || undefined}
+                  onBack={() => {
+                    setIsCreatingOpportunity(false);
+                    setOpportunityPrefillProvince(null);
+                    setOpportunityPrefillDraft(null);
+                  }}
+                  onSuccess={() => {
+                    setIsCreatingOpportunity(false);
+                    setOpportunityPrefillProvince(null);
+                    setOpportunityPrefillDraft(null);
+                    fetchOpportunities();
+                  }}
+                />
+              ) : !isManagement && selectedOppForEdit ? (
+                <EditOpportunityPageView
+                  opportunity={selectedOppForEdit}
+                  onBack={() => setSelectedOppForEdit(null)}
+                  onSuccess={() => {
+                    setSelectedOppForEdit(null);
+                    fetchOpportunities();
+                  }}
+                />
+              ) : selectedOppForDetail ? (
+                <OpportunityDetailPageView
+                  opportunity={selectedOppForDetail}
+                  isManagement={isManagement}
+                  onBack={() => setSelectedOppForDetail(null)}
+                  onEdit={
+                    !isManagement
+                      ? (opp) => {
+                        setSelectedOppForDetail(null);
+                        setSelectedOppForEdit(opp);
+                      }
+                      : undefined
                   }
-                  setActiveMenu("programs");
-                }}
-              />
-            ) : (
-              <div className="w-full space-y-6 animate-in fade-in duration-300">
-                {/* Header Identitas & Ringkasan Total */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
-                  <div>
-                    <h1
-                      className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      Kelola Kerja Sama &amp; MoU
-                    </h1>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                      Pantau proses kesepakatan MoU, dokumen perjanjian, dan status undangan kolaborasi yang dikirim kepada mitra.
-                    </p>
-                  </div>
-                  <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-[#E8E8EA] text-xs font-semibold text-[#181343] self-start sm:self-auto shrink-0">
-                    {collabMainTab === "mou" ? (
-                      <>
-                        Total <span className="font-bold text-[#181343]">{collaborations.length}</span> kerja sama aktif
-                      </>
-                    ) : (
-                      <>
-                        Total <span className="font-bold text-[#181343]">{companyInvitations.length}</span> undangan dikirim
-                      </>
-                    )}
-                  </div>
-                </div>
+                  onInvitePartner={
+                    !isManagement
+                      ? (opp) => {
+                        setSelectedInviteInitialOppId(opp.id);
+                        setActiveMenu("partners");
+                      }
+                      : undefined
+                  }
+                />
+              ) : (
+                <OpportunitiesManagementView
+                  opportunities={opportunities}
+                  isLoading={isLoadingOpportunities}
+                  onRefresh={fetchOpportunities}
+                  onOpenCreateModal={!isManagement ? () => setIsCreatingOpportunity(true) : undefined}
+                  onOpenEditModal={!isManagement ? (opp) => setSelectedOppForEdit(opp) : undefined}
+                  onOpenDetailModal={(opp) => setSelectedOppForDetail(opp)}
+                  onDeleteOpportunity={!isManagement ? handleDeleteOpportunity : undefined}
+                  isManagement={isManagement}
+                />
+              )
+            )}
 
-                {/* Tab Switcher: Kesepakatan & MoU vs Daftar Undangan Mitra */}
-                <div
-                  role="tablist"
-                  aria-label="Sub-menu Kolaborasi dan Undangan Mitra"
-                  className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-collab-mou"
-                    aria-selected={collabMainTab === "mou"}
-                    onClick={() => setCollabMainTab("mou")}
-                    className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] ${
-                      collabMainTab === "mou"
-                        ? "bg-[#181343] text-white font-bold"
-                        : "bg-white border border-[#E8E8EA] text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>Kesepakatan &amp; MoU</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                        collabMainTab === "mou"
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {collaborations.length}
-                    </span>
-                  </button>
+            {/* ============================================================ */}
+            {/* VIEW: PARTNERS (KURASI MITRA & BI ECOSYSTEM) */}
+            {/* ============================================================ */}
+            {activeMenu === "partners" && (
+              selectedPartnerForDetail ? (
+                <PartnerFullProfileView
+                  partner={selectedPartnerForDetail}
+                  isOwner={false}
+                  onBack={() => setSelectedPartnerForDetail(null)}
+                  onInvitePitch={
+                    !isManagement
+                      ? () => {
+                        const p = selectedPartnerForDetail;
+                        setSelectedPartnerForDetail(null);
+                        setSelectedPartnerForInvite(p);
+                      }
+                      : undefined
+                  }
+                  onOpenChat={
+                    !isManagement
+                      ? () => {
+                        setSelectedPartnerForDetail(null);
+                        setActiveMenu("conversations");
+                      }
+                      : undefined
+                  }
+                />
+              ) : (
+                <PartnerCurationView
+                  partners={partners}
+                  isLoading={isLoadingPartners}
+                  focusFilter={partnerFocusFilter}
+                  onFocusFilterChange={(focus) => setPartnerFocusFilter(focus)}
+                  onRefresh={fetchPartners}
+                  onViewPartnerDetail={handleViewPartnerDetail}
+                  onInvitePitch={
+                    !isManagement ? (partner) => setSelectedPartnerForInvite(partner) : undefined
+                  }
+                  isLoadingDetail={isLoadingPartnerDetail}
+                  isManagement={isManagement}
+                />
+              )
+            )}
 
-                  <button
-                    type="button"
-                    role="tab"
-                    id="tab-collab-invitations"
-                    aria-selected={collabMainTab === "invitations"}
-                    onClick={() => {
-                      setCollabMainTab("invitations");
-                      fetchCompanyInvitations();
-                    }}
-                    className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#181343] ${
-                      collabMainTab === "invitations"
-                        ? "bg-[#181343] text-white font-bold"
-                        : "bg-white border border-[#E8E8EA] text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>Daftar Undangan Mitra</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                        collabMainTab === "invitations"
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {companyInvitations.length}
-                    </span>
-                  </button>
-                </div>
-
-                {collabMainTab === "invitations" ? (
-                  <div
-                    role="tabpanel"
-                    aria-labelledby="tab-collab-invitations"
-                  >
-                    <CompanyInvitationsTab
-                      invitations={companyInvitations}
-                      opportunities={opportunities}
-                      isLoading={isLoadingCompanyInvitations}
-                      errorMessage={companyInvitationsError}
-                      onRetry={fetchCompanyInvitations}
-                      onNavigateToPartners={() => setActiveMenu("partners")}
-                      onNavigateToProposals={() => setActiveMenu("proposals")}
-                      onReinvitePartner={(inv) => {
-                        const existingPartner = partners.find(
-                          (p) => p.id === inv.partnerId
-                        );
-                        setSelectedInviteInitialOppId(inv.opportunityId);
-                        setSelectedPartnerForInvite(
-                          existingPartner || {
-                            id: inv.partnerId,
-                            name: inv.partnerName || "Organisasi Mitra",
-                            city: inv.partnerCity,
-                            province: inv.partnerProvince,
-                            logoUrl: inv.partnerLogo,
-                            organizationType: inv.partnerOrganizationType,
-                            email: inv.partnerEmail,
-                            focusArea: (inv.partnerFocusArea as any) || "LAINNYA",
-                            status: "ACTIVE",
-                            createdAt: inv.createdAt,
-                          }
-                        );
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    role="tabpanel"
-                    aria-labelledby="tab-collab-mou"
-                    className="space-y-6"
-                  >
-
-                {/* 3 KPI Cards Horizontal (Statistik Read-Only) */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-                  {/* KPI 1: Dalam Proses */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex flex-col justify-between cursor-default">
-                    <span className="text-xs font-semibold text-slate-600 block">
-                      Dalam Proses
-                    </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-1.5">
-                      {collabKpis.inProcess}
-                    </div>
-                    <span className="text-xs text-[#787680] block">
-                      Tahap pembahasan kesepakatan
-                    </span>
-                  </div>
-
-                  {/* KPI 2: MoU Disepakati */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex flex-col justify-between cursor-default">
-                    <span className="text-xs font-semibold text-slate-600 block">
-                      MoU Disepakati
-                    </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-1.5">
-                      {collabKpis.agreed}
-                    </div>
-                    <span className="text-xs text-[#787680] block">
-                      Perjanjian resmi disahkan
-                    </span>
-                  </div>
-
-                  {/* KPI 3: Nilai Kesepakatan */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs w-full flex flex-col justify-between cursor-default">
-                    <span className="text-xs font-semibold text-slate-600 block">
-                      Nilai Kesepakatan
-                    </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-[#181343] my-1.5 truncate">
-                      {formatRupiah(collabKpis.totalAgreedBudget)}
-                    </div>
-                    <span className="text-xs text-[#787680] block">
-                      Total komitmen dana MoU disahkan
-                    </span>
-                  </div>
-                </div>
-
-                {/* Toolbar Pencarian & Filter Selebar Area Konten */}
-                <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-4">
-                  <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
-                    {/* Search Input: ~70-75% width */}
-                    <div className="relative flex-1 md:flex-[3]">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={collabSearch}
-                        onChange={(e) => setCollabSearch(e.target.value)}
-                        placeholder="Cari kerja sama berdasarkan nama mitra, judul inisiatif, atau program..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E8E8EA] bg-[#F9F9FB] text-xs focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 text-[#181343] placeholder:text-[#9A98A6]"
-                      />
-                    </div>
-
-                    {/* Dropdown Peluang CSR Filter: ~25-30% width */}
-                    <div className="w-full md:flex-1 md:max-w-xs">
-                      <select
-                        value={collabOppFilter}
-                        onChange={(e) => setCollabOppFilter(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EA] text-xs font-semibold text-[#181343] bg-[#F9F9FB] focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 cursor-pointer"
+            {/* ============================================================ */}
+            {/* VIEW: PROPOSALS (KELOLA PROPOSAL - KHUSUS CSR_ADMIN) */}
+            {/* ============================================================ */}
+            {!isManagement && activeMenu === "proposals" && (
+              selectedProposalForReview ? (
+                <ReviewProposalPageView
+                  proposal={selectedProposalForReview}
+                  onBack={() => setSelectedProposalForReview(null)}
+                  onSuccess={() => {
+                    fetchProposals();
+                    fetchOpportunities();
+                    fetchCollaborations();
+                  }}
+                  onNavigateToCollaboration={() => {
+                    setSelectedProposalForReview(null);
+                    setActiveMenu("collaborations");
+                  }}
+                />
+              ) : (
+                <div className="w-full space-y-6 animate-in fade-in duration-300">
+                  {/* Header Identitas & Ringkasan Total */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+                    <div className="space-y-1">
+                      <h1
+                        className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
+                        style={{ fontFamily: "var(--font-display)" }}
                       >
-                        <option value="ALL">Semua Peluang CSR</option>
-                        {opportunities.map((opp) => (
-                          <option key={opp.id} value={opp.id}>
-                            {opp.title}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Status Filter Buttons (Chips) */}
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs w-full">
-                    {[
-                      { id: "ALL", label: "Semua" },
-                      { id: "IN_DISCUSSION", label: "Dalam Pembahasan" },
-                      { id: "AWAITING_SIGNATURE", label: "Menunggu Penandatanganan" },
-                      { id: "AGREED", label: "Disepakati" },
-                      { id: "OTHER", label: "Lainnya" },
-                    ].map((st) => {
-                      const isSelected = collabStatusFilter === st.id;
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => setCollabStatusFilter(st.id)}
-                          className={`px-3.5 py-1.5 rounded-xl font-semibold transition shrink-0 cursor-pointer text-xs ${isSelected
-                            ? "bg-[#181343] text-white shadow-2xs font-bold"
-                            : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
-                            }`}
-                        >
-                          {st.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* List Content */}
-                {isLoadingCollaborations ? (
-                  <CardGridSkeleton count={3} />
-                ) : filteredCollaborations.length === 0 ? (
-                  <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-[#E8E8EA] p-8 space-y-4">
-                    <div className="w-14 h-14 rounded-2xl bg-[#F9F9FB] text-[#181343] flex items-center justify-center mx-auto border border-[#E8E8EA]">
-                      <HeartHandshake className="w-7 h-7" />
-                    </div>
-                    <div className="max-w-md mx-auto space-y-1">
-                      <h4 className="font-bold text-[#181343] text-base">
-                        {collaborations.length === 0
-                          ? "Belum Ada Kerja Sama Terbentuk"
-                          : "Tidak Ada Kerja Sama yang Sesuai"}
-                      </h4>
-                      <p className="text-xs text-[#787680] leading-relaxed">
-                        {collaborations.length === 0
-                          ? "Kerja sama dan kesepakatan MoU terbentuk otomatis setelah Anda menyetujui proposal dari mitra pelaksana di tab Kelola Proposal."
-                          : "Coba ubah kata kunci pencarian atau ganti filter status di atas."}
+                        Kelola Proposal CSR
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-600">
+                        Pantau dan kelola seluruh proposal kerja sama CSR yang terdaftar di sistem.
                       </p>
                     </div>
-                    {collaborations.length === 0 ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => setActiveMenu("proposals")}
-                        className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold rounded-xl"
-                        rightIcon={<ArrowRight className="w-4 h-4" />}
-                      >
-                        Buka Kelola Proposal
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setCollabSearch("");
-                          setCollabStatusFilter("ALL");
-                          setCollabOppFilter("ALL");
-                        }}
-                        className="border-[#E8E8EA] text-slate-700 text-xs rounded-xl"
-                      >
-                        Reset Filter
-                      </Button>
-                    )}
+                    <div className="px-3.5 py-1.5 rounded-xl bg-white border border-[#DBEAFE] text-xs font-semibold text-[#0A2558] self-start sm:self-auto shrink-0 shadow-2xs">
+                      Total <span className="font-bold text-[#10519B]">{proposals.length}</span> Proposal
+                    </div>
                   </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
-                    {filteredCollaborations.map((collab) => {
-                      const isAgreed = collab.status === "AGREED";
-                      const isNegotiation = collab.status === "NEGOTIATION";
-                      const isCancelled = collab.status === "CANCELLED";
-                      const titleClean = cleanProposalText(collab.proposalTitle) || collab.opportunityTitle || "Program Kerja Sama CSR";
 
-                      return (
-                        <div
-                          key={collab.id}
-                          className="bg-white rounded-2xl border border-[#E8E8EA] hover:border-slate-300 shadow-2xs hover:shadow-xs p-5 flex flex-col justify-between gap-4 transition"
+                  {/* 3 KPI Cards Horizontal (Statistik Read-Only - Seragam & Anti-Slop) */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    {/* KPI 1: Menunggu Tinjauan */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-blue-50/95">Menunggu Tinjauan</span>
+                        <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <FilledKpiIcon icon={FileSearch} className="w-4 h-4 text-sky-200" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                          {proposalKpis.waitingReview}
+                        </div>
+                        <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                          Proposal baru masuk
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* KPI 2: Dalam Tinjauan */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-blue-50/95">Dalam Tinjauan</span>
+                        <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <FilledKpiIcon icon={ClipboardList} className="w-4 h-4 text-cyan-300" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                          {proposalKpis.underReview}
+                        </div>
+                        <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                          Sedang dievaluasi tim CSR
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* KPI 3: Perlu Revisi */}
+                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-blue-50/95">Perlu Revisi</span>
+                        <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <FilledKpiIcon icon={FileEdit} className="w-4 h-4 text-amber-300" />
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                          {proposalKpis.needsRevision}
+                        </div>
+                        <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                          Menunggu pembaruan mitra
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Toolbar Pencarian & Filter Selebar Area Konten */}
+                  <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs space-y-4">
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
+                      {/* Search Input */}
+                      <div className="relative flex-1 md:flex-[3]">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={proposalSearch}
+                          onChange={(e) => setProposalSearch(e.target.value)}
+                          placeholder="Cari judul proposal, nama mitra, atau peluang CSR..."
+                          className="w-full min-h-[40px] pl-10 pr-4 py-2 rounded-xl border border-[#DBEAFE] bg-[#F8FBFF] text-xs sm:text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558] placeholder:text-slate-400 transition-all"
+                        />
+                      </div>
+
+                      {/* Dropdown Peluang CSR Filter */}
+                      <div className="w-full md:flex-1 md:max-w-xs">
+                        <select
+                          value={proposalOppFilter}
+                          onChange={(e) => setProposalOppFilter(e.target.value)}
+                          className="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-[#DBEAFE] text-xs font-semibold text-[#0A2558] bg-[#F8FBFF] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] cursor-pointer transition-all"
                         >
-                          {/* Header: Logo, Nama Mitra, Kota & Status Badge */}
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2.5">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <ProposalPartnerLogo logoUrl={collab.partnerLogo} name={collab.partnerName || "Mitra"} />
-                                <div className="min-w-0">
-                                  <h4 className="font-bold text-[#181343] text-sm truncate" title={collab.partnerName || "Mitra CSR"}>
-                                    {collab.partnerName || "Mitra CSR"}
-                                  </h4>
-                                  {collab.partnerCity && (
-                                    <span className="flex items-center gap-1 text-[11px] text-slate-500">
-                                      <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                                      <span className="truncate">{collab.partnerCity}</span>
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="shrink-0">
-                                {isAgreed ? (
-                                  <Badge variant="emerald" size="sm" hasDot>
-                                    MoU Disepakati
-                                  </Badge>
-                                ) : isNegotiation ? (
-                                  <Badge variant="amber" size="sm" hasDot>
-                                    Negosiasi
-                                  </Badge>
-                                ) : isCancelled ? (
-                                  <Badge variant="rose" size="sm" hasDot>
-                                    Dibatalkan
-                                  </Badge>
-                                ) : (
-                                  <Badge variant="slate" size="sm">
-                                    {collab.status}
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Judul Proposal & Peluang CSR */}
-                            <div className="space-y-1">
-                              <h3
-                                className="text-sm font-bold text-[#181343] leading-snug line-clamp-2"
-                                title={titleClean}
-                              >
-                                {titleClean}
-                              </h3>
-                              {collab.opportunityTitle && (
-                                <p className="text-[11px] text-slate-500 truncate" title={collab.opportunityTitle}>
-                                  Inisiatif: <span className="font-medium text-slate-700">{collab.opportunityTitle}</span>
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Parameter Utama: Anggaran & Jadwal/Sasaran */}
-                          <div className="space-y-3 pt-3 border-t border-slate-100">
-                            <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E8E8EA] space-y-1.5 text-xs">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-slate-500">Anggaran Disepakati</span>
-                                <span className="font-bold text-[#009E75]">
-                                  {formatRupiah(collab.finalBudget || collab.proposedBudget)}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-slate-500">Dokumen MoU</span>
-                                {isAgreed ? (
-                                  <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                                    <CheckCircle2 className="w-3 h-3" />
-                                    Telah Disepakati
-                                  </span>
-                                ) : collab.mouDocumentUrl ? (
-                                  <span className="text-amber-700 font-semibold flex items-center gap-1">
-                                    <Clock className="w-3 h-3" />
-                                    Dalam Proses
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-400">Belum Diunggah</span>
-                                )}
-                              </div>
-
-                              {collab.targetBeneficiaries && (
-                                <div className="text-[11px] text-slate-600 truncate pt-0.5 border-t border-slate-200/60">
-                                  Sasaran: <span className="text-slate-700">{collab.targetBeneficiaries}</span>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Actions Bottom */}
-                            <div className="flex items-center justify-between gap-2 pt-1">
-                              {isAgreed ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const linkedProg = programs.find(
-                                      (p) =>
-                                        p.collaborationId === collab.id ||
-                                        (p.opportunityId === collab.opportunityId && p.partnerId === collab.partnerId)
-                                    );
-                                    if (linkedProg) {
-                                      setSelectedProgramForDetail(linkedProg);
-                                    }
-                                    setActiveMenu("programs");
-                                  }}
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
-                                >
-                                  <Activity className="w-3.5 h-3.5" />
-                                  <span>Monitoring</span>
-                                </button>
-                              ) : (
-                                <span className="text-[11px] text-slate-400">
-                                  {collab.notes && collab.notes.trim() ? "Catatan terlampir" : ""}
-                                </span>
-                              )}
-
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer ml-auto"
-                                onClick={() => setSelectedCollabForDetail(collab)}
-                                rightIcon={<ArrowRight className="w-3 h-3" />}
-                              >
-                                Detail Kesepakatan
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                  </div>
-                )}
-              </div>
-            )
-          )}
-          {/* ============================================================ */}
-          {/* VIEW: PROGRAMS (PELAKSANAAN PROGRAM & MONITORING) */}
-          {/* ============================================================ */}
-          {activeMenu === "programs" && (
-            selectedProgramForDetail ? (
-              <ProgramMonitoringDetailView
-                program={selectedProgramForDetail}
-                onBack={() => {
-                  setSelectedProgramForDetail(null);
-                  setProgramInitialTab(undefined);
-                }}
-                onProgramUpdated={() => {
-                  fetchPrograms();
-                }}
-                onOpenChat={(collabId) => {
-                  setSelectedProgramForDetail(null);
-                  setProgramInitialTab(undefined);
-                  if (collabId) {
-                    setActiveCollaborationChatId(collabId);
-                  }
-                  setActiveMenu("conversations");
-                }}
-                isManagement={isManagement}
-                initialTab={programInitialTab}
-              />
-            ) : (
-              <div className="space-y-5">
-                {/* Header Pengawasan Program (Standar Seragam Anti-Slop) */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
-                  <div className="space-y-1">
-                    <h1
-                      className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {isManagement ? "Pengawasan Program" : "Pelaksanaan Program"}
-                    </h1>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      {isManagement
-                        ? "Pantau realisasi milestone lapangan, progres kegiatan mitra, dan verifikasi pelaporan kegiatan."
-                        : "Pantau progres pelaksanaan program CSR, tahapan kegiatan lapangan, dan kepatuhan pelaporan."}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                    <button
-                      type="button"
-                      onClick={fetchPrograms}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer shadow-xs"
-                      title="Segarkan program"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPrograms ? "animate-spin text-[#009E75]" : "text-slate-500"}`} />
-                      <span>Segarkan</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 1. 4 KPI Card Pelaksanaan Program (Desain Clean, Modern & Konsisten Persis Kolaborasi Aktif) */}
-                {(() => {
-                  const opStats = {
-                    inProgress: programs.filter((p) => p.status === "IN_PROGRESS").length,
-                    pendingActivities: programs.reduce(
-                      (acc, p) => acc + (p.pendingActivitiesCount ?? (p.status === "IN_PROGRESS" ? 1 : 0)),
-                      0
-                    ),
-                    pendingVerification: programs.reduce(
-                      (acc, p) => acc + (p.pendingVerificationCount || 0),
-                      0
-                    ),
-                    completed: programs.filter((p) => p.status === "COMPLETED").length,
-                  };
-
-                  return (
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                      {/* Kartu 1: Program Berjalan */}
-                      <div className="bg-[#F0F5FC] rounded-2xl border border-[#D0E2F7] border-b-[3px] border-b-[#2563EB] p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-600 block">
-                            Program Berjalan
-                          </span>
-                          <div className="w-8 h-8 rounded-full bg-blue-100/80 text-[#2563EB] flex items-center justify-center shrink-0">
-                            <Activity className="w-4 h-4 text-[#2563EB]" />
-                          </div>
-                        </div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight tabular-nums">
-                          {opStats.inProgress}
-                        </div>
-                        <span className="text-[11px] text-slate-500 block">
-                          Program dalam pelaksanaan
-                        </span>
-                      </div>
-
-                      {/* Kartu 2: Aktivitas Tersisa */}
-                      <div className="bg-[#F0F8F5] rounded-2xl border border-[#CCE9DD] border-b-[3px] border-b-[#10B981] p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-600 block">
-                            Aktivitas Tersisa
-                          </span>
-                          <div className="w-8 h-8 rounded-full bg-emerald-100/80 text-[#10B981] flex items-center justify-center shrink-0">
-                            <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
-                          </div>
-                        </div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-[#065F46] tracking-tight tabular-nums">
-                          {opStats.pendingActivities}
-                        </div>
-                        <span className="text-[11px] text-slate-500 block">
-                          Kegiatan yang belum selesai
-                        </span>
-                      </div>
-
-                      {/* Kartu 3: Menunggu Verifikasi */}
-                      <div className="bg-[#FFFDF5] rounded-2xl border border-[#FDE68A] border-b-[3px] border-b-[#F59E0B] p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-600 block">
-                            Menunggu Verifikasi
-                          </span>
-                          <div className="w-8 h-8 rounded-full bg-amber-100/80 text-[#D97706] flex items-center justify-center shrink-0">
-                            <Clock className="w-4 h-4 text-[#D97706]" />
-                          </div>
-                        </div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums">
-                          {opStats.pendingVerification}
-                        </div>
-                        <span className="text-[11px] text-slate-500 block">
-                          Laporan perlu ditinjau
-                        </span>
-                      </div>
-
-                      {/* Kartu 4: Program Selesai */}
-                      <div className="bg-white rounded-2xl border border-[#E2E8F0] border-b-[3px] border-b-[#10B981] p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-600 block">
-                            Program Selesai
-                          </span>
-                          <div className="w-8 h-8 rounded-full bg-emerald-100/70 text-[#10B981] flex items-center justify-center shrink-0">
-                            <FileCheck2 className="w-4 h-4 text-[#10B981]" />
-                          </div>
-                        </div>
-                        <div className="text-2xl sm:text-3xl font-extrabold text-[#059669] tracking-tight tabular-nums">
-                          {opStats.completed}
-                        </div>
-                        <span className="text-[11px] text-slate-500 block">
-                          Program yang telah rampung
-                        </span>
+                          <option value="ALL">Semua Peluang CSR</option>
+                          {opportunities.map((opp) => (
+                            <option key={opp.id} value={opp.id}>
+                              {opp.title}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
-                  );
-                })()}
 
-                {/* 2. Filter & Pencarian yang Rapi dalam Bahasa Indonesia */}
-                <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3">
-                  <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <div className="relative flex-1 w-full">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        placeholder="Cari judul program, mitra pelaksana, inisiatif, atau lokasi..."
-                        value={programSearch}
-                        onChange={(e) => {
-                          setProgramSearch(e.target.value);
-                          setProgramPage(1);
-                        }}
-                        className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                      />
-                    </div>
-
-                    <div className="w-full sm:w-auto">
-                      <select
-                        value={programFocusFilter}
-                        onChange={(e) => {
-                          setProgramFocusFilter(e.target.value);
-                          setProgramPage(1);
-                        }}
-                        className="w-full sm:w-auto text-xs py-2.5 px-3.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
-                      >
-                        <option value="ALL">Semua Bidang CSR</option>
-                        {csrFocusAreaEnum.map((fa: CsrFocusArea) => (
-                          <option key={fa} value={fa}>
-                            {FOCUS_AREA_CONFIG[fa]?.label || fa}
-                          </option>
-                        ))}
-                      </select>
+                    {/* Status Filter Buttons (Chips) */}
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs w-full">
+                      {[
+                        { id: "ALL", label: "Semua" },
+                        { id: "SUBMITTED", label: "Menunggu Tinjauan" },
+                        { id: "UNDER_REVIEW", label: "Dalam Tinjauan" },
+                        { id: "REVISION_REQUESTED", label: "Perlu Revisi" },
+                        { id: "ACCEPTED", label: "Disetujui" },
+                        { id: "REJECTED", label: "Ditolak" },
+                      ].map((st) => {
+                        const isSelected = proposalStatusFilter === st.id;
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setProposalStatusFilter(st.id)}
+                            className={`px-3.5 py-1.5 rounded-xl font-semibold transition shrink-0 cursor-pointer text-xs ${isSelected
+                              ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-xs font-bold"
+                              : "bg-[#F8FBFF] border border-[#DBEAFE] hover:bg-[#EDF6FF] text-slate-600 hover:text-[#0A2558]"
+                              }`}
+                          >
+                            {st.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Status Filter Chips - Selaras dengan gradasi tema Ringkasan */}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                    <span className="text-[11px] font-semibold text-slate-400 mr-1 flex items-center gap-1">
-                      <Filter className="w-3.5 h-3.5" /> Status Program:
-                    </span>
-                    {[
-                      { id: "ALL", label: "Semua Status" },
-                      { id: "PLANNED", label: "Persiapan" },
-                      { id: "IN_PROGRESS", label: "Sedang Berjalan" },
-                      { id: "COMPLETED", label: "Selesai" },
-                      { id: "ON_HOLD", label: "Ditunda" },
-                      { id: "CANCELLED", label: "Dibatalkan" },
-                    ].map((chip) => {
-                      const isSelected = programStatusFilter === chip.id;
-                      return (
-                        <button
-                          key={chip.id}
-                          type="button"
-                          onClick={() => {
-                            setProgramStatusFilter(chip.id);
-                            setProgramPage(1);
-                          }}
-                          className={`text-xs px-3.5 py-1.5 rounded-xl font-medium transition-all cursor-pointer ${
-                            isSelected
-                              ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-sm font-semibold"
-                              : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/80"
-                          }`}
-                        >
-                          {chip.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 3. Kartu Program Ramping & Berbasis Thumbnail Kategori (Sesuai Referensi UI) */}
-                {isLoadingPrograms ? (
-                  <CardGridSkeleton count={3} />
-                ) : filteredPrograms.length === 0 ? (
-                  <div className="p-12 text-center bg-white rounded-3xl border border-[#E5E7EB] shadow-2xs space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                      <Activity className="w-6 h-6" />
+                  {/* Proposals Cards List (Responsive Grid) */}
+                  {isLoadingProposals ? (
+                    <CardGridSkeleton count={3} />
+                  ) : filteredProposals.length === 0 ? (
+                    <div className="py-16 text-center bg-white rounded-3xl border border-dashed border-[#C8C5D0] p-8 space-y-3 w-full">
+                      <div className="w-12 h-12 rounded-2xl bg-[#EDF6FF] border border-[#CBE7FD] text-[#1765F5] flex items-center justify-center mx-auto">
+                        <Inbox className="w-6 h-6" />
+                      </div>
+                      <h4 className="font-bold text-[#0A2558] text-sm">
+                        {proposals.length === 0
+                          ? "Belum Ada Proposal Masuk"
+                          : "Tidak Ada Proposal Sesuai Filter"}
+                      </h4>
+                      <p className="text-xs text-[#787680] max-w-sm mx-auto leading-relaxed">
+                        {proposals.length === 0
+                          ? "Saat mitra pelaksana mengajukan proposal untuk peluang inisiatif Anda, proposal mereka akan muncul di sini untuk ditinjau."
+                          : "Coba sesuaikan kata kunci pencarian atau pilih filter status lainnya."}
+                      </p>
                     </div>
-                    <h4 className="text-base font-bold text-[#181343]">
-                      Tidak Ada Program Ditemukan
-                    </h4>
-                    <p className="text-xs text-slate-600 max-w-md mx-auto">
-                      {programSearch || programStatusFilter !== "ALL" || programFocusFilter !== "ALL"
-                        ? "Tidak ada program yang sesuai dengan kriteria filter pencarian."
-                        : "Program pelaksanaan akan otomatis terbuat saat kontrak kolaborasi disepakati bersama mitra."}
-                    </p>
-                    {!isManagement && collaborations.some((c) => c.status === "NEGOTIATION") && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActiveMenu("collaborations")}
-                        leftIcon={<FileCheck2 className="w-4 h-4" />}
-                        className="mt-2"
-                      >
-                        Buka Tab Kolaborasi &amp; Sahkan MoU
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-3.5">
-                      {paginatedPrograms.map((prog) => {
-                        const categoryConfig = getProgramCategoryVisual(prog.focusArea);
-                        const CategoryIcon = categoryConfig.icon;
-                        const activityProgress = Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
-                        const pendingVerif = prog.pendingVerificationCount ?? 0;
-                        const budgetNum = parseFloat(prog.budget || "0");
-                        const spentNum = parseFloat(prog.spentBudget || "0");
-                        const spentPercent = budgetNum > 0 ? Math.min(100, Math.round((spentNum / budgetNum) * 100)) : 0;
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full">
+                      {filteredProposals.map((prop) => {
+                        const statusBadge = getProposalStatusBadge(prop.status);
 
                         return (
                           <div
-                            key={prog.id}
-                            onClick={() => setSelectedProgramForDetail(prog)}
-                            className="group relative bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:border-[#93C5FD] hover:shadow-[0_4px_16px_rgba(37,99,235,0.08)] transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer"
+                            key={prop.id}
+                            className="w-full bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#93C5FD] shadow-2xs hover:shadow-md transition-all p-5 flex flex-col justify-between space-y-4 group"
                           >
-                            {/* Sisi Kiri: Thumbnail Kategori & Info Utama */}
-                            <div className="flex items-center gap-4 min-w-0 flex-1 lg:pr-8 xl:pr-10">
-                              {/* Thumbnail Box */}
-                              <div
-                                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0 transition-colors ${categoryConfig.thumbnailBg}`}
+                            {/* Baris 1: Icon status di kiri atas, Status badge di kanan atas */}
+                            <div className="flex items-center justify-between gap-2 w-full">
+                              {statusBadge.icon}
+
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-colors border ${statusBadge.bg} ${statusBadge.text} ${statusBadge.border}`}
                               >
-                                <CategoryIcon className={`w-6 h-6 sm:w-7 sm:h-7 ${categoryConfig.iconColor}`} />
-                              </div>
-
-                              {/* Text Block */}
-                              <div className="space-y-1.5 min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span
-                                    className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-md ${categoryConfig.badgeClass}`}
-                                  >
-                                    {categoryConfig.label}
-                                  </span>
-                                  {prog.sustainabilityReport && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                      <Sparkles className="w-3 h-3 text-emerald-600" />
-                                      <span>Laporan ESG Siap</span>
-                                    </span>
-                                  )}
-                                </div>
-
-                                <h3 className="text-sm sm:text-base font-bold text-[#0A2558] leading-snug group-hover:text-[#2563EB] transition-colors line-clamp-2 max-w-full lg:max-w-[360px] xl:max-w-[430px]">
-                                  {prog.title}
-                                </h3>
-
-                                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-normal">
-                                  <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                  <span className="truncate">{prog.partnerName || "Mitra Pelaksana"}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Kolom Tengah 1: Progress Program */}
-                            <div className="flex lg:flex-col items-center lg:items-start justify-between lg:justify-center min-w-[120px] lg:min-w-[135px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5 space-y-0 lg:space-y-1.5">
-                              <span className="text-[11px] font-medium text-slate-500">
-                                Progress Program
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusBadge.dot}`} />
+                                <span>{statusBadge.label}</span>
                               </span>
-                              <div className="space-y-1.5">
-                                <div className="text-base sm:text-lg font-bold text-slate-900 tabular-nums">
-                                  {activityProgress}%
-                                </div>
-                                <div className="w-24 sm:w-28 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full transition-all duration-500 ${
-                                      activityProgress >= 100
-                                        ? "bg-gradient-to-r from-[#059669] to-[#34D399]"
-                                        : activityProgress > 0
-                                        ? "bg-gradient-to-r from-[#1D4ED8] to-[#38BDF8]"
-                                        : "bg-slate-200"
-                                    }`}
-                                    style={{ width: `${Math.min(activityProgress, 100)}%` }}
-                                  />
-                                </div>
-                              </div>
                             </div>
 
-                            {/* Kolom Tengah 2: Lokasi */}
-                            <div className="flex items-center gap-2 min-w-[125px] lg:min-w-[145px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5">
-                              <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                              <div className="min-w-0 text-xs">
-                                <span className="font-semibold text-slate-900 block truncate">
-                                  {prog.targetCity || "Indonesia"}
+                            {/* Baris 2: Tulisan Yayasan di bawah icon, lalu Judul Proposal */}
+                            <div className="space-y-1 flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                                <span className="truncate" title={prop.partnerName || "Mitra Pelaksana"}>
+                                  {prop.partnerName || "Mitra Pelaksana"}
                                 </span>
-                                <span className="text-[11px] text-slate-500 block truncate">
-                                  {prog.targetProvince || "Nasional"}
-                                </span>
+                                {prop.partnerCity && (
+                                  <span className="text-[11px] text-slate-400 font-normal shrink-0">
+                                    • {prop.partnerCity}
+                                  </span>
+                                )}
                               </div>
+
+                              <h3
+                                className="text-base font-bold text-[#0A2558] leading-snug group-hover:text-[#10519B] transition-colors line-clamp-2 cursor-pointer pt-0.5"
+                                onClick={() => setSelectedProposalForReview(prop)}
+                                title={cleanProposalText(prop.title) || prop.title}
+                              >
+                                {cleanProposalText(prop.title) || prop.title}
+                              </h3>
+                              <p className="text-xs text-[#787680] truncate">
+                                Peluang: <span className="text-slate-700 font-medium">{prop.opportunityTitle || "Peluang Umum"}</span>
+                              </p>
                             </div>
 
-                            {/* Kolom Kanan: Status & Anggaran */}
-                            <div className="flex sm:flex-col items-start sm:items-end justify-between sm:justify-center min-w-[160px] lg:min-w-[185px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5 space-y-2">
-                              {/* Status Badge Pill */}
-                              <div>{renderProgramStatusPill(prog.status, pendingVerif)}</div>
-
-                              {/* Anggaran & Serapan */}
-                              <div className="text-left sm:text-right space-y-0.5">
-                                <div className="text-xs sm:text-sm font-bold text-[#0A2558] tabular-nums">
-                                  <span>{formatRupiah(prog.budget)}</span>
-                                </div>
-                                <span className="text-[11px] text-[#059669] font-semibold block">
-                                  Realisasi: {formatRupiah(prog.spentBudget || "0")}
-                                  {budgetNum > 0 ? ` (${spentPercent}%)` : ""}
+                            {/* Baris 3: Informasi Ringkas (Anggaran & Tanggal Pengajuan) */}
+                            <div className="p-3.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] grid grid-cols-2 gap-3 text-xs w-full">
+                              <div>
+                                <span className="text-[10px] uppercase font-bold text-[#787680] tracking-wider block">
+                                  Anggaran
+                                </span>
+                                <span className="text-xs sm:text-sm font-bold text-[#0A2558] mt-0.5 block truncate">
+                                  {formatRupiah(prop.proposedBudget)}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] uppercase font-bold text-[#787680] tracking-wider block">
+                                  Diajukan
+                                </span>
+                                <span className="text-xs sm:text-sm font-semibold text-[#0A2558] mt-0.5 block truncate">
+                                  {formatDate(prop.createdAt)}
                                 </span>
                               </div>
                             </div>
 
-                            {/* Ujung Kanan: Tombol Navigasi Panah */}
-                            <div className="hidden lg:flex items-center justify-center pl-1">
-                              <div className="w-9 h-9 rounded-xl border border-slate-200/90 bg-slate-50 text-slate-400 group-hover:bg-gradient-to-r group-hover:from-[#1A60B0] group-hover:via-[#10519B] group-hover:to-[#073E8A] group-hover:text-white group-hover:border-transparent group-hover:translate-x-0.5 group-hover:shadow-xs transition-all flex items-center justify-center shrink-0">
-                                <ChevronRight className="w-4 h-4" />
+                            {/* Baris 4: Footer Meta & Aksi Lihat Detail */}
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EDF2F7] w-full text-xs">
+                              <div>
+                                {prop.aiScore != null ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70 shadow-2xs">
+                                    <Sparkles className="w-3 h-3 text-emerald-600" />
+                                    <span>Skor {prop.aiScore}</span>
+                                  </span>
+                                ) : prop.feedback && prop.status !== "ACCEPTED" ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/70">
+                                    <MessageSquareQuote className="w-3 h-3 text-amber-600" />
+                                    <span>Ada Catatan</span>
+                                  </span>
+                                ) : prop.partnerCity ? (
+                                  <span className="text-[11px] text-[#787680] flex items-center gap-1">
+                                    <MapPin className="w-3 h-3 text-slate-400" />
+                                    {prop.partnerCity}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] text-slate-400">
+                                    {prop.durationMonths ? `${prop.durationMonths} Bulan` : "Fleksibel"}
+                                  </span>
+                                )}
                               </div>
+
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProposalForReview(prop)}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#10519B] hover:text-[#073E8A] transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-[#EDF6FF]"
+                              >
+                                <span>Lihat Detail</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
                         );
                       })}
                     </div>
+                  )}
+                </div>
+              )
+            )}
 
-                    {/* Pagination Bar */}
-                    {filteredPrograms.length > 0 && (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 text-xs text-slate-600">
-                        <div>
-                          Menampilkan{" "}
-                          <span className="font-bold text-[#0A2558]">
-                            {Math.min((programPage - 1) * PROGRAM_ITEMS_PER_PAGE + 1, filteredPrograms.length)}
-                          </span>
-                          -
-                          <span className="font-bold text-[#0A2558]">
-                            {Math.min(programPage * PROGRAM_ITEMS_PER_PAGE, filteredPrograms.length)}
-                          </span>{" "}
-                          dari{" "}
-                          <span className="font-bold text-[#0A2558]">
-                            {filteredPrograms.length}
-                          </span>{" "}
-                          program
+            {/* ============================================================ */}
+            {/* VIEW: COLLABORATIONS (KELOLA KERJA SAMA & MOU - KHUSUS CSR_ADMIN) */}
+            {/* ============================================================ */}
+            {!isManagement && activeMenu === "collaborations" && (
+              selectedCollabForDetail ? (
+                <CollaborationDetailFullPageView
+                  collaboration={selectedCollabForDetail}
+                  onBack={() => setSelectedCollabForDetail(null)}
+                  onSuccess={() => {
+                    fetchCollaborations();
+                    fetchOpportunities();
+                    fetchProposals();
+                    fetchPrograms();
+                  }}
+                  onOpenChat={(collabId) => {
+                    setSelectedCollabForDetail(null);
+                    setActiveCollaborationChatId(collabId);
+                    setActiveMenu("conversations");
+                  }}
+                  onNavigateToMonitoring={() => {
+                    const linkedProg = programs.find(
+                      (p) =>
+                        p.collaborationId === selectedCollabForDetail.id ||
+                        (p.opportunityId === selectedCollabForDetail.opportunityId &&
+                          p.partnerId === selectedCollabForDetail.partnerId)
+                    );
+                    setSelectedCollabForDetail(null);
+                    if (linkedProg) {
+                      setSelectedProgramForDetail(linkedProg);
+                    }
+                    setActiveMenu("programs");
+                  }}
+                />
+              ) : (
+                <div className="w-full space-y-6 animate-in fade-in duration-300">
+                  {/* Header Identitas & Ringkasan Total */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+                    <div className="space-y-1">
+                      <h1
+                        className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        Kelola Kerja Sama &amp; MoU
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-600">
+                        Pantau proses kesepakatan MoU, dokumen perjanjian, dan status undangan kolaborasi yang dikirim kepada mitra.
+                      </p>
+                    </div>
+                    <div className="px-3.5 py-1.5 rounded-xl bg-white border border-[#DBEAFE] text-xs font-semibold text-[#0A2558] self-start sm:self-auto shrink-0 shadow-2xs">
+                      {collabMainTab === "mou" ? (
+                        <>
+                          Total <span className="font-bold text-[#10519B]">{collaborations.length}</span> kerja sama aktif
+                        </>
+                      ) : (
+                        <>
+                          Total <span className="font-bold text-[#10519B]">{companyInvitations.length}</span> undangan dikirim
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Tab Switcher: Kesepakatan & MoU vs Daftar Undangan Mitra */}
+                  <div
+                    role="tablist"
+                    aria-label="Sub-menu Kolaborasi dan Undangan Mitra"
+                    className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      id="tab-collab-mou"
+                      aria-selected={collabMainTab === "mou"}
+                      onClick={() => setCollabMainTab("mou")}
+                      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "mou"
+                        ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-xs"
+                        : "bg-white border border-[#DBEAFE] text-[#0A2558] hover:bg-[#F8FBFF]"
+                        }`}
+                    >
+                      <span>Kesepakatan &amp; MoU</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-xs font-bold ${collabMainTab === "mou"
+                          ? "bg-white/20 text-white"
+                          : "bg-[#EDF6FF] text-[#10519B]"
+                          }`}
+                      >
+                        {collaborations.length}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="tab"
+                      id="tab-collab-invitations"
+                      aria-selected={collabMainTab === "invitations"}
+                      onClick={() => {
+                        setCollabMainTab("invitations");
+                        fetchCompanyInvitations();
+                      }}
+                      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "invitations"
+                        ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-xs"
+                        : "bg-white border border-[#DBEAFE] text-[#0A2558] hover:bg-[#F8FBFF]"
+                        }`}
+                    >
+                      <span>Daftar Undangan Mitra</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-xs font-bold ${collabMainTab === "invitations"
+                          ? "bg-white/20 text-white"
+                          : "bg-[#EDF6FF] text-[#10519B]"
+                          }`}
+                      >
+                        {companyInvitations.length}
+                      </span>
+                    </button>
+                  </div>
+
+                  {collabMainTab === "invitations" ? (
+                    <div
+                      role="tabpanel"
+                      aria-labelledby="tab-collab-invitations"
+                    >
+                      <CompanyInvitationsTab
+                        invitations={companyInvitations}
+                        opportunities={opportunities}
+                        isLoading={isLoadingCompanyInvitations}
+                        errorMessage={companyInvitationsError}
+                        onRetry={fetchCompanyInvitations}
+                        onNavigateToPartners={() => setActiveMenu("partners")}
+                        onNavigateToProposals={() => setActiveMenu("proposals")}
+                        onReinvitePartner={(inv) => {
+                          const existingPartner = partners.find(
+                            (p) => p.id === inv.partnerId
+                          );
+                          setSelectedInviteInitialOppId(inv.opportunityId);
+                          setSelectedPartnerForInvite(
+                            existingPartner || {
+                              id: inv.partnerId,
+                              name: inv.partnerName || "Organisasi Mitra",
+                              city: inv.partnerCity,
+                              province: inv.partnerProvince,
+                              logoUrl: inv.partnerLogo,
+                              organizationType: inv.partnerOrganizationType,
+                              email: inv.partnerEmail,
+                              focusArea: (inv.partnerFocusArea as any) || "LAINNYA",
+                              status: "ACTIVE",
+                              createdAt: inv.createdAt,
+                            }
+                          );
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      role="tabpanel"
+                      aria-labelledby="tab-collab-mou"
+                      className="space-y-6"
+                    >
+
+                      {/* 3 KPI Cards Horizontal (Statistik Read-Only) */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                        {/* KPI 1: Dalam Proses */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95">Dalam Proses</span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={Clock} className="w-4 h-4 text-amber-300" />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                              {collabKpis.inProcess}
+                            </div>
+                            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                              Tahap pembahasan kesepakatan
+                            </p>
+                          </div>
                         </div>
 
-                        {totalProgramPages > 1 && (
-                          <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                            <button
-                              type="button"
-                              onClick={() => setProgramPage((prev) => Math.max(1, prev - 1))}
-                              disabled={programPage === 1}
-                              className="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:hover:bg-white flex items-center justify-center transition cursor-pointer"
-                              title="Halaman sebelumnya"
-                            >
-                              <ChevronLeft className="w-4 h-4" />
-                            </button>
+                        {/* KPI 2: MoU Disepakati */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95">MoU Disepakati</span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={FileCheck2} className="w-4 h-4 text-emerald-300" />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                              {collabKpis.agreed}
+                            </div>
+                            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                              Perjanjian resmi disahkan
+                            </p>
+                          </div>
+                        </div>
 
-                            {Array.from({ length: totalProgramPages }, (_, i) => i + 1).map((pNum) => (
+                        {/* KPI 3: Nilai Kesepakatan */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3 cursor-default">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95">Nilai Kesepakatan</span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={Coins} className="w-4 h-4 text-emerald-300" />
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none truncate drop-shadow-2xs">
+                              {formatRupiah(collabKpis.totalAgreedBudget)}
+                            </div>
+                            <p className="text-xs text-blue-100/90 pt-1 truncate font-medium">
+                              Total komitmen dana MoU disahkan
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Toolbar Pencarian & Filter Selebar Area Konten */}
+                      <div className="w-full p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs space-y-4">
+                        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
+                          {/* Search Input */}
+                          <div className="relative flex-1 md:flex-[3]">
+                            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={collabSearch}
+                              onChange={(e) => setCollabSearch(e.target.value)}
+                              placeholder="Cari kerja sama berdasarkan nama mitra, judul inisiatif, atau program..."
+                              className="w-full min-h-[40px] pl-10 pr-4 py-2 rounded-xl border border-[#DBEAFE] bg-[#F8FBFF] text-xs sm:text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558] placeholder:text-slate-400 transition-all"
+                            />
+                          </div>
+
+                          {/* Dropdown Peluang CSR Filter */}
+                          <div className="w-full md:flex-1 md:max-w-xs">
+                            <select
+                              value={collabOppFilter}
+                              onChange={(e) => setCollabOppFilter(e.target.value)}
+                              className="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-[#DBEAFE] text-xs font-semibold text-[#0A2558] bg-[#F8FBFF] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] cursor-pointer transition-all"
+                            >
+                              <option value="ALL">Semua Peluang CSR</option>
+                              {opportunities.map((opp) => (
+                                <option key={opp.id} value={opp.id}>
+                                  {opp.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Status Filter Buttons (Chips) */}
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-xs w-full">
+                          {[
+                            { id: "ALL", label: "Semua" },
+                            { id: "IN_DISCUSSION", label: "Dalam Pembahasan" },
+                            { id: "AWAITING_SIGNATURE", label: "Menunggu Penandatanganan" },
+                            { id: "AGREED", label: "Disepakati" },
+                            { id: "OTHER", label: "Lainnya" },
+                          ].map((st) => {
+                            const isSelected = collabStatusFilter === st.id;
+                            return (
                               <button
-                                key={pNum}
+                                key={st.id}
                                 type="button"
-                                onClick={() => setProgramPage(pNum)}
-                                className={`w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${
-                                  programPage === pNum
+                                onClick={() => setCollabStatusFilter(st.id)}
+                                className={`px-3.5 py-1.5 rounded-xl font-semibold transition shrink-0 cursor-pointer text-xs ${isSelected
+                                  ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-xs font-bold"
+                                  : "bg-[#F8FBFF] border border-[#DBEAFE] hover:bg-[#EDF6FF] text-slate-600 hover:text-[#0A2558]"
+                                  }`}
+                              >
+                                {st.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* List Content */}
+                      {isLoadingCollaborations ? (
+                        <CardGridSkeleton count={3} />
+                      ) : filteredCollaborations.length === 0 ? (
+                        <div className="py-16 text-center bg-white rounded-3xl border border-dashed border-[#DBEAFE] p-8 space-y-4">
+                          <div className="w-14 h-14 rounded-2xl bg-[#EDF6FF] text-[#1765F5] flex items-center justify-center mx-auto border border-[#CBE7FD] shadow-2xs">
+                            <HeartHandshake className="w-7 h-7" />
+                          </div>
+                          <div className="max-w-md mx-auto space-y-1">
+                            <h4 className="font-bold text-[#0A2558] text-base">
+                              {collaborations.length === 0
+                                ? "Belum Ada Kerja Sama Terbentuk"
+                                : "Tidak Ada Kerja Sama yang Sesuai"}
+                            </h4>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                              {collaborations.length === 0
+                                ? "Kerja sama dan kesepakatan MoU terbentuk otomatis setelah Anda menyetujui proposal dari mitra pelaksana di tab Kelola Proposal."
+                                : "Coba ubah kata kunci pencarian atau ganti filter status di atas."}
+                            </p>
+                          </div>
+                          {collaborations.length === 0 ? (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => setActiveMenu("proposals")}
+                              className="text-white text-xs font-bold rounded-xl cursor-pointer"
+                              rightIcon={<ArrowRight className="w-4 h-4" />}
+                            >
+                              Buka Kelola Proposal
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setCollabSearch("");
+                                setCollabStatusFilter("ALL");
+                                setCollabOppFilter("ALL");
+                              }}
+                              className="border-[#DBEAFE] text-[#0A2558] hover:bg-[#F8FBFF] text-xs rounded-xl cursor-pointer"
+                            >
+                              Reset Filter
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+                          {filteredCollaborations.map((collab) => {
+                            const isAgreed = collab.status === "AGREED";
+                            const isNegotiation = collab.status === "NEGOTIATION";
+                            const isCancelled = collab.status === "CANCELLED";
+                            const titleClean = cleanProposalText(collab.proposalTitle) || collab.opportunityTitle || "Program Kerja Sama CSR";
+
+                            return (
+                              <div
+                                key={collab.id}
+                                className="bg-white rounded-2xl border border-[#DBEAFE] hover:border-[#93C5FD] shadow-2xs hover:shadow-md p-5 flex flex-col justify-between gap-4 transition"
+                              >
+                                {/* Header: Logo, Nama Mitra, Kota & Status Badge */}
+                                <div className="space-y-3">
+                                  <div className="flex items-start justify-between gap-2.5">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <ProposalPartnerLogo logoUrl={collab.partnerLogo} name={collab.partnerName || "Mitra"} />
+                                      <div className="min-w-0">
+                                        <h4 className="font-bold text-[#0A2558] text-sm truncate" title={collab.partnerName || "Mitra CSR"}>
+                                          {collab.partnerName || "Mitra CSR"}
+                                        </h4>
+                                        {collab.partnerCity && (
+                                          <span className="flex items-center gap-1 text-[11px] text-slate-500">
+                                            <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                                            <span className="truncate">{collab.partnerCity}</span>
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    <div className="shrink-0">
+                                      {isAgreed ? (
+                                        <Badge variant="emerald" size="sm" hasDot>
+                                          MoU Disepakati
+                                        </Badge>
+                                      ) : isNegotiation ? (
+                                        <Badge variant="amber" size="sm" hasDot>
+                                          Negosiasi
+                                        </Badge>
+                                      ) : isCancelled ? (
+                                        <Badge variant="rose" size="sm" hasDot>
+                                          Dibatalkan
+                                        </Badge>
+                                      ) : (
+                                        <Badge variant="slate" size="sm">
+                                          {collab.status}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {/* Judul Proposal & Peluang CSR */}
+                                  <div className="space-y-1">
+                                    <h3
+                                      className="text-sm font-bold text-[#0A2558] leading-snug line-clamp-2"
+                                      title={titleClean}
+                                    >
+                                      {titleClean}
+                                    </h3>
+                                    {collab.opportunityTitle && (
+                                      <p className="text-[11px] text-slate-500 truncate" title={collab.opportunityTitle}>
+                                        Inisiatif: <span className="font-medium text-slate-700">{collab.opportunityTitle}</span>
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Parameter Utama: Anggaran & Jadwal/Sasaran */}
+                                <div className="space-y-3 pt-3 border-t border-slate-100">
+                                  <div className="p-3 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-1.5 text-xs">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-[11px] text-slate-500">Anggaran Disepakati</span>
+                                      <span className="font-bold text-[#10519B]">
+                                        {formatRupiah(collab.finalBudget || collab.proposedBudget)}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between text-[11px]">
+                                      <span className="text-slate-500">Dokumen MoU</span>
+                                      {isAgreed ? (
+                                        <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                                          <CheckCircle2 className="w-3 h-3" />
+                                          Telah Disepakati
+                                        </span>
+                                      ) : collab.mouDocumentUrl ? (
+                                        <span className="text-amber-700 font-semibold flex items-center gap-1">
+                                          <Clock className="w-3 h-3" />
+                                          Dalam Proses
+                                        </span>
+                                      ) : (
+                                        <span className="text-slate-400">Belum Diunggah</span>
+                                      )}
+                                    </div>
+
+                                    {collab.targetBeneficiaries && (
+                                      <div className="text-[11px] text-slate-600 truncate pt-0.5 border-t border-slate-200/60">
+                                        Sasaran: <span className="text-slate-700">{collab.targetBeneficiaries}</span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Actions Bottom */}
+                                  <div className="flex items-center justify-between gap-2 pt-1">
+                                    {isAgreed ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const linkedProg = programs.find(
+                                            (p) =>
+                                              p.collaborationId === collab.id ||
+                                              (p.opportunityId === collab.opportunityId && p.partnerId === collab.partnerId)
+                                          );
+                                          if (linkedProg) {
+                                            setSelectedProgramForDetail(linkedProg);
+                                          }
+                                          setActiveMenu("programs");
+                                        }}
+                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
+                                      >
+                                        <Activity className="w-3.5 h-3.5" />
+                                        <span>Monitoring</span>
+                                      </button>
+                                    ) : (
+                                      <span className="text-[11px] text-slate-400">
+                                        {collab.notes && collab.notes.trim() ? "Catatan terlampir" : ""}
+                                      </span>
+                                    )}
+
+                                    <Button
+                                      variant="primary"
+                                      size="sm"
+                                      className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer ml-auto shadow-xs"
+                                      onClick={() => setSelectedCollabForDetail(collab)}
+                                      rightIcon={<ArrowRight className="w-3 h-3" />}
+                                    >
+                                      Detail Kesepakatan
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+            {/* ============================================================ */}
+            {/* VIEW: PROGRAMS (PELAKSANAAN PROGRAM & MONITORING) */}
+            {/* ============================================================ */}
+            {activeMenu === "programs" && (
+              selectedProgramForDetail ? (
+                <ProgramMonitoringDetailView
+                  program={selectedProgramForDetail}
+                  onBack={() => {
+                    setSelectedProgramForDetail(null);
+                    setProgramInitialTab(undefined);
+                  }}
+                  onProgramUpdated={() => {
+                    fetchPrograms();
+                  }}
+                  onOpenChat={(collabId) => {
+                    setSelectedProgramForDetail(null);
+                    setProgramInitialTab(undefined);
+                    if (collabId) {
+                      setActiveCollaborationChatId(collabId);
+                    }
+                    setActiveMenu("conversations");
+                  }}
+                  isManagement={isManagement}
+                  initialTab={programInitialTab}
+                />
+              ) : (
+                <div className="space-y-5">
+                  {/* Header Pengawasan Program (Standar Seragam Anti-Slop) */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+                    <div className="space-y-1">
+                      <h1
+                        className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {isManagement ? "Pengawasan Program" : "Pelaksanaan Program"}
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-600">
+                        {isManagement
+                          ? "Pantau realisasi milestone lapangan, progres kegiatan mitra, dan verifikasi pelaporan kegiatan."
+                          : "Pantau progres pelaksanaan program CSR, tahapan kegiatan lapangan, dan kepatuhan pelaporan."}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                      <button
+                        type="button"
+                        onClick={fetchPrograms}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer shadow-xs"
+                        title="Segarkan program"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPrograms ? "animate-spin text-[#009E75]" : "text-slate-500"}`} />
+                        <span>Segarkan</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 1. 4 KPI Card Pelaksanaan Program (Desain Clean, Modern & Konsisten Persis Kolaborasi Aktif) */}
+                  {(() => {
+                    const opStats = {
+                      inProgress: programs.filter((p) => p.status === "IN_PROGRESS").length,
+                      pendingActivities: programs.reduce(
+                        (acc, p) => acc + (p.pendingActivitiesCount ?? (p.status === "IN_PROGRESS" ? 1 : 0)),
+                        0
+                      ),
+                      pendingVerification: programs.reduce(
+                        (acc, p) => acc + (p.pendingVerificationCount || 0),
+                        0
+                      ),
+                      completed: programs.filter((p) => p.status === "COMPLETED").length,
+                    };
+
+                    return (
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        {/* Kartu 1: Program Berjalan */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95 block">
+                              Program Berjalan
+                            </span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={Activity} className="w-4 h-4 text-cyan-300" />
+                            </div>
+                          </div>
+                          <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight tabular-nums leading-none drop-shadow-2xs">
+                            {opStats.inProgress}
+                          </div>
+                          <span className="text-[11px] text-blue-100/90 font-medium block truncate">
+                            Program dalam pelaksanaan
+                          </span>
+                        </div>
+
+                        {/* Kartu 2: Aktivitas Tersisa */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95 block">
+                              Aktivitas Tersisa
+                            </span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={CheckCircle2} className="w-4 h-4 text-amber-300" />
+                            </div>
+                          </div>
+                          <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight tabular-nums leading-none drop-shadow-2xs">
+                            {opStats.pendingActivities}
+                          </div>
+                          <span className="text-[11px] text-blue-100/90 font-medium block truncate">
+                            Kegiatan yang belum selesai
+                          </span>
+                        </div>
+
+                        {/* Kartu 3: Menunggu Verifikasi */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95 block">
+                              Menunggu Verifikasi
+                            </span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={Clock} className="w-4 h-4 text-amber-300" />
+                            </div>
+                          </div>
+                          <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight tabular-nums leading-none drop-shadow-2xs">
+                            {opStats.pendingVerification}
+                          </div>
+                          <span className="text-[11px] text-blue-100/90 font-medium block truncate">
+                            Laporan perlu ditinjau
+                          </span>
+                        </div>
+
+                        {/* Kartu 4: Program Selesai */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-blue-50/95 block">
+                              Program Selesai
+                            </span>
+                            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <FilledKpiIcon icon={FileCheck2} className="w-4 h-4 text-emerald-300" />
+                            </div>
+                          </div>
+                          <div className="text-2xl sm:text-[28px] font-black text-white tracking-tight tabular-nums leading-none drop-shadow-2xs">
+                            {opStats.completed}
+                          </div>
+                          <span className="text-[11px] text-blue-100/90 font-medium block truncate">
+                            Program yang telah rampung
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* 2. Filter & Pencarian yang Rapi dalam Bahasa Indonesia */}
+                  <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3">
+                    <div className="flex flex-col sm:flex-row items-center gap-3">
+                      <div className="relative flex-1 w-full">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Cari judul program, mitra pelaksana, inisiatif, atau lokasi..."
+                          value={programSearch}
+                          onChange={(e) => {
+                            setProgramSearch(e.target.value);
+                            setProgramPage(1);
+                          }}
+                          className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-[#0A2558] placeholder:text-slate-400"
+                        />
+                      </div>
+
+                      <div className="w-full sm:w-auto">
+                        <select
+                          value={programFocusFilter}
+                          onChange={(e) => {
+                            setProgramFocusFilter(e.target.value);
+                            setProgramPage(1);
+                          }}
+                          className="w-full sm:w-auto text-xs py-2.5 px-3.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                        >
+                          <option value="ALL">Semua Bidang CSR</option>
+                          {csrFocusAreaEnum.map((fa: CsrFocusArea) => (
+                            <option key={fa} value={fa}>
+                              {FOCUS_AREA_CONFIG[fa]?.label || fa}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Status Filter Chips */}
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                      <span className="text-[11px] font-semibold text-slate-400 mr-1 flex items-center gap-1">
+                        <Filter className="w-3.5 h-3.5" /> Status Program:
+                      </span>
+                      {[
+                        { id: "ALL", label: "Semua Status" },
+                        { id: "PLANNED", label: "Persiapan" },
+                        { id: "IN_PROGRESS", label: "Sedang Berjalan" },
+                        { id: "COMPLETED", label: "Selesai" },
+                        { id: "ON_HOLD", label: "Ditunda" },
+                        { id: "CANCELLED", label: "Dibatalkan" },
+                      ].map((chip) => {
+                        const isSelected = programStatusFilter === chip.id;
+                        return (
+                          <button
+                            key={chip.id}
+                            type="button"
+                            onClick={() => {
+                              setProgramStatusFilter(chip.id);
+                              setProgramPage(1);
+                            }}
+                            className={`text-xs px-3.5 py-1.5 rounded-xl font-medium transition-all cursor-pointer ${isSelected
+                              ? "bg-[#0E60A1] hover:bg-[#0D5B99] text-white shadow-xs font-semibold"
+                              : "bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80"
+                              }`}
+                          >
+                            {chip.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 3. Kartu Program Ramping & Berbasis Thumbnail Kategori (Sesuai Referensi UI) */}
+                  {isLoadingPrograms ? (
+                    <CardGridSkeleton count={3} />
+                  ) : filteredPrograms.length === 0 ? (
+                    <div className="p-12 text-center bg-white rounded-3xl border border-[#E5E7EB] shadow-2xs space-y-3">
+                      <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                        <Activity className="w-6 h-6" />
+                      </div>
+                      <h4 className="text-base font-bold text-[#0A2558]">
+                        Tidak Ada Program Ditemukan
+                      </h4>
+                      <p className="text-xs text-slate-600 max-w-md mx-auto">
+                        {programSearch || programStatusFilter !== "ALL" || programFocusFilter !== "ALL"
+                          ? "Tidak ada program yang sesuai dengan kriteria filter pencarian."
+                          : "Program pelaksanaan akan otomatis terbuat saat kontrak kolaborasi disepakati bersama mitra."}
+                      </p>
+                      {!isManagement && collaborations.some((c) => c.status === "NEGOTIATION") && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setActiveMenu("collaborations")}
+                          leftIcon={<FileCheck2 className="w-4 h-4" />}
+                          className="mt-2"
+                        >
+                          Buka Tab Kolaborasi &amp; Sahkan MoU
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-3.5">
+                        {paginatedPrograms.map((prog) => {
+                          const categoryConfig = getProgramCategoryVisual(prog.focusArea);
+                          const CategoryIcon = categoryConfig.icon;
+                          const activityProgress = Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
+                          const pendingVerif = prog.pendingVerificationCount ?? 0;
+                          const budgetNum = parseFloat(prog.budget || "0");
+                          const spentNum = parseFloat(prog.spentBudget || "0");
+                          const spentPercent = budgetNum > 0 ? Math.min(100, Math.round((spentNum / budgetNum) * 100)) : 0;
+
+                          return (
+                            <div
+                              key={prog.id}
+                              onClick={() => setSelectedProgramForDetail(prog)}
+                              className="group relative bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:border-slate-300 hover:shadow-md hover:bg-slate-50/40 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer"
+                            >
+                              {/* Sisi Kiri: Thumbnail Kategori & Info Utama */}
+                              <div className="flex items-center gap-4 min-w-0 flex-1 lg:pr-8 xl:pr-10">
+                                {/* Thumbnail Box */}
+                                <div
+                                  className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0 transition-colors ${categoryConfig.thumbnailBg}`}
+                                >
+                                  <CategoryIcon className={`w-6 h-6 sm:w-7 sm:h-7 ${categoryConfig.iconColor}`} />
+                                </div>
+
+                                {/* Text Block */}
+                                <div className="space-y-1.5 min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-md ${categoryConfig.badgeClass}`}
+                                    >
+                                      {categoryConfig.label}
+                                    </span>
+                                    {prog.sustainabilityReport && (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                        <Sparkles className="w-3 h-3 text-emerald-600" />
+                                        <span>Laporan ESG Siap</span>
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <h3 className="text-sm sm:text-base font-bold text-[#0A2558] leading-snug group-hover:text-[#0A2558] transition-colors line-clamp-2 max-w-full lg:max-w-[360px] xl:max-w-[430px]">
+                                    {prog.title}
+                                  </h3>
+
+                                  <div className="flex items-center gap-1.5 text-xs text-slate-500 font-normal">
+                                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    <span className="truncate">{prog.partnerName || "Mitra Pelaksana"}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Kolom Tengah 1: Progress Program */}
+                              <div className="flex lg:flex-col items-center lg:items-start justify-between lg:justify-center min-w-[120px] lg:min-w-[135px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5 space-y-0 lg:space-y-1.5">
+                                <span className="text-[11px] font-medium text-slate-500">
+                                  Progress Program
+                                </span>
+                                <div className="space-y-1.5">
+                                  <div className="text-base sm:text-lg font-bold text-slate-900 tabular-nums">
+                                    {activityProgress}%
+                                  </div>
+                                  <div className="w-24 sm:w-28 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-500 ${activityProgress >= 100
+                                        ? "bg-gradient-to-r from-[#059669] to-[#34D399]"
+                                        : activityProgress > 0
+                                          ? "bg-gradient-to-r from-[#1D4ED8] to-[#38BDF8]"
+                                          : "bg-slate-200"
+                                        }`}
+                                      style={{ width: `${Math.min(activityProgress, 100)}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Kolom Tengah 2: Lokasi */}
+                              <div className="flex items-center gap-2 min-w-[125px] lg:min-w-[145px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5">
+                                <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                <div className="min-w-0 text-xs">
+                                  <span className="font-semibold text-slate-900 block truncate">
+                                    {prog.targetCity || "Indonesia"}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500 block truncate">
+                                    {prog.targetProvince || "Nasional"}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Kolom Kanan: Status & Anggaran */}
+                              <div className="flex sm:flex-col items-start sm:items-end justify-between sm:justify-center min-w-[160px] lg:min-w-[185px] px-2 sm:px-4 lg:pl-6 lg:pr-4 lg:border-l lg:border-slate-100 py-0.5 space-y-2">
+                                {/* Status Badge Pill */}
+                                <div>{renderProgramStatusPill(prog.status, pendingVerif)}</div>
+
+                                {/* Anggaran & Serapan */}
+                                <div className="text-left sm:text-right space-y-0.5">
+                                  <div className="text-xs sm:text-sm font-bold text-[#0A2558] tabular-nums">
+                                    <span>{formatRupiah(prog.budget)}</span>
+                                  </div>
+                                  <span className="text-[11px] text-[#059669] font-semibold block">
+                                    Realisasi: {formatRupiah(prog.spentBudget || "0")}
+                                    {budgetNum > 0 ? ` (${spentPercent}%)` : ""}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Ujung Kanan: Tombol Navigasi Panah */}
+                              <div className="hidden lg:flex items-center justify-center pl-1">
+                                <div className="w-9 h-9 rounded-xl border border-slate-200/90 bg-slate-50 text-slate-400 group-hover:bg-slate-100 group-hover:text-slate-700 group-hover:border-slate-300 group-hover:translate-x-0.5 group-hover:shadow-xs transition-all flex items-center justify-center shrink-0">
+                                  <ChevronRight className="w-4 h-4" />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Pagination Bar */}
+                      {filteredPrograms.length > 0 && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 text-xs text-slate-600">
+                          <div>
+                            Menampilkan{" "}
+                            <span className="font-bold text-[#0A2558]">
+                              {Math.min((programPage - 1) * PROGRAM_ITEMS_PER_PAGE + 1, filteredPrograms.length)}
+                            </span>
+                            -
+                            <span className="font-bold text-[#0A2558]">
+                              {Math.min(programPage * PROGRAM_ITEMS_PER_PAGE, filteredPrograms.length)}
+                            </span>{" "}
+                            dari{" "}
+                            <span className="font-bold text-[#0A2558]">
+                              {filteredPrograms.length}
+                            </span>{" "}
+                            program
+                          </div>
+
+                          {totalProgramPages > 1 && (
+                            <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                              <button
+                                type="button"
+                                onClick={() => setProgramPage((prev) => Math.max(1, prev - 1))}
+                                disabled={programPage === 1}
+                                className="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:hover:bg-white flex items-center justify-center transition cursor-pointer"
+                                title="Halaman sebelumnya"
+                              >
+                                <ChevronLeft className="w-4 h-4" />
+                              </button>
+
+                              {Array.from({ length: totalProgramPages }, (_, i) => i + 1).map((pNum) => (
+                                <button
+                                  key={pNum}
+                                  type="button"
+                                  onClick={() => setProgramPage(pNum)}
+                                  className={`w-8 h-8 rounded-xl font-bold text-xs transition cursor-pointer ${programPage === pNum
                                     ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-2xs"
                                     : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                }`}
+                                    }`}
+                                >
+                                  {pNum}
+                                </button>
+                              ))}
+
+                              <button
+                                type="button"
+                                onClick={() => setProgramPage((prev) => Math.min(totalProgramPages, prev + 1))}
+                                disabled={programPage === totalProgramPages}
+                                className="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:hover:bg-white flex items-center justify-center transition cursor-pointer"
+                                title="Halaman berikutnya"
                               >
-                                {pNum}
+                                <ChevronRight className="w-4 h-4" />
                               </button>
-                            ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            )}
 
-                            <button
-                              type="button"
-                              onClick={() => setProgramPage((prev) => Math.min(totalProgramPages, prev + 1))}
-                              disabled={programPage === totalProgramPages}
-                              className="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:hover:bg-white flex items-center justify-center transition cursor-pointer"
-                              title="Halaman berikutnya"
-                            >
-                              <ChevronRight className="w-4 h-4" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: FINANCES (PENGAWASAN ANGGARAN & KEUANGAN CSR) */}
-          {/* ============================================================ */}
-          {activeMenu === "finances" && (
-            <CompanyFinancialOversightView
-              programs={programs}
-              company={company}
-              isLoading={isLoadingPrograms}
-              onRefresh={fetchPrograms}
-              onSelectProgramFinances={(prog) => {
-                setSelectedProgramForDetail(prog);
-                setProgramInitialTab("finances");
-                setActiveMenu("programs");
-              }}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: PARTNER PERFORMANCE (EVALUASI KINERJA & AKUNTABILITAS MITRA) */}
-          {/* ============================================================ */}
-          {activeMenu === "partner-performance" && (
-            <PartnerPerformanceEvaluationView
-              programs={programs}
-              partners={partners}
-              company={company}
-              isLoading={isLoadingPartners || isLoadingPrograms}
-              onRefresh={() => {
-                fetchPartners();
-                fetchPrograms();
-              }}
-              onViewPartnerDetail={(partner) => {
-                setSelectedPartnerForDetail(partner);
-                setActiveMenu("partners");
-              }}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: BENEFICIARY SENTIMENT (INTELIJEN SENTIMEN & SUARA WARGA) */}
-          {/* ============================================================ */}
-          {activeMenu === "sentiment" && (
-            <BeneficiarySentimentDashboardView
-              company={company}
-              onSelectProgram={(programId, tab) => {
-                const found = programs.find((item) => item.id === programId);
-                if (found) {
-                  setSelectedProgramForDetail(found);
-                  setProgramInitialTab(tab || "reviews");
+            {/* ============================================================ */}
+            {/* VIEW: FINANCES (PENGAWASAN ANGGARAN & KEUANGAN CSR) */}
+            {/* ============================================================ */}
+            {activeMenu === "finances" && (
+              <CompanyFinancialOversightView
+                programs={programs}
+                company={company}
+                isLoading={isLoadingPrograms}
+                onRefresh={fetchPrograms}
+                onSelectProgramFinances={(prog) => {
+                  setSelectedProgramForDetail(prog);
+                  setProgramInitialTab("finances");
                   setActiveMenu("programs");
-                }
-              }}
-              onRefresh={fetchPrograms}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: ANALYTICS (LAPORAN & DAMPAK ESG) */}
-          {/* ============================================================ */}
-          {activeMenu === "analytics" && (
-            <EsgAnalyticsView
-              role="COMPANY"
-              organizationName={company?.name}
-              programs={programs}
-              onOpenProgramDetail={(p) => {
-                const found = programs.find((item) => item.id === p.id);
-                if (found) {
-                  setSelectedProgramForDetail(found);
-                  setActiveMenu("programs");
-                }
-              }}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: TEAM (ANGGOTA TIM & AKSES) */}
-          {/* ============================================================ */}
-          {activeMenu === "team" && (
-            <TeamManagementView
-              company={company}
-              currentUser={user}
-              invitations={invitations}
-              isLoadingInvitations={isLoadingInvitations}
-              onRefreshCompany={fetchCompanyData}
-              onRefreshInvitations={fetchInvitations}
-              onOpenInviteModal={() => setIsInviteMemberOpen(true)}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: TEMPLATES (KUSTOMISASI TEMPLATE - KHUSUS CSR_ADMIN) */}
-          {/* ============================================================ */}
-          {!isManagement && activeMenu === "templates" && (
-            <TemplateCustomizationView
-              companyName={company?.name}
-              picName={currentUser.name}
-              picPosition={currentUser.position}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: CONVERSATIONS (PESAN & NEGOSIASI - KHUSUS CSR_ADMIN) */}
-          {/* ============================================================ */}
-          {!isManagement && activeMenu === "conversations" && (
-            <div className="w-full h-full min-h-0 flex-1 flex flex-col">
-              <ConversationCenterView
-                userRole="CSR_ADMIN"
-                initialCollaborationId={activeCollaborationChatId}
-                onViewCollaborationDetails={async (collabId) => {
-                  let found = collaborations.find((c) => c.id === collabId);
-                  if (!found) {
-                    try {
-                      const token = localStorage.getItem("accessToken");
-                      if (token) {
-                        const res = await fetch(`/api/collaborations/${collabId}`, {
-                          headers: { Authorization: `Bearer ${token}` },
-                        });
-                        if (res.ok) {
-                          const json = await res.json();
-                          found = json.data?.data || json.data;
-                        }
-                      }
-                    } catch (err) {
-                      console.error("Gagal memuat detail kolaborasi:", err);
-                    }
-                  }
-                  if (found) {
-                    setSelectedCollabForDetail(found);
-                  }
-                  setActiveMenu("collaborations");
                 }}
               />
-            </div>
-          )}
+            )}
 
-          {/* ============================================================ */}
-          {/* VIEW: PROFILE (PROFIL PERUSAHAAN ALA LINKEDIN) */}
-          {/* ============================================================ */}
-          {activeMenu === "profile" && (
-            <CompanyFullProfileView
-              company={company}
-              isOwner={true}
-              onProfileUpdated={(updated) => {
-                setCompany(updated);
-              }}
-            />
-          )}
-
-          {/* ============================================================ */}
-          {/* VIEW: AI CHATBOT (FULL-SCREEN AI ADVISOR) */}
-          {/* ============================================================ */}
-          {activeMenu === "chat" && (
-            <div className="w-full h-full min-h-0 flex-1 flex flex-col">
-              <ChatbotView
-                role={user.role}
-                userName={user.name}
-                organizationName={company?.name}
-                onNavigate={(menu) => setActiveMenu(menu as CompanyNavMenu)}
-                onOpenCreateOpportunity={
-                  !isManagement
-                    ? (initialProvince, draftData) => {
-                      setActiveMenu("opportunities");
-                      setIsCreatingOpportunity(true);
-                      setOpportunityPrefillProvince(initialProvince || null);
-                      setOpportunityPrefillDraft(draftData || null);
-                    }
-                    : undefined
-                }
+            {/* ============================================================ */}
+            {/* VIEW: PARTNER PERFORMANCE (EVALUASI KINERJA & AKUNTABILITAS MITRA) */}
+            {/* ============================================================ */}
+            {activeMenu === "partner-performance" && (
+              <PartnerPerformanceEvaluationView
+                programs={programs}
+                partners={partners}
+                company={company}
+                canEditNotes={user.role === "CSR_ADMIN"}
+                isLoading={isLoadingPartners || isLoadingPrograms}
+                onRefresh={() => {
+                  fetchPartners();
+                  fetchPrograms();
+                }}
+                onViewPartnerDetail={(partner) => {
+                  setSelectedPartnerForDetail(partner);
+                  setActiveMenu("partners");
+                }}
               />
-            </div>
-          )}
-        </main>
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: BENEFICIARY SENTIMENT (INTELIJEN SENTIMEN & SUARA WARGA) */}
+            {/* ============================================================ */}
+            {activeMenu === "sentiment" && (
+              <BeneficiarySentimentDashboardView
+                company={company}
+                onSelectProgram={(programId, tab) => {
+                  const found = programs.find((item) => item.id === programId);
+                  if (found) {
+                    setSelectedProgramForDetail(found);
+                    setProgramInitialTab(tab || "reviews");
+                    setActiveMenu("programs");
+                  }
+                }}
+                onRefresh={fetchPrograms}
+              />
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: ANALYTICS (LAPORAN & DAMPAK ESG) */}
+            {/* ============================================================ */}
+            {activeMenu === "analytics" && (
+              <EsgAnalyticsView
+                role="COMPANY"
+                organizationName={company?.name}
+                programs={programs}
+                onOpenProgramDetail={(p) => {
+                  const found = programs.find((item) => item.id === p.id);
+                  if (found) {
+                    setSelectedProgramForDetail(found);
+                    setActiveMenu("programs");
+                  }
+                }}
+              />
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: TEAM (ANGGOTA TIM & AKSES) */}
+            {/* ============================================================ */}
+            {activeMenu === "team" && (
+              <TeamManagementView
+                company={company}
+                currentUser={user}
+                invitations={invitations}
+                isLoadingInvitations={isLoadingInvitations}
+                onRefreshCompany={fetchCompanyData}
+                onRefreshInvitations={fetchInvitations}
+                onOpenInviteModal={() => setIsInviteMemberOpen(true)}
+              />
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: TEMPLATES (KUSTOMISASI TEMPLATE - KHUSUS CSR_ADMIN) */}
+            {/* ============================================================ */}
+            {!isManagement && activeMenu === "templates" && (
+              <TemplateCustomizationView
+                companyName={company?.name}
+                picName={currentUser.name}
+                picPosition={currentUser.position}
+              />
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: CONVERSATIONS (PESAN & NEGOSIASI - KHUSUS CSR_ADMIN) */}
+            {/* ============================================================ */}
+            {!isManagement && activeMenu === "conversations" && (
+              <div className="w-full h-full min-h-0 flex-1 flex flex-col">
+                <ConversationCenterView
+                  userRole="CSR_ADMIN"
+                  initialCollaborationId={activeCollaborationChatId}
+                  onViewCollaborationDetails={async (collabId) => {
+                    let found = collaborations.find((c) => c.id === collabId);
+                    if (!found) {
+                      try {
+                        const token = localStorage.getItem("accessToken");
+                        if (token) {
+                          const res = await fetch(`/api/collaborations/${collabId}`, {
+                            headers: { Authorization: `Bearer ${token}` },
+                          });
+                          if (res.ok) {
+                            const json = await res.json();
+                            found = json.data?.data || json.data;
+                          }
+                        }
+                      } catch (err) {
+                        console.error("Gagal memuat detail kolaborasi:", err);
+                      }
+                    }
+                    if (found) {
+                      setSelectedCollabForDetail(found);
+                    }
+                    setActiveMenu("collaborations");
+                  }}
+                />
+              </div>
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: PROFILE (PROFIL PERUSAHAAN ALA LINKEDIN) */}
+            {/* ============================================================ */}
+            {activeMenu === "profile" && (
+              <CompanyFullProfileView
+                company={company}
+                isOwner={true}
+                onProfileUpdated={(updated) => {
+                  setCompany(updated);
+                }}
+              />
+            )}
+
+            {/* ============================================================ */}
+            {/* VIEW: AI CHATBOT (FULL-SCREEN AI ADVISOR) */}
+            {/* ============================================================ */}
+            {activeMenu === "chat" && (
+              <div className="w-full h-full min-h-0 flex-1 flex flex-col">
+                <ChatbotView
+                  role={user.role}
+                  userName={user.name}
+                  organizationName={company?.name}
+                  onNavigate={(menu) => setActiveMenu(menu as CompanyNavMenu)}
+                  onOpenCreateOpportunity={
+                    !isManagement
+                      ? (initialProvince, draftData) => {
+                        setActiveMenu("opportunities");
+                        setIsCreatingOpportunity(true);
+                        setOpportunityPrefillProvince(initialProvince || null);
+                        setOpportunityPrefillDraft(draftData || null);
+                      }
+                      : undefined
+                  }
+                />
+              </div>
+            )}
+          </main>
         </div>
       </div>
 
       {/* --- Modals --- */}
-      <OpportunityDetailModal
-        isOpen={!!selectedOppForDetail}
-        opportunity={selectedOppForDetail}
-        isManagement={isManagement}
-        onClose={() => setSelectedOppForDetail(null)}
-        onEdit={
-          !isManagement
-            ? (opp) => {
-              setSelectedOppForDetail(null);
-              setSelectedOppForEdit(opp);
-            }
-            : undefined
-        }
-        onInvitePartner={
-          !isManagement
-            ? () => {
-              setActiveMenu("partners");
-            }
-            : undefined
-        }
-      />
-
       {!isManagement && (
         <InvitePartnerModal
           isOpen={!!selectedPartnerForInvite}

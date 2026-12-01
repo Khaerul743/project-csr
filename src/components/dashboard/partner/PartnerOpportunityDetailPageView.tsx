@@ -257,16 +257,14 @@ export function PartnerOpportunityDetailPageView({
                 {sdgs.map((sdg) => (
                   <span
                     key={sdg.id}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg text-white shadow-2xs"
                     style={{
-                      backgroundColor: sdg.color + "12",
-                      borderColor: sdg.color + "35",
-                      color: sdg.color,
+                      backgroundColor: sdg.color,
                     }}
                     title={sdg.description}
                   >
-                    <span className="font-bold">{sdg.code}</span>
-                    <span className="text-slate-800 font-medium">{sdg.name}</span>
+                    <span className="font-extrabold">{sdg.code}</span>
+                    <span className="text-white/95">{sdg.name}</span>
                   </span>
                 ))}
               </div>
@@ -289,7 +287,7 @@ export function PartnerOpportunityDetailPageView({
 
             <div className="space-y-3.5 text-xs sm:text-sm text-slate-700">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-4 h-4 text-[#009E75] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#10519B] shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="font-semibold text-slate-900 block">Kualifikasi Lembaga Mitra</span>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -299,7 +297,7 @@ export function PartnerOpportunityDetailPageView({
               </div>
 
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-4 h-4 text-[#009E75] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#10519B] shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="font-semibold text-slate-900 block">Dokumen Wajib: Proposal Teknis &amp; RAB</span>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -309,7 +307,7 @@ export function PartnerOpportunityDetailPageView({
               </div>
 
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-4 h-4 text-[#009E75] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#10519B] shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="font-semibold text-slate-900 block">Tahap Evaluasi &amp; Kesepakatan MoU</span>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -363,13 +361,12 @@ export function PartnerOpportunityDetailPageView({
                   <div className="py-2.5 flex items-center justify-between gap-2">
                     <span className="text-slate-500 font-medium">Batas Waktu Pengajuan</span>
                     <span
-                      className={`font-semibold text-right ${
-                        isDeadlineSoon
-                          ? "text-amber-700"
-                          : isPastDeadline
-                            ? "text-rose-600"
-                            : "text-slate-800"
-                      }`}
+                      className={`font-semibold text-right ${isDeadlineSoon
+                        ? "text-amber-700"
+                        : isPastDeadline
+                          ? "text-rose-600"
+                          : "text-slate-800"
+                        }`}
                     >
                       {deadlineLabel}
                     </span>

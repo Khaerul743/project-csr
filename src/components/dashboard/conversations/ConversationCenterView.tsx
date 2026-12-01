@@ -202,10 +202,10 @@ export function ConversationCenterView({
   };
 
   return (
-    <div className="w-full h-full flex-1 bg-white rounded-3xl border border-[#E8E8EA] shadow-2xs flex flex-col md:flex-row overflow-hidden">
+    <div className="w-full h-full flex-1 bg-white rounded-3xl border border-[#DBEAFE] shadow-xs flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Back Button (hanya tampil di layar kecil saat percakapan aktif) */}
       {selectedConversation && (
-        <div className="md:hidden p-3 bg-[#181343] text-white flex items-center justify-between shrink-0">
+        <div className="md:hidden p-3 bg-[#0A2558] text-white flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={() => setSelectedConversation(null)}
@@ -223,7 +223,7 @@ export function ConversationCenterView({
       <div
         className={`${
           selectedConversation ? "hidden md:flex" : "flex"
-        } w-full md:w-[32%] lg:w-[32%] shrink-0 h-full border-r border-[#E8E8EA]`}
+        } w-full md:w-[32%] lg:w-[32%] shrink-0 h-full border-r border-[#DBEAFE]`}
       >
         <ConversationList
           conversations={conversations}

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 import { CompanyNavMenu } from "../../Sidebar";
 import {
   CompanyProfile,
@@ -728,9 +729,9 @@ export function ExecutiveOverviewView({
   return (
     <div className="space-y-6 w-full animate-in fade-in duration-300">
       {/* 0. Executive Breakout Hero Banner Container (Wrapper Utama position: relative & overflow: visible) */}
-      <div className="relative pt-10 sm:pt-12 lg:pt-14 overflow-visible w-full mt-1 sm:mt-2">
+      <div className="relative pt-4 sm:pt-6 lg:pt-7 overflow-visible w-full">
         {/* Layer 1: Kotak Background Banner (overflow: hidden agar gedung & dekorasi mengikuti rounded corners) */}
-        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white border border-[#2B7CBD]/40 shadow-sm overflow-hidden min-h-[175px] sm:min-h-[185px] lg:min-h-[195px] flex items-center">
+        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white border border-[#2B7CBD]/40 shadow-sm overflow-hidden min-h-[180px] sm:min-h-[190px] lg:min-h-[200px] flex items-center">
           {/* Latar Belakang Gedung Perusahaan & Pepohonan di Sisi Kanan Banner */}
           <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[55%] md:w-[48%] pointer-events-none select-none overflow-hidden opacity-30 sm:opacity-35 mix-blend-luminosity">
             <Image
@@ -809,99 +810,99 @@ export function ExecutiveOverviewView({
             width={737}
             height={751}
             priority
-            className="w-[165px] sm:w-[185px] md:w-[205px] lg:w-[225px] xl:w-[240px] h-auto block align-bottom"
+            className="w-[150px] sm:w-[170px] md:w-[190px] lg:w-[210px] xl:w-[225px] h-auto block align-bottom"
             style={{ display: "block", verticalAlign: "bottom" }}
           />
         </div>
       </div>
 
-      {/* 1. Ringkasan 4 KPI Utama (Left Accent Border 3.5px & Soft Tinted Background Seragam) */}
+      {/* 1. Ringkasan 4 KPI Utama (Vibrant Gradient Blue SIPENA Modern & Fresh) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 w-full">
-        {/* KPI 1: Total Pagu CSR (Left Accent Border Biru #2563EB) */}
-        <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Total Pagu CSR</span>
-            <div className="w-9 h-9 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs">
-              <TrendingUp className="w-4 h-4" />
+        {/* KPI 1: Total Pagu CSR */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3">
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Total Pagu CSR</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={TrendingUp} className="w-4 h-4 text-emerald-300" />
             </div>
           </div>
           <div className="space-y-1">
-            <div className="text-2xl sm:text-[28px] font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {formatCompact(kpiData.totalAllocated)}
             </div>
-            <p className="text-xs text-slate-500 pt-1 truncate">
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
               Alokasi resmi dari {kpiData.totalPrograms} program
             </p>
           </div>
         </div>
 
-        {/* KPI 2: Realisasi Anggaran (Left Accent Border Hijau #059669) */}
-        <div className="p-5 rounded-2xl bg-[#F8FDFB] border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Realisasi Anggaran</span>
-            <div className="w-9 h-9 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs">
-              <Activity className="w-4 h-4" />
+        {/* KPI 2: Realisasi Anggaran */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3">
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Realisasi Anggaran</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Activity} className="w-4 h-4 text-amber-300" />
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl sm:text-[28px] font-black text-[#065F46] tabular-nums tracking-tight truncate leading-none">
+              <span className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight truncate leading-none drop-shadow-2xs">
                 {formatCompact(kpiData.totalSpent)}
               </span>
-              <span className="text-xs font-bold text-[#065F46] bg-emerald-100/90 border border-emerald-200/80 px-2 py-0.5 rounded-full tabular-nums shrink-0">
+              <span className="text-xs font-bold text-white bg-white/20 border border-white/30 px-2 py-0.5 rounded-full tabular-nums shrink-0 backdrop-blur-xs">
                 {kpiData.absorptionRate}%
               </span>
             </div>
             <div className="space-y-1 pt-0.5">
-              <div className="w-full h-1.5 rounded-full bg-emerald-100 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-black/15 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#059669] to-[#10B981] transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-sky-200 via-white to-sky-100 transition-all duration-500 shadow-xs"
                   style={{ width: `${Math.min(100, Math.max(0, kpiData.absorptionRate))}%` }}
                 />
               </div>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-blue-100/90 truncate">
                 Serapan terverifikasi terhadap pagu
               </p>
             </div>
           </div>
         </div>
 
-        {/* KPI 3: Program Berjalan (Left Accent Border Biru #2563EB) */}
-        <div className="p-5 rounded-2xl bg-[#F8FAFD] border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Program Berjalan</span>
-            <div className="w-9 h-9 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs">
-              <Target className="w-4 h-4" />
+        {/* KPI 3: Program Berjalan */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3">
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Program Berjalan</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={Target} className="w-4 h-4 text-sky-200" />
             </div>
           </div>
           <div className="space-y-1">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-[34px] font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+              <span className="text-3xl sm:text-[34px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
                 {kpiData.runningCount}
               </span>
-              <span className="text-xs font-semibold text-slate-400 tabular-nums">
+              <span className="text-xs font-semibold text-blue-100/80 tabular-nums">
                 / {kpiData.totalPrograms} program
               </span>
             </div>
-            <p className="text-xs text-slate-500 pt-1 truncate">
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
               {kpiData.completedCount} program telah selesai
             </p>
           </div>
         </div>
 
-        {/* KPI 4: Mitra Berkontrak (Left Accent Border Hijau #059669) */}
-        <div className="p-5 rounded-2xl bg-[#F8FDFB] border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-xs hover:shadow-sm transition-all flex flex-col justify-between h-full min-h-[142px] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Mitra Berkontrak</span>
-            <div className="w-9 h-9 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs">
-              <HeartHandshake className="w-4 h-4" />
+        {/* KPI 4: Mitra Berkontrak */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full min-h-[142px] space-y-3">
+          <div className="flex items-center justify-between gap-2 text-blue-50/95">
+            <span className="text-xs font-semibold">Mitra Berkontrak</span>
+            <div className="w-9 h-9 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-white/25 transition-all">
+              <FilledKpiIcon icon={HeartHandshake} className="w-4 h-4 text-rose-300" />
             </div>
           </div>
           <div className="space-y-1">
-            <div className="text-3xl sm:text-[34px] font-black text-[#065F46] tabular-nums tracking-tight leading-none">
+            <div className="text-3xl sm:text-[34px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
               {kpiData.uniquePartnersCount}
             </div>
-            <p className="text-xs text-slate-500 pt-1 truncate">
+            <p className="text-xs text-blue-100/90 pt-1 truncate">
               Lembaga pelaksana program aktif
             </p>
           </div>
@@ -1132,11 +1133,10 @@ export function ExecutiveOverviewView({
                     {chartYScale.ticks.map((_, i) => (
                       <div
                         key={i}
-                        className={`w-full border-b ${
-                          i === chartYScale.ticks.length - 1
-                            ? "border-slate-200"
-                            : "border-slate-100/80"
-                        }`}
+                        className={`w-full border-b ${i === chartYScale.ticks.length - 1
+                          ? "border-slate-200"
+                          : "border-slate-100/80"
+                          }`}
                       />
                     ))}
                   </div>
@@ -1151,39 +1151,37 @@ export function ExecutiveOverviewView({
                       ) : (
                         <>
                           <div
-                            className={`h-48 flex items-end ${
-                              annualTrendData.data.length === 1
-                                ? "justify-center"
-                                : "justify-around gap-4 sm:gap-8"
-                            } px-2 sm:px-4`}
+                            className={`h-48 flex items-end ${annualTrendData.data.length === 1
+                              ? "justify-center"
+                              : "justify-around gap-4 sm:gap-8"
+                              } px-2 sm:px-4`}
                           >
                             <div
-                              className={`flex items-end ${
-                                annualTrendData.data.length === 1
-                                  ? "justify-center max-w-[220px] w-full"
-                                  : "justify-around w-full"
-                              }`}
+                              className={`flex items-end ${annualTrendData.data.length === 1
+                                ? "justify-center max-w-[220px] w-full"
+                                : "justify-around w-full"
+                                }`}
                             >
                               {annualTrendData.data.map((item) => {
                                 const allocatedHeight =
                                   chartYScale.max > 0 && item.allocated > 0
                                     ? Math.min(
-                                        100,
-                                        Math.max(
-                                          6,
-                                          Math.round((item.allocated / chartYScale.max) * 100)
-                                        )
+                                      100,
+                                      Math.max(
+                                        6,
+                                        Math.round((item.allocated / chartYScale.max) * 100)
                                       )
+                                    )
                                     : 0;
                                 const spentHeight =
                                   chartYScale.max > 0 && item.spent > 0
                                     ? Math.min(
-                                        100,
-                                        Math.max(
-                                          6,
-                                          Math.round((item.spent / chartYScale.max) * 100)
-                                        )
+                                      100,
+                                      Math.max(
+                                        6,
+                                        Math.round((item.spent / chartYScale.max) * 100)
                                       )
+                                    )
                                     : 0;
 
                                 const isHovered = hoveredYear === item.year;
@@ -1192,15 +1190,13 @@ export function ExecutiveOverviewView({
                                 return (
                                   <div
                                     key={item.year}
-                                    className={`relative flex flex-col items-center group cursor-pointer transition-all ${
-                                      annualTrendData.data.length === 1
-                                        ? "w-full"
-                                        : "flex-1 max-w-[130px]"
-                                    } ${
-                                      selectedYear !== "ALL" && !isSelected
+                                    className={`relative flex flex-col items-center group cursor-pointer transition-all ${annualTrendData.data.length === 1
+                                      ? "w-full"
+                                      : "flex-1 max-w-[130px]"
+                                      } ${selectedYear !== "ALL" && !isSelected
                                         ? "opacity-35"
                                         : "opacity-100"
-                                    }`}
+                                      }`}
                                     onMouseEnter={() => setHoveredYear(item.year)}
                                     onMouseLeave={() => setHoveredYear(null)}
                                     onClick={() => {
@@ -1264,11 +1260,10 @@ export function ExecutiveOverviewView({
                                     {/* Label Tahun */}
                                     <div className="h-7 pt-2 text-center">
                                       <span
-                                        className={`text-xs font-bold tabular-nums transition-colors ${
-                                          isSelected
-                                            ? "text-[#059669] underline font-extrabold"
-                                            : "text-[#0A2558] group-hover:text-[#2563EB]"
-                                        }`}
+                                        className={`text-xs font-bold tabular-nums transition-colors ${isSelected
+                                          ? "text-[#059669] underline font-extrabold"
+                                          : "text-[#0A2558] group-hover:text-[#2563EB]"
+                                          }`}
                                       >
                                         {item.year}
                                       </span>
@@ -1291,22 +1286,22 @@ export function ExecutiveOverviewView({
                           const allocatedHeight =
                             chartYScale.max > 0 && m.allocated > 0
                               ? Math.min(
-                                  100,
-                                  Math.max(
-                                    6,
-                                    Math.round((m.allocated / chartYScale.max) * 100)
-                                  )
+                                100,
+                                Math.max(
+                                  6,
+                                  Math.round((m.allocated / chartYScale.max) * 100)
                                 )
+                              )
                               : 0;
                           const spentHeight =
                             chartYScale.max > 0 && m.spent > 0
                               ? Math.min(
-                                  100,
-                                  Math.max(
-                                    6,
-                                    Math.round((m.spent / chartYScale.max) * 100)
-                                  )
+                                100,
+                                Math.max(
+                                  6,
+                                  Math.round((m.spent / chartYScale.max) * 100)
                                 )
+                              )
                               : 0;
 
                           const isHovered = hoveredMonth === m.num;
@@ -1315,11 +1310,10 @@ export function ExecutiveOverviewView({
                           return (
                             <div
                               key={m.num}
-                              className={`relative flex flex-col items-center flex-1 min-w-[20px] max-w-[44px] group cursor-pointer transition-all ${
-                                selectedMonth !== null && !isSelected
-                                  ? "opacity-35"
-                                  : "opacity-100"
-                              }`}
+                              className={`relative flex flex-col items-center flex-1 min-w-[20px] max-w-[44px] group cursor-pointer transition-all ${selectedMonth !== null && !isSelected
+                                ? "opacity-35"
+                                : "opacity-100"
+                                }`}
                               onMouseEnter={() => setHoveredMonth(m.num)}
                               onMouseLeave={() => setHoveredMonth(null)}
                               onClick={() => {
@@ -1392,11 +1386,10 @@ export function ExecutiveOverviewView({
                               {/* Label Singkatan Bulan */}
                               <div className="h-7 pt-2 text-center">
                                 <span
-                                  className={`text-[11px] font-semibold transition-colors ${
-                                    isSelected
-                                      ? "text-[#059669] underline font-bold"
-                                      : "text-slate-600 group-hover:text-[#2563EB]"
-                                  }`}
+                                  className={`text-[11px] font-semibold transition-colors ${isSelected
+                                    ? "text-[#059669] underline font-bold"
+                                    : "text-slate-600 group-hover:text-[#2563EB]"
+                                    }`}
                                 >
                                   {m.short}
                                 </span>
@@ -1495,13 +1488,12 @@ export function ExecutiveOverviewView({
                       key={st.key}
                       disabled={isZero}
                       onClick={() => handleSelectStatus(st.key)}
-                      className={`w-full py-2.5 px-2.5 flex items-center justify-between text-left transition-colors rounded-xl ${
-                        isZero
-                          ? "opacity-45 cursor-not-allowed"
-                          : isSelected
-                            ? `${st.lightBg} ${st.textColor} cursor-pointer font-bold`
-                            : "hover:bg-[#F4F9FF] cursor-pointer"
-                      }`}
+                      className={`w-full py-2.5 px-2.5 flex items-center justify-between text-left transition-colors rounded-xl ${isZero
+                        ? "opacity-45 cursor-not-allowed"
+                        : isSelected
+                          ? `${st.lightBg} ${st.textColor} cursor-pointer font-bold`
+                          : "hover:bg-slate-50 cursor-pointer"
+                        }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${st.dotColor}`} />
@@ -1534,27 +1526,24 @@ export function ExecutiveOverviewView({
                       type="button"
                       key={item.id}
                       onClick={item.onClick}
-                      className={`w-full p-3 rounded-2xl border transition-colors flex items-start justify-between gap-3 text-left cursor-pointer group ${
-                        isRed
-                          ? "bg-[#FFF5F5] border-rose-200/70 hover:bg-rose-50"
-                          : "bg-[#FFFDF5] border-amber-200/70 hover:bg-amber-50"
-                      }`}
+                      className={`w-full p-3 rounded-2xl border transition-colors flex items-start justify-between gap-3 text-left cursor-pointer group ${isRed
+                        ? "bg-[#FFF5F5] border-rose-200/70 hover:bg-rose-50"
+                        : "bg-[#FFFDF5] border-amber-200/70 hover:bg-amber-50"
+                        }`}
                     >
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                            isRed
-                              ? "bg-rose-100/90 text-rose-700"
-                              : "bg-amber-100/90 text-amber-700"
-                          }`}
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${isRed
+                            ? "bg-rose-100/90 text-rose-700"
+                            : "bg-amber-100/90 text-amber-700"
+                            }`}
                         >
                           <IconComponent className="w-4 h-4" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`text-xs font-bold ${
-                              isRed ? "text-rose-950" : "text-[#0A2558]"
-                            }`}
+                            className={`text-xs font-bold ${isRed ? "text-rose-950" : "text-[#0A2558]"
+                              }`}
                           >
                             {item.title}
                           </p>
@@ -1564,11 +1553,10 @@ export function ExecutiveOverviewView({
                         </div>
                       </div>
                       <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 tabular-nums self-center border ${
-                          isRed
-                            ? "text-rose-900 bg-white border-rose-200"
-                            : "text-amber-900 bg-white border-amber-200"
-                        }`}
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 tabular-nums self-center border ${isRed
+                          ? "text-rose-900 bg-white border-rose-200"
+                          : "text-amber-900 bg-white border-amber-200"
+                          }`}
                       >
                         {item.badgeLabel}
                       </span>
@@ -1678,12 +1666,12 @@ export function ExecutiveOverviewView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse min-w-[760px]">
                     <thead>
-                      <tr className="border-b border-[#073E8A]/30 text-white font-semibold bg-[#10519B]">
-                        <th className="py-3.5 px-5 w-[34%]">Program CSR</th>
-                        <th className="py-3.5 px-4 w-[24%]">Mitra Pelaksana</th>
-                        <th className="py-3.5 px-4 w-[14%]">Status</th>
-                        <th className="py-3.5 px-4 w-[18%] text-right">Realisasi / Pagu</th>
-                        <th className="py-3.5 px-5 w-[10%] text-right">Rincian</th>
+                      <tr className="border-b border-[#A8CEF6] text-[#0A2558] font-bold bg-[#BFE0FC]">
+                        <th className="py-3.5 px-5 w-[34%] text-center">Program CSR</th>
+                        <th className="py-3.5 px-4 w-[24%] text-center">Mitra Pelaksana</th>
+                        <th className="py-3.5 px-4 w-[14%] text-center">Status</th>
+                        <th className="py-3.5 px-4 w-[18%] text-center">Realisasi / Pagu</th>
+                        <th className="py-3.5 px-5 w-[10%] text-center">Rincian</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EDF6FF]">

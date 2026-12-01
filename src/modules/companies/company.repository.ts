@@ -9,6 +9,7 @@ import { programDisbursements } from "@/db/schema/program-disbursements";
 import { programExpenses } from "@/db/schema/program-expenses";
 import { programActivities } from "@/db/schema/program-activities";
 import { programReviews } from "@/db/schema/program-reviews";
+import { programStages } from "@/db/schema/program-stages";
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
@@ -341,13 +342,14 @@ export class CompanyRepository {
         activities: [],
         expenses: [],
         reviews: [],
+        stages: [],
         partnersList: [],
       };
     }
 
     const programIds = companyPrograms.map((p) => p.program.id);
 
-    const [activities, expenses, reviews] = await Promise.all([
+    const [activities, expenses, reviews, stages] = await Promise.all([
       db
         .select()
         .from(programActivities)
@@ -360,6 +362,10 @@ export class CompanyRepository {
         .select()
         .from(programReviews)
         .where(inArray(programReviews.programId, programIds)),
+      db
+        .select()
+        .from(programStages)
+        .where(inArray(programStages.programId, programIds)),
     ]);
 
     // Extract unique partners
@@ -375,6 +381,7 @@ export class CompanyRepository {
       activities,
       expenses,
       reviews,
+      stages,
       partnersList: Array.from(partnersMap.values()),
     };
   }

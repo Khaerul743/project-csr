@@ -30,6 +30,8 @@ export const opportunityInvitations = mysqlTable("opportunity_invitations", {
     .references(() => users.id),
   message: text("message"),
   responseDeadline: timestamp("response_deadline"),
+  responseMessage: text("response_message"),
+  respondedAt: timestamp("responded_at"),
   status: mysqlEnum("status", opportunityInvitationStatusEnum).notNull().default("INVITED"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),

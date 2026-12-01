@@ -8,6 +8,7 @@ import {
   Phone,
   AlertCircle,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,7 @@ export function PartnerRegisterModal({
 }: PartnerRegisterModalProps) {
   const [formData, setFormData] = useState({
     name: "",
+    organizationType: "",
     description: "",
     email: "",
     phone: "",
@@ -112,17 +114,17 @@ export function PartnerRegisterModal({
           </div>
         )}
 
-        {/* Informasi Jalur Role */}
-        <div className="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-            <HeartHandshake className="w-5 h-5 text-white" />
+        {/* Informasi Jalur Role & Step Tracker */}
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/80 text-[#10519B] flex items-center justify-center shrink-0 shadow-xs">
+            <HeartHandshake className="w-5 h-5 text-[#10519B]" />
           </div>
           <div className="text-xs">
-            <span className="font-bold text-emerald-950 block">
-              Jalur Organisasi: Mitra Pelaksana CSR / NGO
+            <span className="font-bold text-[#181343] block">
+              Langkah 3: Pengisian Profil Identitas Lembaga Mitra Pelaksana
             </span>
-            <span className="text-emerald-800">
-              Akun Anda akan otomatis ditetapkan sebagai peran <strong>PARTNER_ADMIN</strong>.
+            <span className="text-slate-600">
+              Akun Anda akan otomatis ditetapkan sebagai peran <strong className="text-slate-800 font-semibold">PARTNER_ADMIN</strong> setelah profil disimpan.
             </span>
           </div>
         </div>
@@ -145,6 +147,33 @@ export function PartnerRegisterModal({
             onChange={handleChange}
             required
           />
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700">
+              Bentuk Lembaga / Organisasi
+            </label>
+            <div className="relative">
+              <select
+                name="organizationType"
+                value={formData.organizationType}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    organizationType: e.target.value,
+                  }))
+                }
+                className="w-full h-10 px-3 text-xs bg-white border border-slate-200 hover:border-slate-300 rounded-xl outline-none focus:border-[#10519B] focus:ring-2 focus:ring-[#10519B]/15 transition-all text-slate-800"
+              >
+                <option value="">Pilih Bentuk Lembaga...</option>
+                <option value="Yayasan Sosial / Kemanusiaan">Yayasan Sosial / Kemanusiaan</option>
+                <option value="Lembaga Swadaya Masyarakat (LSM / NGO)">Lembaga Swadaya Masyarakat (LSM / NGO)</option>
+                <option value="Lembaga Filantropi / Amil Zakat">Lembaga Filantropi / Amil Zakat</option>
+                <option value="Perkumpulan / Komunitas Penggerak">Perkumpulan / Komunitas Penggerak</option>
+                <option value="Lembaga Pendidikan & Riset Sosial">Lembaga Pendidikan & Riset Sosial</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
 
           <Textarea
             label="Profil Singkat & Fokus Isu Dampak Sosial"
@@ -233,20 +262,27 @@ export function PartnerRegisterModal({
             size="md"
             onClick={onClose}
             disabled={isLoading}
-            className="text-xs font-semibold cursor-pointer"
+            className="text-xs font-semibold cursor-pointer rounded-xl"
           >
             Batal
           </Button>
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="md"
-            isLoading={isLoading}
-            className="text-xs font-bold px-5 bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 cursor-pointer"
-            leftIcon={<CheckCircle2 className="w-4 h-4 text-white" />}
+            disabled={isLoading}
+            className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 active:scale-[0.99] text-white text-xs font-bold shadow-md shadow-[#10519B]/25 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Konfirmasi &amp; Daftarkan Mitra
-          </Button>
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Mendaftarkan Mitra...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4 text-white" />
+                <span>Konfirmasi &amp; Daftarkan Mitra</span>
+              </>
+            )}
+          </button>
         </div>
       </form>
     </Modal>

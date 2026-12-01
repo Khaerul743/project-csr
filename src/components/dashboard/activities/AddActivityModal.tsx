@@ -231,8 +231,8 @@ export function AddActivityModal({
           )}
 
           {!hasConfirmedDisbursement && (
-            <div className="flex items-center gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-800 shadow-2xs">
-              <Lock className="w-5 h-5 text-amber-600 shrink-0" />
+            <div className="flex items-center gap-3 p-4 rounded-xl bg-[#EAF2FC] border border-[#DCE5F0] text-xs sm:text-sm text-[#102C59] shadow-2xs">
+              <Lock className="w-5 h-5 text-[#1769B2] shrink-0" />
               <span>Pencairan dana termin awal (Termin 1) diperlukan sebelum laporan kegiatan dapat disimpan.</span>
             </div>
           )}

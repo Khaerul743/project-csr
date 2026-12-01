@@ -398,13 +398,13 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
           <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                  <th className="py-3.5 px-5">Pengguna</th>
-                  <th className="py-3.5 px-4">Peran (Role)</th>
-                  <th className="py-3.5 px-4">Organisasi Terhubung</th>
-                  <th className="py-3.5 px-4">Terdaftar</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-5 text-right">Aksi</th>
+                <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
+                  <th className="py-3.5 px-5 text-center">Pengguna</th>
+                  <th className="py-3.5 px-4 text-center">Peran (Role)</th>
+                  <th className="py-3.5 px-4 text-center">Organisasi Terhubung</th>
+                  <th className="py-3.5 px-4 text-center">Terdaftar</th>
+                  <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-5 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-xs">

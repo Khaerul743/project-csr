@@ -13,17 +13,20 @@ import {
   Send,
   Building2,
   Briefcase,
-  Calendar,
   RotateCcw,
   FileCheck,
   Clock,
+  Sprout,
+  GraduationCap,
+  HeartPulse,
+  TrendingUp,
+  Sparkles,
+  Globe,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { csrFocusAreaEnum } from "@/db/schema/csr-focus-areas";
 import { PartnerItem } from "../types";
-import { FOCUS_AREA_CONFIG } from "../helpers";
 
 interface PartnerCurationViewProps {
   partners: PartnerItem[];
@@ -38,13 +41,103 @@ interface PartnerCurationViewProps {
   isManagement?: boolean;
 }
 
+// Config theme per focus area with vibrant corporate colors, gradients, and icons
+const FOCUS_THEMES: Record<
+  string,
+  {
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    gradient: string;
+    activeBg: string;
+    lightBg: string;
+    borderColor: string;
+    textColor: string;
+    accentColor: string;
+  }
+> = {
+  LINGKUNGAN: {
+    label: "Lingkungan & Alam",
+    icon: Sprout,
+    gradient: "from-emerald-600 via-teal-600 to-emerald-800",
+    activeBg: "bg-emerald-600",
+    lightBg: "bg-emerald-50",
+    borderColor: "border-emerald-200",
+    textColor: "text-emerald-700",
+    accentColor: "#059669",
+  },
+  PENDIDIKAN: {
+    label: "Pendidikan & Literasi",
+    icon: GraduationCap,
+    gradient: "from-blue-600 via-sky-600 to-[#0A2558]",
+    activeBg: "bg-blue-600",
+    lightBg: "bg-blue-50",
+    borderColor: "border-blue-200",
+    textColor: "text-blue-700",
+    accentColor: "#0E60A1",
+  },
+  KESEHATAN: {
+    label: "Kesehatan Masyarakat",
+    icon: HeartPulse,
+    gradient: "from-rose-500 via-pink-600 to-rose-700",
+    activeBg: "bg-rose-600",
+    lightBg: "bg-rose-50",
+    borderColor: "border-rose-200",
+    textColor: "text-rose-700",
+    accentColor: "#E11D48",
+  },
+  PEMBERDAYAAN_EKONOMI: {
+    label: "Pemberdayaan Ekonomi",
+    icon: TrendingUp,
+    gradient: "from-amber-500 via-orange-500 to-amber-700",
+    activeBg: "bg-amber-600",
+    lightBg: "bg-amber-50",
+    borderColor: "border-amber-200",
+    textColor: "text-amber-800",
+    accentColor: "#D97706",
+  },
+  INFRASTRUKTUR_SOSIAL: {
+    label: "Infrastruktur Sosial",
+    icon: Building2,
+    gradient: "from-purple-600 via-indigo-600 to-slate-900",
+    activeBg: "bg-purple-600",
+    lightBg: "bg-purple-50",
+    borderColor: "border-purple-200",
+    textColor: "text-purple-700",
+    accentColor: "#7C3AED",
+  },
+  TANGGAP_BENCANA: {
+    label: "Tanggap Bencana",
+    icon: ShieldAlert,
+    gradient: "from-red-600 via-rose-600 to-red-800",
+    activeBg: "bg-red-600",
+    lightBg: "bg-red-50",
+    borderColor: "border-red-200",
+    textColor: "text-red-700",
+    accentColor: "#DC2626",
+  },
+  LAINNYA: {
+    label: "Inisiatif Lainnya",
+    icon: Sparkles,
+    gradient: "from-[#0E60A1] via-[#10519B] to-[#0A2558]",
+    activeBg: "bg-[#0E60A1]",
+    lightBg: "bg-blue-50",
+    borderColor: "border-blue-200",
+    textColor: "text-[#0E60A1]",
+    accentColor: "#0E60A1",
+  },
+};
+
 // Fallback Logo Component with Error Handling
 function PartnerLogo({
   logoUrl,
   name,
+  fallbackBg = "bg-blue-50",
+  fallbackText = "text-[#0E60A1]",
 }: {
   logoUrl?: string | null;
   name: string;
+  fallbackBg?: string;
+  fallbackText?: string;
 }) {
   const [hasError, setHasError] = useState(false);
 
@@ -59,20 +152,99 @@ function PartnerLogo({
 
   if (logoUrl && !hasError) {
     return (
-      <div className="w-12 h-12 rounded-2xl bg-white border border-[#E8E8EA] shrink-0 overflow-hidden shadow-2xs flex items-center justify-center p-0.5">
-        <img
-          src={logoUrl}
-          alt={name}
-          onError={() => setHasError(true)}
-          className="w-full h-full object-cover rounded-xl"
-        />
-      </div>
+      <img
+        src={logoUrl}
+        alt={name}
+        onError={() => setHasError(true)}
+        className="w-full h-full object-cover rounded-xl"
+      />
     );
   }
 
   return (
-    <div className="w-12 h-12 rounded-2xl bg-[#181343]/5 border border-[#E8E8EA] text-[#181343] shrink-0 flex items-center justify-center font-bold text-sm tracking-wide shadow-2xs">
+    <div
+      className={`w-full h-full ${fallbackBg} ${fallbackText} flex items-center justify-center font-bold text-sm tracking-wide select-none`}
+    >
       {initials}
+    </div>
+  );
+}
+
+// Themed Banner Cover for each Partner Card
+function PartnerCardCover({
+  coverUrl,
+  partnerName,
+  theme,
+  hasLegal,
+  hasNpwp,
+}: {
+  coverUrl?: string | null;
+  partnerName: string;
+  theme: (typeof FOCUS_THEMES)[keyof typeof FOCUS_THEMES];
+  hasLegal: boolean;
+  hasNpwp: boolean;
+}) {
+  const [hasError, setHasError] = useState(false);
+  const Icon = theme.icon;
+
+  return (
+    <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-slate-100 select-none">
+      {coverUrl && !hasError ? (
+        <>
+          <img
+            src={coverUrl}
+            alt={partnerName}
+            onError={() => setHasError(true)}
+            className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/25 pointer-events-none" />
+        </>
+      ) : (
+        <div
+          className={`w-full h-full bg-gradient-to-br ${theme.gradient} relative overflow-hidden flex items-center justify-end pr-5`}
+        >
+          {/* Subtle Watermark Icon */}
+          <Icon className="w-28 h-28 text-white/10 absolute -right-3 -bottom-3 pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+          {/* Subtle Radial Glow */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_70%)] pointer-events-none" />
+        </div>
+      )}
+
+      {/* Floating Badges on Banner */}
+      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+        {/* Verification Status Pill */}
+        {hasLegal && hasNpwp ? (
+          <span
+            title="Dokumen Administratif Lengkap (SK Kemenkumham & NPWP tercatat)"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-emerald-700 shadow-2xs backdrop-blur-xs"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Terverifikasi</span>
+          </span>
+        ) : hasLegal || hasNpwp ? (
+          <span
+            title="Sebagian berkas administratif tercatat"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-sky-700 shadow-2xs backdrop-blur-xs"
+          >
+            <FileCheck className="w-3.5 h-3.5 text-sky-600" />
+            <span>Dokumen Sebagian</span>
+          </span>
+        ) : (
+          <span
+            title="Dokumen dalam pemeriksaan atau belum dilengkapi"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-slate-700 shadow-2xs backdrop-blur-xs"
+          >
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <span>Tahap Kurasi</span>
+          </span>
+        )}
+
+        {/* Focus Area Pill */}
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-slate-800 shadow-2xs backdrop-blur-xs">
+          <Icon className="w-3 h-3 text-slate-600" />
+          <span>{theme.label}</span>
+        </span>
+      </div>
     </div>
   );
 }
@@ -128,18 +300,36 @@ export function PartnerCurationView({
     return Array.from(regionSet).sort((a, b) => a.localeCompare(b));
   }, [partners]);
 
-  // Check if any filter is active
-  const isFiltered = useMemo(() => {
+  // Dynamic counts per focus area for quick filter pills
+  const focusCounts = useMemo(() => {
+    const list = Array.isArray(partners) ? partners : [];
+    const counts: Record<string, number> = { ALL: list.length };
+    list.forEach((p) => {
+      if (p.focusArea) {
+        counts[p.focusArea] = (counts[p.focusArea] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [partners]);
+
+  // Check if any secondary filter is active
+  const isSecondaryFiltered = useMemo(() => {
     return (
       searchQuery.trim().length > 0 ||
-      focusFilter !== "ALL" ||
       regionFilter !== "ALL" ||
       docStatusFilter !== "ALL"
     );
-  }, [searchQuery, focusFilter, regionFilter, docStatusFilter]);
+  }, [searchQuery, regionFilter, docStatusFilter]);
 
-  // Reset all filters
-  const handleResetFilters = () => {
+  // Reset secondary filters (search, region, doc status)
+  const handleResetSecondaryFilters = () => {
+    setSearchQuery("");
+    setRegionFilter("ALL");
+    setDocStatusFilter("ALL");
+  };
+
+  // Reset all filters including focus area
+  const handleResetAllFilters = () => {
     setSearchQuery("");
     setRegionFilter("ALL");
     setDocStatusFilter("ALL");
@@ -159,7 +349,7 @@ export function PartnerCurationView({
         const matchDesc = p.description?.toLowerCase().includes(q);
         const matchCity = p.city?.toLowerCase().includes(q);
         const matchProvince = p.province?.toLowerCase().includes(q);
-        const matchFocus = FOCUS_AREA_CONFIG[p.focusArea]?.label?.toLowerCase().includes(q);
+        const matchFocus = FOCUS_THEMES[p.focusArea]?.label?.toLowerCase().includes(q);
         if (!matchName && !matchTagline && !matchDesc && !matchCity && !matchProvince && !matchFocus) {
           return false;
         }
@@ -172,10 +362,11 @@ export function PartnerCurationView({
 
       // 3. Region Filter
       if (regionFilter !== "ALL") {
-        const matchesRegion =
-          (p.province && p.province.toLowerCase() === regionFilter.toLowerCase()) ||
-          (p.city && p.city.toLowerCase() === regionFilter.toLowerCase());
-        if (!matchesRegion) return false;
+        const matchesCity = p.city?.toLowerCase().trim() === regionFilter.toLowerCase().trim();
+        const matchesProvince = p.province?.toLowerCase().trim() === regionFilter.toLowerCase().trim();
+        if (!matchesCity && !matchesProvince) {
+          return false;
+        }
       }
 
       // 4. Document Status Filter
@@ -201,78 +392,61 @@ export function PartnerCurationView({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* 1. Header Identitas & Deskripsi Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 w-full">
         <div>
           <h1
             className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Direktori &amp; Seleksi Mitra CSR
+            {isManagement ? "Eksplorasi Mitra CSR" : "Kurasi & Eksplorasi Mitra"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-            Temukan organisasi pelaksana yang sesuai dengan kebutuhan dan bidang program CSR.
+            Eksplorasi dan seleksi profil organisasi mitra pelaksana program CSR berdasarkan keahlian bidang dan kelengkapan legalitas.
           </p>
         </div>
 
         {/* Minimal Context Summary & Refresh */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-[#E8E8EA] text-xs font-semibold text-[#181343]">
-            Menampilkan <span className="text-emerald-700 font-bold">{filteredPartners.length}</span> dari {partners.length} Mitra
+          <div className="px-3.5 py-1.5 rounded-xl bg-blue-50/80 border border-blue-200/70 text-xs font-semibold text-[#0A2558]">
+            Menampilkan <span className="text-[#0E60A1] font-bold">{filteredPartners.length}</span> dari {partners.length} Mitra
           </div>
           <button
             type="button"
             onClick={onRefresh}
-            title="Segarkan direktori mitra"
-            className="p-2 rounded-xl border border-[#E8E8EA] bg-white hover:bg-slate-50 text-[#787680] hover:text-[#181343] transition-colors cursor-pointer shadow-2xs"
+            title="Segarkan eksplorasi mitra"
+            className="p-2 rounded-xl border border-[#DBEAFE] bg-white hover:bg-blue-50/60 text-slate-600 hover:text-[#0E60A1] transition-colors cursor-pointer shadow-2xs"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* 2. Search & Connected Filters Toolbar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-3.5">
+      {/* 2. Toolbar Pencarian & Filter Sekunder (White Card Bersih) */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[260px]">
-            <Search className="w-4 h-4 text-[#787680] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative flex-1 min-w-[240px]">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Cari nama mitra, keahlian, atau wilayah..."
+              placeholder="Cari nama mitra, keahlian, atau domisili..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-xs sm:text-sm bg-[#F9F9FB] border border-[#E8E8EA] rounded-xl pl-10 pr-4 py-2.5 outline-none transition-colors focus:bg-white focus:border-[#181343]/40 focus:ring-2 focus:ring-[#181343]/8 text-[#1A1C1D] placeholder:text-[#9A98A6]"
+              className="w-full min-h-[42px] text-xs sm:text-sm bg-slate-50/70 border border-slate-200 rounded-xl pl-10 pr-4 py-2 outline-none transition-all focus:bg-white focus:border-[#0E60A1] focus:ring-2 focus:ring-[#0E60A1]/15 text-[#0A2558] placeholder:text-slate-400"
             />
           </div>
 
           {/* Filter Dropdowns Grid */}
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Filter 1: Bidang Keahlian */}
-            <div className="flex items-center gap-1.5 bg-[#F9F9FB] border border-[#E8E8EA] rounded-xl px-3 py-2">
-              <Filter className="w-3.5 h-3.5 text-[#787680]" />
-              <span className="text-[11px] font-semibold text-[#787680] hidden sm:inline">Bidang:</span>
+            {/* Filter Wilayah / Domisili */}
+            <div className="min-h-[42px] flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-[#0A2558]">
+              <MapPin className="w-3.5 h-3.5 text-[#0E60A1]" />
+              <span className="text-[11px] font-bold text-slate-600 hidden sm:inline">Wilayah:</span>
               <select
-                value={focusFilter}
-                onChange={(e) => onFocusFilterChange(e.target.value)}
-                className="text-xs bg-transparent text-[#181343] font-medium outline-none cursor-pointer max-w-[150px] truncate"
-              >
-                <option value="ALL">Semua Bidang Keahlian</option>
-                {csrFocusAreaEnum.map((area) => (
-                  <option key={area} value={area}>
-                    {FOCUS_AREA_CONFIG[area]?.label || area}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Filter 2: Wilayah / Domisili */}
-            <div className="flex items-center gap-1.5 bg-[#F9F9FB] border border-[#E8E8EA] rounded-xl px-3 py-2">
-              <MapPin className="w-3.5 h-3.5 text-[#787680]" />
-              <span className="text-[11px] font-semibold text-[#787680] hidden sm:inline">Wilayah:</span>
-              <select
+                aria-label="Filter wilayah mitra"
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value)}
-                className="text-xs bg-transparent text-[#181343] font-medium outline-none cursor-pointer max-w-[140px] truncate"
+                className="text-xs bg-transparent text-[#0A2558] font-bold outline-none cursor-pointer max-w-[140px] truncate"
               >
                 <option value="ALL">Semua Wilayah</option>
                 {availableRegions.map((region) => (
@@ -283,88 +457,133 @@ export function PartnerCurationView({
               </select>
             </div>
 
-            {/* Filter 3: Status Pemeriksaan Dokumen Administratif */}
-            <div className="flex items-center gap-1.5 bg-[#F9F9FB] border border-[#E8E8EA] rounded-xl px-3 py-2">
-              <FileCheck className="w-3.5 h-3.5 text-[#787680]" />
-              <span className="text-[11px] font-semibold text-[#787680] hidden sm:inline">Dokumen:</span>
+            {/* Filter Status Kelengkapan Dokumen Administratif */}
+            <div className="min-h-[42px] flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-[#0A2558]">
+              <FileCheck className="w-3.5 h-3.5 text-[#0E60A1]" />
+              <span className="text-[11px] font-bold text-slate-600 hidden sm:inline">Dokumen:</span>
               <select
+                aria-label="Filter kelengkapan dokumen"
                 value={docStatusFilter}
                 onChange={(e) => setDocStatusFilter(e.target.value as any)}
-                className="text-xs bg-transparent text-[#181343] font-medium outline-none cursor-pointer max-w-[160px] truncate"
+                className="text-xs bg-transparent text-[#0A2558] font-bold outline-none cursor-pointer max-w-[160px] truncate"
               >
-                <option value="ALL">Semua Status Dokumen</option>
-                <option value="COMPLETE">Dokumen Lengkap (SK &amp; NPWP)</option>
+                <option value="ALL">Semua Status</option>
+                <option value="COMPLETE">Dokumen Lengkap</option>
                 <option value="PARTIAL">Sebagian Tercatat</option>
-                <option value="INCOMPLETE">Dalam Pemeriksaan / Belum Ada</option>
+                <option value="INCOMPLETE">Tahap Kurasi</option>
               </select>
             </div>
 
             {/* Reset Filters Button */}
-            {isFiltered && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleResetFilters}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl px-2.5 py-2 cursor-pointer transition-colors"
+            {isSecondaryFiltered && (
+              <button
+                type="button"
+                onClick={handleResetSecondaryFilters}
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100/70 text-rose-700 text-xs font-semibold transition cursor-pointer"
               >
-                Reset Filter
-              </Button>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Filter</span>
+              </button>
             )}
           </div>
         </div>
 
         {/* Active Filter Indicators */}
-        {isFiltered && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-[#787680]">
-            <span className="font-medium">Filter aktif:</span>
+        {isSecondaryFiltered && (
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
+            <span className="font-semibold text-slate-700">Filter aktif:</span>
             {searchQuery.trim() && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
+              <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0E60A1] font-medium border border-blue-200/60">
                 Pencarian: &quot;{searchQuery.trim()}&quot;
               </span>
             )}
-            {focusFilter !== "ALL" && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
-                Bidang: {(FOCUS_AREA_CONFIG as Record<string, { label: string }>)[focusFilter]?.label || focusFilter}
-              </span>
-            )}
             {regionFilter !== "ALL" && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
+              <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0E60A1] font-medium border border-blue-200/60">
                 Wilayah: {regionFilter}
               </span>
             )}
             {docStatusFilter !== "ALL" && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
-                Status: {docStatusFilter === "COMPLETE" ? "Dokumen Lengkap" : docStatusFilter === "PARTIAL" ? "Sebagian Tercatat" : "Dalam Pemeriksaan"}
+              <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0E60A1] font-medium border border-blue-200/60">
+                Status: {docStatusFilter === "COMPLETE" ? "Dokumen Lengkap" : docStatusFilter === "PARTIAL" ? "Sebagian Tercatat" : "Tahap Kurasi"}
               </span>
             )}
           </div>
         )}
       </div>
 
-      {/* 3. Partner Grid */}
+      {/* 3. Filter Bidang CSR / Lingkup Bantuan dalam Balutan Card Biru Korporat (Gaya Garis / Underline Navbar) */}
+      <div className="w-full px-4 sm:px-6 pt-1 rounded-2xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-md border border-[#2B7CBD]/40 relative overflow-hidden">
+        {/* Subtle decorative dot pattern */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-[0.08]"
+          style={{
+            backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
+            backgroundSize: "20px 20px",
+          }}
+        />
+
+        <div className="relative z-10 border-b border-white/20">
+          <div className="flex items-center gap-2 sm:gap-7 overflow-x-auto scrollbar-none -mb-px">
+            <button
+              type="button"
+              onClick={() => onFocusFilterChange("ALL")}
+              className={`inline-flex items-center gap-2 py-3.5 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-all shrink-0 cursor-pointer whitespace-nowrap ${focusFilter === "ALL"
+                ? "border-white text-white font-bold"
+                : "border-transparent text-white/75 hover:text-white hover:border-white/40"
+                }`}
+            >
+              <Globe className="w-4 h-4" />
+              <span>Semua Bidang</span>
+            </button>
+
+            {csrFocusAreaEnum.map((area) => {
+              const theme = FOCUS_THEMES[area] || FOCUS_THEMES.LAINNYA;
+              const Icon = theme.icon;
+              const isActive = focusFilter === area;
+
+              return (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => onFocusFilterChange(area)}
+                  className={`inline-flex items-center gap-2 py-3.5 px-1 text-xs sm:text-sm font-semibold border-b-2 transition-all shrink-0 cursor-pointer whitespace-nowrap ${isActive
+                    ? "border-white text-white font-bold"
+                    : "border-transparent text-white/75 hover:text-white hover:border-white/40"
+                    }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{theme.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Partner Grid */}
       {isLoading ? (
         <CardGridSkeleton count={3} />
       ) : filteredPartners.length === 0 ? (
         /* Empty State */
-        <div className="py-16 px-6 rounded-3xl bg-white border border-dashed border-[#C8C5D0] text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#181343]/5 text-[#181343] flex items-center justify-center mx-auto">
+        <div className="py-16 px-6 rounded-3xl bg-[#F8FBFF] border border-dashed border-[#CBE7FD] text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0E60A1] flex items-center justify-center mx-auto shadow-2xs">
             <HeartHandshake className="w-6 h-6" />
           </div>
-          <h4 className="text-base font-bold text-[#181343]">
+          <h4 className="text-base font-bold text-[#0A2558]">
             Mitra Tidak Ditemukan
           </h4>
-          <p className="text-xs text-[#787680] max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
             Tidak ada organisasi mitra yang cocok dengan filter atau kata kunci pencarian yang dipilih. Coba sesuaikan kata kunci atau bersihkan filter aktif.
           </p>
-          {isFiltered && (
+          {(isSecondaryFiltered || focusFilter !== "ALL") && (
             <div className="pt-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleResetFilters}
+                onClick={handleResetAllFilters}
                 leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                className="text-xs font-semibold rounded-xl text-[#181343] border-[#E8E8EA]"
+                className="text-xs font-semibold rounded-xl text-[#0A2558] border-[#DBEAFE] hover:bg-white cursor-pointer"
               >
                 Reset Semua Filter
               </Button>
@@ -374,11 +593,7 @@ export function PartnerCurationView({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPartners.map((partner) => {
-            const focus = FOCUS_AREA_CONFIG[partner.focusArea] || {
-              label: partner.focusArea,
-              variant: "slate" as const,
-            };
-
+            const theme = FOCUS_THEMES[partner.focusArea] || FOCUS_THEMES.LAINNYA;
             const pastActivitiesCount = getPastActivitiesCount(partner);
             const hasLegal = Boolean(partner.legalNumber && partner.legalNumber.trim());
             const hasNpwp = Boolean(partner.npwpNumber && partner.npwpNumber.trim());
@@ -386,108 +601,79 @@ export function PartnerCurationView({
             return (
               <div
                 key={partner.id}
-                className="rounded-2xl bg-white border border-[#E8E8EA] hover:border-[#181343]/25 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out p-5 sm:p-6 flex flex-col justify-between gap-4 group"
+                className="rounded-3xl bg-white border border-[#DBEAFE] hover:border-[#93C5FD] shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 ease-out flex flex-col justify-between overflow-hidden group"
               >
-                <div className="space-y-3.5">
-                  {/* Top Bar: Logo + Focus Area Badge + Administrative Status Indicator */}
-                  <div className="flex items-start justify-between gap-3">
-                    <PartnerLogo logoUrl={partner.logoUrl} name={partner.name} />
+                <div>
+                  {/* Themed Banner Cover */}
+                  <PartnerCardCover
+                    coverUrl={partner.coverUrl}
+                    partnerName={partner.name}
+                    theme={theme}
+                    hasLegal={hasLegal}
+                    hasNpwp={hasNpwp}
+                  />
 
-                    <div className="flex flex-col items-end gap-1.5">
-                      <Badge variant={focus.variant} size="sm">
-                        {focus.label}
-                      </Badge>
-
-                      {/* Actual Document Completeness Indicator */}
-                      {hasLegal && hasNpwp ? (
-                        <span
-                          title="Dokumen Administratif Lengkap (SK Kemenkumham & NPWP tercatat)"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                        >
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>Dokumen Lengkap</span>
-                        </span>
-                      ) : hasLegal || hasNpwp ? (
-                        <span
-                          title="Sebagian berkas administratif tercatat"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80"
-                        >
-                          <FileCheck className="w-3 h-3 text-sky-600" />
-                          <span>Sebagian Tercatat</span>
-                        </span>
-                      ) : (
-                        <span
-                          title="Dokumen administratif dalam pemeriksaan / belum dilengkapi"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 text-slate-600 border border-slate-200"
-                        >
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          <span>Dalam Pemeriksaan</span>
-                        </span>
-                      )}
+                  {/* Overlapping Logo Avatar & Optional Portfolio Count */}
+                  <div className="px-5 -mt-7 sm:-mt-8 flex items-end justify-between relative z-10">
+                    <div className="w-14 h-14 rounded-2xl bg-white border-2 border-white shadow-md overflow-hidden flex items-center justify-center shrink-0 p-0.5">
+                      <PartnerLogo
+                        logoUrl={partner.logoUrl}
+                        name={partner.name}
+                        fallbackBg={theme.lightBg}
+                        fallbackText={theme.textColor}
+                      />
                     </div>
-                  </div>
 
-                  {/* Partner Info */}
-                  <div>
-                    <h4 className="text-base font-bold text-[#181343] leading-snug group-hover:text-emerald-700 transition-colors line-clamp-1">
-                      {partner.name}
-                    </h4>
-
-                    {partner.tagline && (
-                      <p className="text-xs font-medium text-[#787680] line-clamp-1 mt-0.5">
-                        {partner.tagline}
-                      </p>
-                    )}
-
-                    {/* Domicile / Location */}
-                    <div className="flex items-center gap-1.5 text-xs text-[#787680] mt-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span className="truncate">
-                        {partner.city
-                          ? `${partner.city}, ${partner.province || "Indonesia"}`
-                          : partner.province || "Indonesia"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Organization Description (max 2-3 lines) */}
-                  <p className="text-xs text-[#47464F] line-clamp-2 sm:line-clamp-3 leading-relaxed">
-                    {partner.description ||
-                      "Organisasi pelaksana program kemitraan sosial dan keberlanjutan masyarakat."}
-                  </p>
-
-                  {/* Practical Experience / Portfolio / Profile Meta */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-[#787680]">
-                    {pastActivitiesCount > 0 ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 font-medium text-slate-700">
-                        <Briefcase className="w-3 h-3 text-slate-500" />
+                    {pastActivitiesCount > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0E60A1] text-[11px] font-bold shadow-2xs">
+                        <Briefcase className="w-3.5 h-3.5" />
                         <span>{pastActivitiesCount} Program Riwayat</span>
                       </span>
-                    ) : partner.organizationType ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 font-medium text-slate-700">
-                        <Building2 className="w-3 h-3 text-slate-500" />
-                        <span>{partner.organizationType}</span>
-                      </span>
-                    ) : null}
-
-                    {partner.foundedYear && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 font-medium text-slate-700">
-                        <Calendar className="w-3 h-3 text-slate-500" />
-                        <span>Berdiri {partner.foundedYear}</span>
-                      </span>
                     )}
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="p-5 pt-3 space-y-2.5">
+                    {/* Partner Name & Tagline */}
+                    <div>
+                      <h4 className="text-base font-bold text-[#0A2558] leading-snug group-hover:text-[#0E60A1] transition-colors line-clamp-1">
+                        {partner.name}
+                      </h4>
+
+                      {partner.tagline && (
+                        <p className="text-xs font-medium text-slate-500 line-clamp-1 mt-0.5">
+                          {partner.tagline}
+                        </p>
+                      )}
+
+                      {/* Location */}
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#0E60A1] shrink-0" />
+                        <span className="truncate">
+                          {partner.city
+                            ? `${partner.city}, ${partner.province || "Indonesia"}`
+                            : partner.province || "Indonesia"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Organization Description */}
+                    <p className="text-xs text-slate-600 line-clamp-2 sm:line-clamp-3 leading-relaxed">
+                      {partner.description ||
+                        "Organisasi pelaksana program kemitraan sosial dan keberlanjutan masyarakat."}
+                    </p>
                   </div>
                 </div>
 
                 {/* Bottom Actions: Lihat Profil & Undang Bermitra */}
-                <div className="pt-3.5 border-t border-[#F4F4F6] flex items-center justify-between gap-2.5">
+                <div className="p-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2.5">
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={isLoadingDetail}
                     onClick={() => onViewPartnerDetail(partner)}
-                    leftIcon={<Eye className="w-3.5 h-3.5" />}
-                    className="flex-1 text-xs cursor-pointer"
+                    leftIcon={<Eye className="w-3.5 h-3.5 text-[#0E60A1]" />}
+                    className="flex-1 text-xs font-semibold rounded-xl text-[#0A2558] border-[#DBEAFE] hover:bg-blue-50/70 hover:text-[#0E60A1] cursor-pointer"
                   >
                     Lihat Profil
                   </Button>
@@ -498,7 +684,7 @@ export function PartnerCurationView({
                       size="sm"
                       onClick={() => handleInvite(partner)}
                       leftIcon={<Send className="w-3.5 h-3.5" />}
-                      className="flex-1 text-xs cursor-pointer"
+                      className="flex-1 text-xs font-semibold rounded-xl bg-[#0E60A1] hover:bg-[#073E8A] text-white cursor-pointer shadow-xs"
                     >
                       Undang Bermitra
                     </Button>

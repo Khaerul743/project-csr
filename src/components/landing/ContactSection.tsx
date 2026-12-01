@@ -378,7 +378,7 @@ export function ContactSection() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-md shadow-[#1765F5]/30 hover:shadow-lg hover:shadow-[#1765F5]/45 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md shadow-[#10519B]/30 hover:shadow-lg hover:shadow-[#10519B]/45 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <span>Mengirim pesan...</span>
@@ -464,7 +464,7 @@ export function ContactSection() {
                       />
                       <button
                         type="submit"
-                        className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#43A5FF] via-[#1765F5] to-[#1748D5] hover:brightness-105 text-white text-xs sm:text-sm font-bold shadow-xs whitespace-nowrap active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
+                        className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-xs whitespace-nowrap active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
                       >
                         <span>Minta Demo</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
