@@ -219,10 +219,10 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
   return (
     <div className="space-y-6">
       {/* Header + Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#D9E8F9] w-full">
         <div>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Moderasi Peluang &amp; Proposal
@@ -235,17 +235,17 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
         <div
           role="tablist"
           aria-label="Tab moderasi peluang dan proposal"
-          className="inline-flex rounded-xl bg-slate-100 p-1 border border-[#E5E7EB] self-start md:self-auto shadow-2xs"
+          className="inline-flex rounded-xl bg-slate-100 p-1 border border-[#D9E8F9] self-start md:self-auto shadow-2xs"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "opportunities"}
             onClick={() => setActiveTab("opportunities")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#181343] cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#10519B] cursor-pointer ${
               activeTab === "opportunities"
-                ? "bg-white text-[#181343] font-bold shadow-xs"
-                : "text-slate-600 hover:text-[#181343]"
+                ? "bg-white text-[#0A2558] font-bold shadow-xs"
+                : "text-slate-600 hover:text-[#10519B]"
             }`}
           >
             Peluang CSR Global
@@ -255,10 +255,10 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
             role="tab"
             aria-selected={activeTab === "proposals"}
             onClick={() => setActiveTab("proposals")}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#181343] cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#10519B] cursor-pointer ${
               activeTab === "proposals"
-                ? "bg-white text-[#181343] font-bold shadow-xs"
-                : "text-slate-600 hover:text-[#181343]"
+                ? "bg-white text-[#0A2558] font-bold shadow-xs"
+                : "text-slate-600 hover:text-[#10519B]"
             }`}
           >
             Arus Proposal Masuk
@@ -314,7 +314,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
             subtitle="Usulan baru belum ditinjau"
             icon={Clock}
             iconColor="amber"
-            valueColor={propStats.submitted > 0 ? "text-amber-600" : "text-[#181343]"}
+            valueColor={propStats.submitted > 0 ? "text-amber-600" : "text-[#0A2558]"}
           />
           <AdminKpiCard
             label="Tahap negosiasi"
@@ -356,7 +356,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
       {/* TAB 1: OPPORTUNITIES */}
       {activeTab === "opportunities" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="bg-white rounded-2xl border border-[#D9E8F9] p-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <div className="md:col-span-6 relative">
                 <label htmlFor="mod-opp-search" className="sr-only">
@@ -375,7 +375,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                     setOppPage(1);
                   }}
                   placeholder="Cari judul peluang, perusahaan, atau kota target..."
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                 />
               </div>
 
@@ -390,7 +390,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                     setOppFocus(e.target.value);
                     setOppPage(1);
                   }}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                 >
                   <option value="ALL">Semua Bidang Fokus</option>
                   {csrFocusAreaEnum.map((fa: CsrFocusArea) => (
@@ -412,7 +412,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                     setOppStatus(e.target.value);
                     setOppPage(1);
                   }}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="OPEN">Terbuka (OPEN)</option>
@@ -450,7 +450,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
             />
           ) : (
             <>
-              <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="hidden lg:block bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -462,16 +462,16 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                       <th className="py-3.5 px-5 text-center">Moderasi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 text-xs">
+                  <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                     {oppData.data.map((opp) => {
                       const st = OPPORTUNITY_STATUS_LABELS[opp.status] || {
                         label: opp.status,
                         variant: "slate" as const,
                       };
                       return (
-                        <tr key={opp.id} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={opp.id} className="hover:bg-[#F8FAFD] transition-colors">
                           <td className="py-4 px-5 max-w-[260px]">
-                            <span className="font-bold text-[#181343] block truncate">
+                            <span className="font-bold text-[#0A2558] block truncate">
                               {opp.title}
                             </span>
                             <span className="text-[11px] text-slate-600 block truncate">
@@ -479,7 +479,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                             </span>
                           </td>
                           <td className="py-4 px-4">
-                            <span className="font-semibold text-[#181343] block">
+                            <span className="font-semibold text-[#0A2558] block">
                               {opp.companyName || "-"}
                             </span>
                             <span
@@ -491,14 +491,14 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                             </span>
                           </td>
                           <td className="py-4 px-4 text-slate-700">
-                            <div className="font-bold text-[#181343]">
+                            <div className="font-bold text-[#0A2558]">
                               {opp.estimatedBudget ? formatCompactRupiah(opp.estimatedBudget) : "-"}
                             </div>
                             <div className="text-[11px] text-slate-600">
                               {opp.targetCity || "Nasional"}
                             </div>
                           </td>
-                          <td className="py-4 px-4 font-bold text-[#181343]">
+                          <td className="py-4 px-4 font-bold text-[#0A2558]">
                             {opp.proposalsCount} masuk
                           </td>
                           <td className="py-4 px-4">
@@ -511,7 +511,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                               <button
                                 type="button"
                                 onClick={() => setSelectedOpp(opp)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                                className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                               >
                                 <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                                 <span>Tinjau</span>
@@ -519,9 +519,9 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                               <button
                                 type="button"
                                 onClick={() => handleOpenModerateModal(opp)}
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                                   opp.status === "CLOSED"
-                                    ? "border border-slate-200 bg-white hover:bg-slate-50 text-[#181343]"
+                                    ? "border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-[#0A2558]"
                                     : "bg-rose-700 hover:bg-rose-800 text-white"
                                 }`}
                               >
@@ -555,11 +555,11 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                   return (
                     <div
                       key={opp.id}
-                      className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                      className="bg-white rounded-2xl border border-[#D9E8F9] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-[#181343] line-clamp-2">
+                          <h3 className="text-sm font-bold text-[#0A2558] line-clamp-2">
                             {opp.title}
                           </h3>
                           <p className="text-xs text-slate-600 mt-0.5">
@@ -574,7 +574,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                       <div className="text-xs text-slate-700 flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-slate-100">
                         <span>
                           Pagu:{" "}
-                          <strong className="text-[#181343]">
+                          <strong className="text-[#0A2558]">
                             {opp.estimatedBudget ? formatCompactRupiah(opp.estimatedBudget) : "-"}
                           </strong>
                         </span>
@@ -585,7 +585,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                         <button
                           type="button"
                           onClick={() => setSelectedOpp(opp)}
-                          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="flex-1 px-3 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           <span>Detail</span>
@@ -593,9 +593,9 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                         <button
                           type="button"
                           onClick={() => handleOpenModerateModal(opp)}
-                          className={`flex-1 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+                          className={`flex-1 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                             opp.status === "CLOSED"
-                              ? "border border-slate-200 bg-white text-[#181343]"
+                              ? "border border-[#D9E8F9] bg-white text-[#0A2558]"
                               : "bg-rose-700 hover:bg-rose-800 text-white"
                           }`}
                         >
@@ -621,7 +621,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
       {/* TAB 2: PROPOSALS (READ-ONLY) */}
       {activeTab === "proposals" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="bg-white rounded-2xl border border-[#D9E8F9] p-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <div className="md:col-span-8 relative">
                 <label htmlFor="mod-prop-search" className="sr-only">
@@ -640,7 +640,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                     setPropPage(1);
                   }}
                   placeholder="Cari judul proposal, lembaga pengusul, perusahaan tujuan, atau peluang..."
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                 />
               </div>
 
@@ -655,7 +655,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                     setPropStatus(e.target.value);
                     setPropPage(1);
                   }}
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
                 >
                   <option value="ALL">Semua Status Proposal</option>
                   <option value="SUBMITTED">Terkirim</option>
@@ -690,7 +690,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
             />
           ) : (
             <>
-              <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="hidden lg:block bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -702,16 +702,16 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                       <th className="py-3.5 px-5 text-center">Inspeksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 text-xs">
+                  <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                     {propData.data.map((prop) => {
                       const st = PROPOSAL_STATUS_LABELS[prop.status] || {
                         label: prop.status,
                         variant: "slate" as const,
                       };
                       return (
-                        <tr key={prop.id} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={prop.id} className="hover:bg-[#F8FAFD] transition-colors">
                           <td className="py-4 px-5 max-w-[260px]">
-                            <span className="font-bold text-[#181343] block truncate">
+                            <span className="font-bold text-[#0A2558] block truncate">
                               {prop.title}
                             </span>
                             <span className="text-[11px] text-slate-600 block truncate">
@@ -719,14 +719,14 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                             </span>
                           </td>
                           <td className="py-4 px-4 max-w-[240px]">
-                            <span className="font-semibold text-[#181343] block truncate">
+                            <span className="font-semibold text-[#0A2558] block truncate">
                               {prop.companyName || "-"}
                             </span>
                             <span className="text-[11px] text-slate-600 block truncate">
                               {prop.opportunityTitle || "-"}
                             </span>
                           </td>
-                          <td className="py-4 px-4 font-bold text-[#181343]">
+                          <td className="py-4 px-4 font-bold text-[#0A2558]">
                             {formatCompactRupiah(prop.proposedBudget)}
                             <span className="block text-[11px] font-normal text-slate-600">
                               {prop.durationMonths ? `${prop.durationMonths} bulan` : "-"}
@@ -748,7 +748,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                             <button
                               type="button"
                               onClick={() => setSelectedProposal(prop)}
-                              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                             >
                               <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                               <span>Detail</span>
@@ -770,11 +770,11 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                   return (
                     <div
                       key={prop.id}
-                      className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                      className="bg-white rounded-2xl border border-[#D9E8F9] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-[#181343] line-clamp-2">
+                          <h3 className="text-sm font-bold text-[#0A2558] line-clamp-2">
                             {prop.title}
                           </h3>
                           <p className="text-xs text-slate-600 mt-0.5">
@@ -788,7 +788,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
 
                       <div className="text-xs text-slate-700 flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-slate-100">
                         <span>
-                          RAB: <strong className="text-[#181343]">{formatCompactRupiah(prop.proposedBudget)}</strong>
+                          RAB: <strong className="text-[#0A2558]">{formatCompactRupiah(prop.proposedBudget)}</strong>
                         </span>
                         <span>
                           Skor AI:{" "}
@@ -801,7 +801,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
                       <button
                         type="button"
                         onClick={() => setSelectedProposal(prop)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                       >
                         <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                         <span>Inspeksi Proposal</span>
@@ -836,28 +836,30 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
       >
         {selectedOpp && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs">
               <div>
-                <span className="text-slate-600 block">Estimasi Anggaran</span>
-                <span className="font-bold text-[#181343]">
+                <span className="text-blue-100/90 font-medium block">Estimasi Anggaran</span>
+                <span className="font-extrabold text-white text-sm mt-0.5 block">
                   {selectedOpp.estimatedBudget ? formatRupiah(selectedOpp.estimatedBudget) : "-"}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 block">Lokasi Sasaran</span>
-                <span className="font-bold text-[#181343]">
+                <span className="text-blue-100/90 font-medium block">Lokasi Sasaran</span>
+                <span className="font-extrabold text-white text-sm mt-0.5 block">
                   {selectedOpp.targetCity || "Nasional"}
                   {selectedOpp.targetProvince ? `, ${selectedOpp.targetProvince}` : ""}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 block">Batas Pengajuan</span>
-                <span className="font-bold text-[#181343]">{formatDate(selectedOpp.deadline)}</span>
+                <span className="text-blue-100/90 font-medium block">Batas Pengajuan</span>
+                <span className="font-extrabold text-white text-sm mt-0.5 block">
+                  {formatDate(selectedOpp.deadline)}
+                </span>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="font-bold text-[#181343] text-sm">Deskripsi Inisiatif</h3>
+              <h3 className="font-bold text-[#0A2558] text-sm">Deskripsi Inisiatif</h3>
               <p className="text-slate-700 leading-relaxed whitespace-pre-line">
                 {selectedOpp.description}
               </p>
@@ -896,7 +898,7 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="moderate-opp-reason" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="moderate-opp-reason" className="block text-xs font-bold text-[#0A2558]">
               Alasan Moderasi (Wajib Minimal 5 Karakter) <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -907,26 +909,26 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
               value={moderateReason}
               onChange={(e) => setModerateReason(e.target.value)}
               placeholder="Jelaskan pelanggaran konten, duplikasi, atau hasil klarifikasi dengan perusahaan..."
-              className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343] resize-none"
+              className="w-full p-3.5 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] resize-none"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-[#D9E8F9] flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setModeratingOpp(null)}
               disabled={isModerating}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+              className="px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isModerating}
-              className={`px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+              className={`px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                 moderateTargetStatus === "CLOSED"
                   ? "bg-rose-700 hover:bg-rose-800"
-                  : "bg-[#181343] hover:bg-[#26224C]"
+                  : "bg-[#10519B] hover:bg-[#0D427D]"
               }`}
             >
               {isModerating && <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />}
@@ -958,40 +960,40 @@ export function AdminModerationView({ onMutated }: AdminModerationViewProps) {
       >
         {selectedProposal && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs">
               <div>
-                <span className="text-slate-600 block">Anggaran Diajukan</span>
-                <span className="font-bold text-[#181343]">
+                <span className="text-blue-100/90 font-medium block">Anggaran Diajukan</span>
+                <span className="font-extrabold text-white text-sm mt-0.5 block">
                   {formatRupiah(selectedProposal.proposedBudget)}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 block">Target Penerima</span>
-                <span className="font-bold text-[#181343]">
+                <span className="text-blue-100/90 font-medium block">Target Penerima</span>
+                <span className="font-extrabold text-white text-sm mt-0.5 block">
                   {selectedProposal.targetBeneficiaries || "-"}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 block">Dokumen Proposal</span>
+                <span className="text-blue-100/90 font-medium block">Dokumen Proposal</span>
                 {selectedProposal.documentUrl ? (
                   <a
                     href={selectedProposal.documentUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+                    className="inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 border border-white/30 font-bold text-white transition-colors"
                   >
                     <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Buka PDF</span>
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 ) : (
-                  <span className="text-slate-600">Tidak ada lampiran</span>
+                  <span className="text-blue-100/80 mt-0.5 block">Tidak ada lampiran</span>
                 )}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="font-bold text-[#181343] text-sm">Ringkasan Proposal</h3>
+              <h3 className="font-bold text-[#0A2558] text-sm">Ringkasan Proposal</h3>
               <p className="text-slate-700 leading-relaxed whitespace-pre-line">
                 {selectedProposal.summary}
               </p>

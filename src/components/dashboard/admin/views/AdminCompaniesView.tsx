@@ -173,10 +173,10 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#D9E8F9] w-full">
         <div>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Perusahaan Sponsor
@@ -190,15 +190,15 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
             type="button"
             onClick={() => fetchCompanies()}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] transition-colors shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shadow-2xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] disabled:opacity-50"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#181343]" : "text-slate-600"}`}
+              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-[#0A2558]" : "text-slate-600"}`}
               aria-hidden="true"
             />
             <span>Segarkan Data</span>
           </button>
-          <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#181343] shadow-2xs">
+          <div className="px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] text-xs font-bold text-[#0A2558] shadow-2xs">
             {companyStats.total} Entitas Terdaftar
           </div>
         </div>
@@ -231,7 +231,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
           }
           icon={Clock}
           iconColor="amber"
-          valueColor={companyStats.unverified > 0 ? "text-amber-600" : "text-[#181343]"}
+          valueColor={companyStats.unverified > 0 ? "text-amber-600" : "text-[#0A2558]"}
         />
         <AdminKpiCard
           label="Status pengawasan akun"
@@ -250,13 +250,13 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
       {/* Main Corporate Directory Card */}
       <section
         aria-label="Direktori Perusahaan Sponsor"
-        className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden space-y-4"
+        className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden space-y-4"
       >
         {/* Controls Bar: Segmented Quick Filter Tabs & Search */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 bg-white space-y-4">
+        <div className="p-4 sm:p-5 border-b border-[#D9E8F9] bg-white space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#181343]">
+              <h2 className="text-base font-bold text-[#0A2558]">
                 Daftar Korporasi &amp; Mitra Finansial CSR
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -301,10 +301,10 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleTabChange(tab.id)}
-                    className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+                    className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                       isSelected
-                        ? "bg-[#181343] text-white border-[#181343] shadow-xs font-bold"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                        ? "bg-[#10519B] text-white border-[#10519B] shadow-xs font-bold"
+                        : "bg-white text-slate-700 border-[#D9E8F9] hover:bg-[#F0F6FE] hover:border-[#D9E8F9]"
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -343,7 +343,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                 setPage(1);
               }}
               placeholder="Cari berdasarkan nama perusahaan, kota domisili, sektor industri, atau email resmi..."
-              className="w-full pl-10 pr-10 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#181343] transition-colors"
+              className="w-full pl-10 pr-10 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-colors"
             />
             {search && (
               <button
@@ -381,7 +381,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
           ) : (
             <>
               {/* Desktop Table: Clean Executive Layout */}
-              <div className="hidden lg:block rounded-xl border border-slate-200 overflow-hidden">
+              <div className="hidden lg:block rounded-xl border border-[#D9E8F9] overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -392,7 +392,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                       <th className="py-3.5 px-5 text-center">Tindakan Admin</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
+                  <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                     {data.data.map((company) => {
                       const st = ENTITY_STATUS_CONFIG[company.status] || {
                         label: company.status,
@@ -401,12 +401,12 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                       return (
                         <tr
                           key={company.id}
-                          className="hover:bg-slate-50/80 transition-colors group"
+                          className="hover:bg-[#F8FAFD] transition-colors group"
                         >
                           {/* Col 1: Identity & Location */}
                           <td className="py-4 px-5">
                             <div className="flex items-center gap-3.5">
-                              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#181343] text-xs shrink-0 overflow-hidden">
+                              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-[#D9E8F9] flex items-center justify-center font-bold text-[#0A2558] text-xs shrink-0 overflow-hidden">
                                 {company.logoUrl ? (
                                   <img
                                     src={company.logoUrl}
@@ -421,7 +421,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-[#181343] truncate block">
+                                  <span className="font-bold text-[#0A2558] truncate block">
                                     {company.name}
                                   </span>
                                   {company.isVerified && (
@@ -448,13 +448,13 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                             <div className="space-y-1">
                               <div className="text-[11px] font-mono text-slate-600 flex items-center gap-1.5">
                                 <span className="font-bold text-slate-500 font-sans">NIB:</span>
-                                <span className="font-semibold text-[#181343]">
+                                <span className="font-semibold text-[#0A2558]">
                                   {company.nibNumber || "Belum diisi"}
                                 </span>
                               </div>
                               <div className="text-[11px] font-mono text-slate-600 flex items-center gap-1.5">
                                 <span className="font-bold text-slate-500 font-sans">NPWP:</span>
-                                <span className="font-semibold text-[#181343]">
+                                <span className="font-semibold text-[#0A2558]">
                                   {company.npwpNumber || "Belum diisi"}
                                 </span>
                               </div>
@@ -476,7 +476,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                           {/* Col 3: Programs & Team */}
                           <td className="py-4 px-4 text-slate-700">
                             <div className="space-y-1">
-                              <span className="font-semibold text-[#181343] block">
+                              <span className="font-semibold text-[#0A2558] block">
                                 {company.programsCount} Inisiatif Program CSR
                               </span>
                               <div className="text-[11px] text-slate-500 flex items-center gap-2">
@@ -512,7 +512,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                               <button
                                 type="button"
                                 onClick={() => handleOpenDetail(company.id)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                                className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                               >
                                 <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                                 <span>Inspeksi</span>
@@ -520,7 +520,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                               <button
                                 type="button"
                                 onClick={() => setModeratingCompany(company)}
-                                className="px-3.5 py-1.5 rounded-lg bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                                className="px-3.5 py-1.5 rounded-lg bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                               >
                                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Kelola</span>
@@ -544,11 +544,11 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                   return (
                     <div
                       key={company.id}
-                      className="bg-white rounded-xl border border-slate-200 p-4 space-y-3.5 shadow-2xs"
+                      className="bg-white rounded-xl border border-[#D9E8F9] p-4 space-y-3.5 shadow-2xs"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#181343] text-xs shrink-0 overflow-hidden">
+                          <div className="w-10 h-10 rounded-xl bg-slate-100 border border-[#D9E8F9] flex items-center justify-center font-bold text-[#0A2558] text-xs shrink-0 overflow-hidden">
                             {company.logoUrl ? (
                               <img
                                 src={company.logoUrl}
@@ -562,7 +562,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <h3 className="text-sm font-bold text-[#181343] truncate">
+                            <h3 className="text-sm font-bold text-[#0A2558] truncate">
                               {company.name}
                             </h3>
                             <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -584,22 +584,22 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                         </Badge>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-700 space-y-1.5">
+                      <div className="p-3 rounded-lg bg-[#F8FAFD] border border-slate-100 text-xs text-slate-700 space-y-1.5">
                         <div className="flex justify-between items-center">
                           <span className="text-slate-500">NIB Korporat:</span>
-                          <span className="font-mono font-semibold text-[#181343]">
+                          <span className="font-mono font-semibold text-[#0A2558]">
                             {company.nibNumber || "-"}
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
                           <span className="text-slate-500">NPWP Perusahaan:</span>
-                          <span className="font-mono font-semibold text-[#181343]">
+                          <span className="font-mono font-semibold text-[#0A2558]">
                             {company.npwpNumber || "-"}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center pt-1 border-t border-slate-200/60">
+                        <div className="flex justify-between items-center pt-1 border-t border-[#D9E8F9]/60">
                           <span className="text-slate-500">Program &amp; Mitra:</span>
-                          <span className="font-semibold text-[#181343]">
+                          <span className="font-semibold text-[#0A2558]">
                             {company.programsCount} Program, {company.opportunitiesCount} Peluang
                           </span>
                         </div>
@@ -609,7 +609,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                         <button
                           type="button"
                           onClick={() => handleOpenDetail(company.id)}
-                          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="flex-1 px-3 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           <span>Inspeksi</span>
@@ -617,7 +617,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                         <button
                           type="button"
                           onClick={() => setModeratingCompany(company)}
-                          className="flex-1 px-3 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="flex-1 px-3 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Kelola</span>
@@ -667,7 +667,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
         ) : selectedDetail ? (
           <div className="space-y-6 text-xs">
             {/* Action Bar Inside Dossier */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Badge
                   variant={selectedDetail.isVerified ? "emerald" : "amber"}
@@ -712,7 +712,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                   setSelectedDetail(null);
                   setModeratingCompany(companyToModerate);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181343] hover:bg-[#26224C] text-white font-semibold text-xs transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10519B] hover:bg-[#0D427D] text-white font-semibold text-xs transition-colors self-start sm:self-auto"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Ubah Status &amp; Verifikasi</span>
@@ -721,32 +721,32 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
 
             {/* Section 1: Dokumen Legalitas & Kontak Resmi */}
             <div className="space-y-2.5">
-              <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                 Kelengkapan Dokumen Legalitas &amp; Alamat
               </h3>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="text-slate-500 font-medium block">Nomor Induk Berusaha (NIB)</span>
-                  <span className="font-mono font-bold text-[#181343] text-sm mt-0.5 block">
+                  <span className="font-mono font-bold text-[#0A2558] text-sm mt-0.5 block">
                     {selectedDetail.nibNumber || "Belum diisi"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">NPWP Badan Usaha</span>
-                  <span className="font-mono font-bold text-[#181343] text-sm mt-0.5 block">
+                  <span className="font-mono font-bold text-[#0A2558] text-sm mt-0.5 block">
                     {selectedDetail.npwpNumber || "Belum diisi"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">Kontak Email Resmi</span>
-                  <span className="font-semibold text-[#181343] flex items-center gap-1.5 mt-0.5">
+                  <span className="font-semibold text-[#0A2558] flex items-center gap-1.5 mt-0.5">
                     <Mail className="w-3.5 h-3.5 text-slate-400" />
                     {selectedDetail.email || "-"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">Telepon Kantor</span>
-                  <span className="font-semibold text-[#181343] flex items-center gap-1.5 mt-0.5">
+                  <span className="font-semibold text-[#0A2558] flex items-center gap-1.5 mt-0.5">
                     <Phone className="w-3.5 h-3.5 text-slate-400" />
                     {selectedDetail.phone || "-"}
                   </span>
@@ -810,16 +810,16 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
             {/* Section 2: Anggota Tim & Pengguna Terdaftar */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Pengguna Terdaftar Perusahaan ({selectedDetail.members.length})
                 </h3>
               </div>
               {selectedDetail.members.length === 0 ? (
-                <p className="text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-slate-500 p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                   Belum ada akun tim yang terdaftar di bawah entitas ini.
                 </p>
               ) : (
-                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60 overflow-hidden">
                   {selectedDetail.members.map((m) => {
                     const roleCfg = USER_ROLE_CONFIG[m.role] || {
                       label: m.role,
@@ -828,7 +828,7 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
                     return (
                       <div key={m.id} className="p-3 bg-white flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-bold text-[#181343] truncate">{m.name}</div>
+                          <div className="font-bold text-[#0A2558] truncate">{m.name}</div>
                           <div className="text-[11px] text-slate-500 truncate mt-0.5">
                             {m.email} {m.position ? `• ${m.position}` : ""}
                           </div>
@@ -848,20 +848,20 @@ export function AdminCompaniesView({ onMutated }: AdminCompaniesViewProps) {
             {/* Section 3: Inisiatif Program CSR Terkait */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Inisiatif Program CSR Terkait ({selectedDetail.programs.length})
                 </h3>
               </div>
               {selectedDetail.programs.length === 0 ? (
-                <p className="text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-slate-500 p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                   Perusahaan belum memiliki program CSR yang terdaftar aktif di platform.
                 </p>
               ) : (
-                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60 overflow-hidden">
                   {selectedDetail.programs.map((p) => (
                     <div key={p.id} className="p-3 bg-white flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="font-bold text-[#181343] truncate">{p.title}</div>
+                        <div className="font-bold text-[#0A2558] truncate">{p.title}</div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
                           Mitra: {p.partnerName || "Mitra Lapangan"} • Terdaftar {formatDate(p.createdAt)}
                         </div>

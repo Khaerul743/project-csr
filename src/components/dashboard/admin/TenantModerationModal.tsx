@@ -116,7 +116,7 @@ export function TenantModerationModal({
 
         {/* Verification status toggle */}
         <fieldset className="space-y-2">
-          <legend className="text-xs font-bold text-[#181343]">
+          <legend className="text-xs font-bold text-[#0A2558]">
             Status Verifikasi Legalitas
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -124,10 +124,10 @@ export function TenantModerationModal({
               type="button"
               onClick={() => setIsVerified(true)}
               aria-pressed={isVerified}
-              className={`py-2.5 px-3 rounded-xl border text-left transition-colors flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] cursor-pointer ${
+              className={`py-2.5 px-3 rounded-xl border text-left transition-colors flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] cursor-pointer ${
                 isVerified
                   ? "border-emerald-700 bg-emerald-50 text-emerald-900 font-bold"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border-[#D9E8F9] bg-white text-slate-700 hover:bg-[#F8FAFD]"
               }`}
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -138,10 +138,10 @@ export function TenantModerationModal({
               type="button"
               onClick={() => setIsVerified(false)}
               aria-pressed={!isVerified}
-              className={`py-2.5 px-3 rounded-xl border text-left transition-colors flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] cursor-pointer ${
+              className={`py-2.5 px-3 rounded-xl border text-left transition-colors flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] cursor-pointer ${
                 !isVerified
                   ? "border-amber-700 bg-amber-50 text-amber-900 font-bold"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border-[#D9E8F9] bg-white text-slate-700 hover:bg-[#F8FAFD]"
               }`}
             >
               <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function TenantModerationModal({
         <div className="space-y-2">
           <label
             htmlFor="tenant-status-select"
-            className="block text-xs font-bold text-[#181343]"
+            className="block text-xs font-bold text-[#0A2558]"
           >
             Status Operasional Akun {entityLabel}
           </label>
@@ -162,7 +162,7 @@ export function TenantModerationModal({
             id="tenant-status-select"
             value={status}
             onChange={(e) => setStatus(e.target.value as "ACTIVE" | "INACTIVE" | "SUSPENDED")}
-            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-[#F8FAFD] focus:bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
           >
             <option value="ACTIVE">Aktif (Dapat beroperasi penuh)</option>
             <option value="INACTIVE">Nonaktif (Diarsipkan sementara)</option>
@@ -174,7 +174,7 @@ export function TenantModerationModal({
         <div className="space-y-1.5">
           <label
             htmlFor="tenant-moderation-notes"
-            className="block text-xs font-bold text-[#181343]"
+            className="block text-xs font-bold text-[#0A2558]"
           >
             Catatan Verifikasi / Alasan Perubahan Status{" "}
             {status === "SUSPENDED" ? "(Wajib diisi)" : "(Opsional)"}
@@ -185,23 +185,23 @@ export function TenantModerationModal({
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="Catat hasil pemeriksaan dokumen NIB/NPWP/SK atau alasan penangguhan..."
-            className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343] resize-none"
+            className="w-full p-3.5 rounded-xl border border-[#D9E8F9] bg-[#F8FAFD] focus:bg-white text-xs text-[#0A2558] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] resize-none"
           />
         </div>
 
-        <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] shadow-2xs cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F8FAFD] text-xs font-bold text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] shadow-2xs cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] disabled:opacity-60 shadow-2xs cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] disabled:opacity-60 shadow-2xs cursor-pointer"
           >
             {isSubmitting ? (
               <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />

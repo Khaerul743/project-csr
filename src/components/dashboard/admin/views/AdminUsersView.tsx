@@ -232,10 +232,10 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#D9E8F9] w-full">
         <div>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Pengguna Sistem
@@ -248,7 +248,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="px-3.5 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] self-start sm:self-auto shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] self-start sm:self-auto shrink-0"
         >
           <UserPlus className="w-4 h-4" aria-hidden="true" />
           <span>Tambah Super Admin</span>
@@ -307,7 +307,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6 relative">
             <label htmlFor="admin-user-search" className="sr-only">
@@ -326,7 +326,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 setPage(1);
               }}
               placeholder="Cari nama lengkap, email, atau jabatan..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             />
           </div>
 
@@ -341,7 +341,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 setRoleFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Peran</option>
               <option value="SUPER_ADMIN">Super Admin</option>
@@ -363,7 +363,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Status Akun</option>
               <option value="ACTIVE">Aktif</option>
@@ -395,7 +395,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -407,7 +407,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                   <th className="py-3.5 px-5 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
+              <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                 {data.data.map((u) => {
                   const roleCfg = USER_ROLE_CONFIG[u.role] || {
                     label: u.role,
@@ -420,10 +420,10 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                   const isSelf = currentAdminId === u.id;
 
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={u.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#181343] text-xs shrink-0 overflow-hidden">
+                          <div className="w-9 h-9 rounded-xl bg-slate-100 border border-[#D9E8F9] flex items-center justify-center font-bold text-[#0A2558] text-xs shrink-0 overflow-hidden">
                             {u.avatarUrl ? (
                               <img
                                 src={u.avatarUrl}
@@ -438,7 +438,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-[#181343] truncate">{u.name}</span>
+                              <span className="font-bold text-[#0A2558] truncate">{u.name}</span>
                               {isSelf && (
                                 <Badge variant="slate" size="sm">
                                   Akun Anda
@@ -459,10 +459,10 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                       </td>
                       <td className="py-4 px-4 text-slate-700">
                         {u.role === "SUPER_ADMIN" ? (
-                          <span className="font-semibold text-[#181343]">Level Platform</span>
+                          <span className="font-semibold text-[#0A2558]">Level Platform</span>
                         ) : u.organizationName ? (
                           <div>
-                            <span className="font-semibold text-[#181343] block truncate max-w-[200px]">
+                            <span className="font-semibold text-[#0A2558] block truncate max-w-[200px]">
                               {u.organizationName}
                             </span>
                             <span className="text-[11px] text-slate-600">
@@ -489,7 +489,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                               ? "Akun yang sedang aktif digunakan tidak dapat diubah statusnya"
                               : `Kelola status akun ${u.name}`
                           }
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] disabled:opacity-45 text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           <UserCog className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Kelola Akses</span>
@@ -518,11 +518,11 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
               return (
                 <div
                   key={u.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                  className="bg-white rounded-2xl border border-[#D9E8F9] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-[#181343] truncate">
+                      <h3 className="text-sm font-bold text-[#0A2558] truncate">
                         {u.name} {isSelf ? "(Anda)" : ""}
                       </h3>
                       <p className="text-xs text-slate-600 truncate">{u.email}</p>
@@ -541,7 +541,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                   <div className="text-xs text-slate-700 pt-2 border-t border-slate-100 space-y-1">
                     <div>
                       Organisasi:{" "}
-                      <span className="font-semibold text-[#181343]">
+                      <span className="font-semibold text-[#0A2558]">
                         {u.role === "SUPER_ADMIN"
                           ? "Level Platform"
                           : u.organizationName || "Belum terhubung"}
@@ -554,7 +554,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                     type="button"
                     onClick={() => handleOpenStatusModal(u)}
                     disabled={isSelf}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-45 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] disabled:opacity-45 text-xs font-semibold text-[#0A2558] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                   >
                     <UserCog className="w-4 h-4" aria-hidden="true" />
                     <span>{isSelf ? "Akun Anda Sedang Aktif" : "Kelola Status Akses"}</span>
@@ -593,7 +593,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="sa-name" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="sa-name" className="block text-xs font-bold text-[#0A2558]">
               Nama Lengkap <span className="text-rose-500">*</span>
             </label>
             <input
@@ -603,12 +603,12 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Nama lengkap pengelola"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="sa-email" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="sa-email" className="block text-xs font-bold text-[#0A2558]">
               Email Resmi <span className="text-rose-500">*</span>
             </label>
             <input
@@ -618,12 +618,12 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="admin@sipena.id"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="sa-password" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="sa-password" className="block text-xs font-bold text-[#0A2558]">
               Kata Sandi Sementara (Minimal 8 Karakter) <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -635,13 +635,13 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimal 8 karakter kombinasi huruf dan angka"
-                className="w-full pl-3.5 pr-12 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                className="w-full pl-3.5 pr-12 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword((prev) => !prev)}
                 aria-label={showNewPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                className="w-9 h-9 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#181343] rounded-lg transition-colors cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#10519B] rounded-lg transition-colors cursor-pointer"
               >
                 {showNewPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -654,7 +654,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="sa-position" className="block text-xs font-bold text-[#181343]">
+              <label htmlFor="sa-position" className="block text-xs font-bold text-[#0A2558]">
                 Jabatan (Opsional)
               </label>
               <input
@@ -663,12 +663,12 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 value={newPosition}
                 onChange={(e) => setNewPosition(e.target.value)}
                 placeholder="Platform Super Admin"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="sa-phone" className="block text-xs font-bold text-[#181343]">
+              <label htmlFor="sa-phone" className="block text-xs font-bold text-[#0A2558]">
                 Nomor Telepon (Opsional)
               </label>
               <input
@@ -677,24 +677,24 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
                 placeholder="Nomor telepon aktif"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-[#D9E8F9] flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setIsCreateOpen(false)}
               disabled={isCreating}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+              className="px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="px-4 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+              className="px-4 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
             >
               {isCreating ? (
                 <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -727,7 +727,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="user-status-select" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="user-status-select" className="block text-xs font-bold text-[#0A2558]">
               Status Akun Pengguna
             </label>
             <select
@@ -736,7 +736,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
               onChange={(e) =>
                 setNextStatus(e.target.value as "ACTIVE" | "INACTIVE" | "SUSPENDED")
               }
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ACTIVE">Aktif (Login diizinkan)</option>
               <option value="INACTIVE">Nonaktif (Sementara tidak dapat login)</option>
@@ -745,7 +745,7 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="user-status-reason" className="block text-xs font-bold text-[#181343]">
+            <label htmlFor="user-status-reason" className="block text-xs font-bold text-[#0A2558]">
               Alasan Perubahan Status {nextStatus === "SUSPENDED" ? "(Wajib diisi)" : "(Opsional)"}
             </label>
             <textarea
@@ -754,23 +754,23 @@ export function AdminUsersView({ currentAdminId, onMutated }: AdminUsersViewProp
               onChange={(e) => setStatusReason(e.target.value)}
               rows={3}
               placeholder="Catat alasan administratif yang akan tersimpan di log audit..."
-              className="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343] resize-none"
+              className="w-full p-3.5 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] resize-none"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+          <div className="pt-3 border-t border-[#D9E8F9] flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setEditingUser(null)}
               disabled={isUpdatingStatus}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+              className="px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isUpdatingStatus}
-              className="px-4 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+              className="px-4 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
             >
               {isUpdatingStatus ? (
                 <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />

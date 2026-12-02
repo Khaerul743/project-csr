@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   BarChart3,
   Building2,
   CheckCircle2,
@@ -211,6 +213,7 @@ interface AdminOverviewViewProps {
   overview: AdminOverviewResponse | null;
   isLoading: boolean;
   error: string | null;
+  adminName?: string;
   onRefresh: () => void;
   onNavigateMenu: (menu: AdminNavMenu) => void;
   onOpenProgramAudit?: (programId: string) => void;
@@ -220,12 +223,13 @@ export function AdminOverviewView({
   overview,
   isLoading,
   error,
+  adminName,
   onRefresh,
   onNavigateMenu,
   onOpenProgramAudit,
 }: AdminOverviewViewProps) {
   const [activeSection, setActiveSection] = useState<"queue" | "growth" | "focus">("queue");
-  const [queueCategory, setQueueCategory] = useState<"companies" | "partners" | "issues">("companies");
+  const [queueCategory, setQueueCategory] = useState<"all" | "companies" | "partners" | "issues">("all");
   const [growthCategory, setGrowthCategory] = useState<"programs" | "partners" | "companies" | "users" | "all">("programs");
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
   const [mapSdgFilter, setMapSdgFilter] = useState<string>("ALL");
@@ -233,6 +237,15 @@ export function AdminOverviewView({
   const [fetchedPrograms, setFetchedPrograms] = useState<CompanyProgramItem[]>([]);
   const [fetchedOpportunities, setFetchedOpportunities] = useState<OpportunityItem[]>([]);
   const [fetchedPartners, setFetchedPartners] = useState<PartnerItem[]>([]);
+
+  const currentDateString = useMemo(() => {
+    return new Intl.DateTimeFormat("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date());
+  }, []);
 
   useEffect(() => {
     const token =
@@ -530,32 +543,92 @@ export function AdminOverviewView({
 
   return (
     <div className="space-y-6">
-      {/* Header Title & Refresh */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80 w-full">
-        <div>
-          <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Ringkasan Ekosistem Platform
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Pusat kendali tata kelola, kepatuhan legalitas entitas, dan efektivitas kemitraan CSR nasional.
-          </p>
+      {/* Super Admin Breakout Hero Banner (Selaras dengan Role NGO & Perusahaan) */}
+      <div className="relative pt-4 sm:pt-6 lg:pt-7 overflow-visible w-full">
+        {/* Layer 1: Kotak Background Banner */}
+        <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white border border-[#2B7CBD]/40 shadow-sm overflow-hidden min-h-[180px] sm:min-h-[190px] lg:min-h-[200px] flex items-center">
+          {/* Latar Belakang Gedung & Pepohonan di Sisi Kanan Banner */}
+          <div className="absolute right-0 top-0 bottom-0 w-full sm:w-[55%] md:w-[48%] pointer-events-none select-none overflow-hidden opacity-30 sm:opacity-35 mix-blend-luminosity">
+            <Image
+              src="/images/overview/executive-banner-building.jpg"
+              alt=""
+              fill
+              priority
+              className="object-cover object-right"
+              sizes="(max-width: 1024px) 50vw, 480px"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#1067A9] via-[#0E60A1]/85 to-transparent" />
+          </div>
+
+          {/* Gelombang Dekoratif & Ambient Glow */}
+          <div
+            aria-hidden="true"
+            className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-[#38BDF8]/15 blur-3xl pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-white/5 blur-3xl pointer-events-none"
+          />
+
+          {/* Konten Teks & Tombol di Sisi Kiri */}
+          <div className="relative z-10 px-6 py-6 sm:px-8 sm:py-7 lg:py-8 max-w-[65%] sm:max-w-md md:max-w-lg lg:max-w-xl xl:max-w-2xl space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl lg:text-[26px] font-bold text-white tracking-tight leading-tight">
+                Halo,{" "}
+                <span className="font-extrabold text-white">
+                  {adminName || "Super Admin"}
+                </span>{" "}
+                <span className="inline-block" role="img" aria-label="Melambai">
+                  👋
+                </span>
+              </h1>
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white/95 border border-white/20 backdrop-blur-xs">
+                {currentDateString}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal">
+              Pusat kendali tata kelola platform! Awasi kepatuhan legalitas entitas, tinjau eskalasi moderasi, dan pantau efektivitas kemitraan CSR nasional hari ini.
+            </p>
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigateMenu("programs")}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.99] text-[#0E60A1] text-xs font-bold shadow-xs transition-all cursor-pointer group"
+              >
+                <span>Pengawasan Program</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0E60A1] transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isLoading}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 text-white ${isLoading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                <span>{isLoading ? "Memperbarui..." : "Segarkan Metrik"}</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isLoading}
-          className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] self-start sm:self-auto"
+        {/* Layer 2: Ilustrasi Karakter Breakout / Overflowing (Keluar dari batas atas kotak banner) */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 right-3 sm:right-6 lg:right-8 z-20 pointer-events-none select-none leading-none"
         >
-          <RefreshCw
-            className={`w-4 h-4 ${isLoading ? "animate-spin text-emerald-700" : "text-slate-600"}`}
-            aria-hidden="true"
+          <Image
+            src="/images/overview/super-admin-breakout.png"
+            alt="Ilustrasi Tim Super Admin SIPENA"
+            width={1024}
+            height={992}
+            priority
+            className="w-[155px] sm:w-[180px] md:w-[205px] lg:w-[225px] xl:w-[240px] h-auto block align-bottom"
+            style={{ display: "block", verticalAlign: "bottom" }}
           />
-          <span>{isLoading ? "Memperbarui..." : "Segarkan Metrik"}</span>
-        </button>
+        </div>
       </div>
 
       {/* 4 Standard KPI Cards (Anti AI-Slop, Huruf & Angka Seragam) */}
@@ -621,10 +694,10 @@ export function AdminOverviewView({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveSection(tab.id)}
-              className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+              className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                 isSelected
-                  ? "bg-[#181343] text-white border-[#181343] shadow-xs font-bold"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                  ? "bg-[#10519B] text-white border-[#10519B] shadow-xs font-bold"
+                  : "bg-white text-slate-700 border-[#D9E8F9] hover:bg-[#F0F6FE] hover:border-[#D9E8F9]"
               }`}
             >
               <span>{tab.label}</span>
@@ -633,7 +706,7 @@ export function AdminOverviewView({
                   className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold tabular-nums flex items-center justify-center ${
                     isSelected
                       ? "bg-white/20 text-white"
-                      : "bg-[#ECEAF8] text-[#181343] border border-[#D8D2F2]"
+                      : "bg-[#F0F6FE] text-[#0A2558] border border-[#D9E8F9]"
                   }`}
                 >
                   {tab.count}
@@ -646,78 +719,251 @@ export function AdminOverviewView({
 
       {/* Pilihan 1: Tinjauan & Eskalasi (Mitra & Perusahaan Dibedakan) */}
       {activeSection === "queue" && (
+        <div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Antrean Tinjauan & Eskalasi (7 cols) */}
-          <section
-            aria-label="Antrean Tinjauan dan Eskalasi"
-            className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs"
-          >
-            <div className="border-b border-slate-200 bg-white">
-              {/* Row 1: Header Judul & Ringkasan Status */}
-              <div className="p-5 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-[#181343]">
-                    Antrean Tinjauan &amp; Eskalasi
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Entitas yang memerlukan pemeriksaan legalitas atau perhatian pengawasan sistem.
-                  </p>
+          {/* Kolom Kiri (7 cols): Antrean Tinjauan */}
+          <div className="lg:col-span-7 space-y-5">
+            <section
+              aria-label="Antrean Tinjauan dan Eskalasi"
+              className="bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden shadow-xs"
+            >
+              <div className="border-b border-[#D9E8F9] bg-white">
+                {/* Row 1: Header Judul & Ringkasan Status */}
+                <div className="p-5 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-[#0A2558]">
+                      Antrean Tinjauan &amp; Eskalasi
+                    </h2>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Entitas yang memerlukan pemeriksaan legalitas atau perhatian pengawasan sistem.
+                    </p>
+                  </div>
+                  {totalPendingVerification + totalProgramIssues > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      {totalPendingVerification + totalProgramIssues} Perlu Tindakan
+                    </span>
+                  )}
                 </div>
-                {totalPendingVerification + totalProgramIssues > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                    {totalPendingVerification + totalProgramIssues} Perlu Tindakan
-                  </span>
+
+                {/* Row 2: Sub-navigasi Tab Garis Bawah */}
+                <div
+                  role="tablist"
+                  aria-label="Kategori antrean tinjauan"
+                  className="flex items-center gap-5 px-5 overflow-x-auto text-xs"
+                >
+                  {[
+                    {
+                      id: "all" as const,
+                      label: "Semua Antrean",
+                      count: totalPendingVerification + totalProgramIssues,
+                    },
+                    {
+                      id: "companies" as const,
+                      label: "Perusahaan Sponsor",
+                      count: escalationQueue.unverifiedCompanies.length,
+                    },
+                    {
+                      id: "partners" as const,
+                      label: "Mitra Pelaksana NGO",
+                      count: escalationQueue.unverifiedPartners.length,
+                    },
+                    {
+                      id: "issues" as const,
+                      label: "Program Bermasalah",
+                      count: totalProgramIssues,
+                    },
+                  ].map((item) => {
+                    const isSelected = queueCategory === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setQueueCategory(item.id)}
+                        className={`py-2.5 border-b-2 font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 focus-visible:outline-none ${
+                          isSelected
+                            ? "border-[#10519B] text-[#10519B] font-bold"
+                            : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-[#D9E8F9]"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span
+                          className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold tabular-nums flex items-center justify-center ${
+                            isSelected
+                              ? "bg-[#10519B] text-white"
+                              : "bg-[#F0F6FE] text-[#0A2558] border border-[#D9E8F9]"
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="p-5 space-y-3">
+                {queueCategory === "all" && (
+                  totalPendingVerification + totalProgramIssues === 0 ? (
+                    <div className="py-8 text-center space-y-2">
+                      <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
+                      <p className="text-sm font-bold text-[#0A2558]">
+                        Tidak Ada Antrean Tinjauan Saat Ini
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        Seluruh entitas terverifikasi dan seluruh program berjalan normal tanpa eskalasi.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[#D9E8F9]/60 border border-[#D9E8F9] rounded-xl overflow-hidden max-h-[430px] overflow-y-auto">
+                      {escalationQueue.unverifiedCompanies.map((c) => (
+                        <div
+                          key={`all-comp-${c.id}`}
+                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-[#F0F6FE] text-[#10519B] flex items-center justify-center shrink-0">
+                              <Building2 className="w-4 h-4" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-[#0A2558] truncate">
+                                  {c.name}
+                                </span>
+                                <Badge variant="amber" size="sm">
+                                  Perusahaan
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                {c.city || "Kota belum diisi"} | Terdaftar {formatDate(c.createdAt)}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateMenu("companies")}
+                            className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
+                          >
+                            Tinjau Perusahaan
+                          </button>
+                        </div>
+                      ))}
+
+                      {escalationQueue.unverifiedPartners.map((p) => (
+                        <div
+                          key={`all-part-${p.id}`}
+                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-[#F0F6FE] text-[#10519B] flex items-center justify-center shrink-0">
+                              <HeartHandshake className="w-4 h-4" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-[#0A2558] truncate">
+                                  {p.name}
+                                </span>
+                                <Badge variant="purple" size="sm">
+                                  Mitra NGO
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                {p.city || "Kota belum diisi"} | {getFocusAreaLabel(p.focusArea)}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onNavigateMenu("partners")}
+                            className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
+                          >
+                            Tinjau Mitra
+                          </button>
+                        </div>
+                      ))}
+
+                      {escalationQueue.flaggedPrograms.map((fp) => (
+                        <div
+                          key={`all-flag-${fp.id}`}
+                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-[#0A2558] truncate">
+                                  {fp.title}
+                                </span>
+                                <Badge
+                                  variant={fp.status === "CANCELLED" ? "rose" : "amber"}
+                                  size="sm"
+                                >
+                                  {fp.status === "CANCELLED" ? "Dibatalkan" : "Ditunda"}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                {fp.companyName || "Perusahaan"} &amp; {fp.partnerName || "Mitra"}
+                              </p>
+                            </div>
+                          </div>
+                          {onOpenProgramAudit && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenProgramAudit(fp.id)}
+                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
+                            >
+                              Audit Program
+                            </button>
+                          )}
+                        </div>
+                      ))}
+
+                      {escalationQueue.lowRatedPrograms.map((lr) => (
+                        <div
+                          key={`all-low-${lr.id}`}
+                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+                              <Star className="w-4 h-4" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-[#0A2558] truncate">
+                                  {lr.title}
+                                </span>
+                                <Badge variant="rose" size="sm">
+                                  Rating {lr.avgRating}/5 ({lr.reviewCount} ulasan)
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-slate-600 mt-0.5 truncate">
+                                {lr.companyName || "Perusahaan"} &amp; {lr.partnerName || "Mitra"}
+                              </p>
+                            </div>
+                          </div>
+                          {onOpenProgramAudit && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenProgramAudit(lr.id)}
+                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
+                            >
+                              Audit Program
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )
                 )}
-              </div>
-
-              {/* Row 2: Sub-navigasi Tab Garis Bawah (Underline Tabs Bersih, Tanpa Ikon & Tanpa Badge Duplikat) */}
-              <div
-                role="tablist"
-                aria-label="Kategori antrean tinjauan"
-                className="flex items-center gap-6 px-5 overflow-x-auto text-xs"
-              >
-                {[
-                  {
-                    id: "companies" as const,
-                    label: "Perusahaan Sponsor",
-                  },
-                  {
-                    id: "partners" as const,
-                    label: "Mitra Pelaksana NGO",
-                  },
-                  {
-                    id: "issues" as const,
-                    label: "Program Bermasalah",
-                  },
-                ].map((item) => {
-                  const isSelected = queueCategory === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setQueueCategory(item.id)}
-                      className={`py-2.5 border-b-2 font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                        isSelected
-                          ? "border-[#181343] text-[#181343] font-bold"
-                          : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="p-5 space-y-3">
               {queueCategory === "companies" && (
                 escalationQueue.unverifiedCompanies.length === 0 ? (
                   <div className="py-8 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
-                    <p className="text-sm font-bold text-[#181343]">
+                    <p className="text-sm font-bold text-[#0A2558]">
                       Semua Perusahaan Sponsor Terverifikasi
                     </p>
                     <p className="text-xs text-slate-600">
@@ -725,19 +971,19 @@ export function AdminOverviewView({
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[#D9E8F9]/60 border border-[#D9E8F9] rounded-xl overflow-hidden">
                     {escalationQueue.unverifiedCompanies.map((c) => (
                       <div
                         key={`comp-${c.id}`}
                         className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#0A2558] flex items-center justify-center shrink-0">
                             <Building2 className="w-4 h-4" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#181343] truncate">
+                              <span className="text-xs font-bold text-[#0A2558] truncate">
                                 {c.name}
                               </span>
                               <Badge variant="amber" size="sm">
@@ -752,7 +998,7 @@ export function AdminOverviewView({
                         <button
                           type="button"
                           onClick={() => onNavigateMenu("companies")}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           Tinjau Perusahaan
                         </button>
@@ -766,7 +1012,7 @@ export function AdminOverviewView({
                 escalationQueue.unverifiedPartners.length === 0 ? (
                   <div className="py-8 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
-                    <p className="text-sm font-bold text-[#181343]">
+                    <p className="text-sm font-bold text-[#0A2558]">
                       Semua Mitra Pelaksana Terverifikasi
                     </p>
                     <p className="text-xs text-slate-600">
@@ -774,19 +1020,19 @@ export function AdminOverviewView({
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[#D9E8F9]/60 border border-[#D9E8F9] rounded-xl overflow-hidden">
                     {escalationQueue.unverifiedPartners.map((p) => (
                       <div
                         key={`part-${p.id}`}
                         className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#181343] flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#0A2558] flex items-center justify-center shrink-0">
                             <HeartHandshake className="w-4 h-4" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#181343] truncate">
+                              <span className="text-xs font-bold text-[#0A2558] truncate">
                                 {p.name}
                               </span>
                               <Badge variant="purple" size="sm">
@@ -801,7 +1047,7 @@ export function AdminOverviewView({
                         <button
                           type="button"
                           onClick={() => onNavigateMenu("partners")}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] shrink-0 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           Tinjau Mitra
                         </button>
@@ -815,7 +1061,7 @@ export function AdminOverviewView({
                 totalProgramIssues === 0 ? (
                   <div className="py-8 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
-                    <p className="text-sm font-bold text-[#181343]">
+                    <p className="text-sm font-bold text-[#0A2558]">
                       Seluruh Program Berjalan Normal
                     </p>
                     <p className="text-xs text-slate-600">
@@ -823,7 +1069,7 @@ export function AdminOverviewView({
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[#D9E8F9]/60 border border-[#D9E8F9] rounded-xl overflow-hidden">
                     {escalationQueue.flaggedPrograms.map((fp) => (
                       <div
                         key={`flag-${fp.id}`}
@@ -835,7 +1081,7 @@ export function AdminOverviewView({
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#181343] truncate">
+                              <span className="text-xs font-bold text-[#0A2558] truncate">
                                 {fp.title}
                               </span>
                               <Badge
@@ -858,7 +1104,7 @@ export function AdminOverviewView({
                             <button
                               type="button"
                               onClick={() => onOpenProgramAudit(fp.id)}
-                              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                             >
                               Audit Program
                             </button>
@@ -878,7 +1124,7 @@ export function AdminOverviewView({
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#181343] truncate">
+                              <span className="text-xs font-bold text-[#0A2558] truncate">
                                 {lr.title}
                               </span>
                               <Badge variant="rose" size="sm">
@@ -894,7 +1140,7 @@ export function AdminOverviewView({
                           <button
                             type="button"
                             onClick={() => onOpenProgramAudit(lr.id)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] transition-colors shrink-0 self-end sm:self-center shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                            className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 self-end sm:self-center shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                           >
                             Audit Program
                           </button>
@@ -906,15 +1152,16 @@ export function AdminOverviewView({
               )}
             </div>
           </section>
+          </div>
 
           {/* Populasi Ekosistem & Kepatuhan Legal (5 cols) */}
           <div className="lg:col-span-5 space-y-5">
             <section
               aria-label="Ringkasan Organisasi dan Pengguna"
-              className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
+              className="bg-white rounded-2xl border border-[#D9E8F9] p-5 space-y-4"
             >
               <div>
-                <h2 className="text-base font-bold text-[#181343]">
+                <h2 className="text-base font-bold text-[#0A2558]">
                   Populasi Ekosistem Terdaftar
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
@@ -926,12 +1173,12 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigateMenu("companies")}
-                  className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-[#181343]/40 hover:bg-slate-50 flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                  className="w-full p-3.5 rounded-xl border border-[#D9E8F9] hover:border-[#10519B]/40 hover:bg-[#F0F6FE] flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <Building2 className="w-5 h-5 text-[#181343] shrink-0" aria-hidden="true" />
+                    <Building2 className="w-5 h-5 text-[#0A2558] shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="text-xs font-bold text-[#181343] block">
+                      <span className="text-xs font-bold text-[#0A2558] block">
                         Perusahaan Sponsor
                       </span>
                       <span className="text-[11px] text-slate-600 block">
@@ -939,7 +1186,7 @@ export function AdminOverviewView({
                       </span>
                     </span>
                   </span>
-                  <span className="text-lg font-extrabold text-[#181343] shrink-0">
+                  <span className="text-lg font-extrabold text-[#0A2558] shrink-0">
                     {kpis.totalCompanies}
                   </span>
                 </button>
@@ -947,12 +1194,12 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigateMenu("partners")}
-                  className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-[#181343]/40 hover:bg-slate-50 flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                  className="w-full p-3.5 rounded-xl border border-[#D9E8F9] hover:border-[#10519B]/40 hover:bg-[#F0F6FE] flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <HeartHandshake className="w-5 h-5 text-[#181343] shrink-0" aria-hidden="true" />
+                    <HeartHandshake className="w-5 h-5 text-[#0A2558] shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="text-xs font-bold text-[#181343] block">
+                      <span className="text-xs font-bold text-[#0A2558] block">
                         Mitra Pelaksana NGO
                       </span>
                       <span className="text-[11px] text-slate-600 block">
@@ -960,7 +1207,7 @@ export function AdminOverviewView({
                       </span>
                     </span>
                   </span>
-                  <span className="text-lg font-extrabold text-[#181343] shrink-0">
+                  <span className="text-lg font-extrabold text-[#0A2558] shrink-0">
                     {kpis.totalPartners}
                   </span>
                 </button>
@@ -968,12 +1215,12 @@ export function AdminOverviewView({
                 <button
                   type="button"
                   onClick={() => onNavigateMenu("users")}
-                  className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-[#181343]/40 hover:bg-slate-50 flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                  className="w-full p-3.5 rounded-xl border border-[#D9E8F9] hover:border-[#10519B]/40 hover:bg-[#F0F6FE] flex items-center justify-between gap-3 text-left transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <Users className="w-5 h-5 text-[#181343] shrink-0" aria-hidden="true" />
+                    <Users className="w-5 h-5 text-[#0A2558] shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="text-xs font-bold text-[#181343] block">
+                      <span className="text-xs font-bold text-[#0A2558] block">
                         Akun Pengguna Sistem
                       </span>
                       <span className="text-[11px] text-slate-600 block">
@@ -981,7 +1228,7 @@ export function AdminOverviewView({
                       </span>
                     </span>
                   </span>
-                  <span className="text-lg font-extrabold text-[#181343] shrink-0">
+                  <span className="text-lg font-extrabold text-[#0A2558] shrink-0">
                     {kpis.totalUsers}
                   </span>
                 </button>
@@ -991,19 +1238,19 @@ export function AdminOverviewView({
             {/* Panel Ringkasan Tata Kelola Kepatuhan */}
             <section
               aria-label="Ringkasan Kepatuhan Tata Kelola"
-              className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
+              className="bg-white rounded-2xl border border-[#D9E8F9] p-5 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Kepatuhan Legalitas Ekosistem
                 </h3>
-                <span className="text-xs font-extrabold text-[#181343]">
+                <span className="text-xs font-extrabold text-[#0A2558]">
                   {complianceRate}%
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#181343]"
+                  className="h-full rounded-full bg-[#10519B]"
                   style={{ width: `${complianceRate}%` }}
                 />
               </div>
@@ -1011,7 +1258,127 @@ export function AdminOverviewView({
                 {verifiedOrgs} dari total {totalOrgs} organisasi telah memenuhi verifikasi berkas legal dan akta pendirian.
               </p>
             </section>
+
+            {/* Pipeline Kemitraan & Moderasi */}
+            <section
+              aria-label="Pipeline Kemitraan dan Moderasi"
+              className="bg-white rounded-2xl border border-[#D9E8F9] p-5 space-y-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
+                  Pipeline Kemitraan &amp; Moderasi
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigateMenu("moderation")}
+                  className="text-xs font-bold text-[#10519B] hover:underline cursor-pointer"
+                >
+                  Buka Moderasi
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2.5 text-xs">
+                <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
+                  <span className="text-[11px] text-slate-600 block">Peluang Terbuka</span>
+                  <span className="text-base font-extrabold text-[#0A2558] tabular-nums">
+                    {kpis.openOpportunities}
+                    <span className="text-[11px] font-normal text-slate-500">
+                      /{kpis.totalOpportunities}
+                    </span>
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
+                  <span className="text-[11px] text-slate-600 block">Proposal Masuk</span>
+                  <span className="text-base font-extrabold text-[#0A2558] tabular-nums">
+                    {kpis.acceptedProposals}
+                    <span className="text-[11px] font-normal text-slate-500">
+                      /{kpis.totalProposals}
+                    </span>
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
+                  <span className="text-[11px] text-slate-600 block">Kolaborasi</span>
+                  <span className="text-base font-extrabold text-emerald-700 tabular-nums">
+                    {kpis.agreedCollaborations}
+                    <span className="text-[11px] font-normal text-slate-500">
+                      /{kpis.totalCollaborations}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </section>
           </div>
+        </div>
+
+        {/* Ringkasan Keuangan & Dampak Platform (Full Width) */}
+        <section
+          aria-label="Ringkasan Keuangan dan Dampak Platform"
+          className="bg-white rounded-2xl border border-[#D9E8F9] p-5 space-y-4 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#0A2558]">
+                Ringkasan Keuangan &amp; Suara Warga
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Akumulasi pagu komitmen, realisasi belanja, dan kepuasan masyarakat lintas program.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigateMenu("programs")}
+                className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-[#F8FAFD] hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors cursor-pointer"
+              >
+                Audit Program
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateMenu("impact")}
+                className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-[#F8FAFD] hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors cursor-pointer"
+              >
+                Suara Warga
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
+              <span className="text-[11px] font-medium text-slate-600 block">
+                Total Pagu Komitmen
+              </span>
+              <span className="text-sm font-extrabold text-[#0A2558] tabular-nums block">
+                {formatCompactRupiah(kpis.totalCommittedBudget)}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
+              <span className="text-[11px] font-medium text-slate-600 block">
+                Dana Dicairkan
+              </span>
+              <span className="text-sm font-extrabold text-[#10519B] tabular-nums block">
+                {formatCompactRupiah(kpis.totalDisbursedFunds)}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
+              <span className="text-[11px] font-medium text-slate-600 block">
+                Belanja Terverifikasi
+              </span>
+              <span className="text-sm font-extrabold text-emerald-700 tabular-nums block">
+                {formatCompactRupiah(kpis.totalVerifiedExpenses)}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
+              <span className="text-[11px] font-medium text-slate-600 block">
+                Rating Suara Warga
+              </span>
+              <span className="text-sm font-extrabold text-amber-600 tabular-nums block">
+                {kpis.totalReviews > 0 ? `${kpis.averageRating} / 5` : "Belum Ada"}
+              </span>
+              <span className="text-[10px] text-slate-500 block">
+                {kpis.totalReviews} ulasan publik
+              </span>
+            </div>
+          </div>
+        </section>
         </div>
       )}
 
@@ -1019,9 +1386,9 @@ export function AdminOverviewView({
       {activeSection === "growth" && (
         <div className="space-y-5">
           {/* Sub-kategori Filter Pertumbuhan */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3.5">
+          <div className="bg-white p-5 rounded-2xl border border-[#D9E8F9] shadow-xs space-y-3.5">
             <div>
-              <h2 className="text-base font-bold text-[#181343]">
+              <h2 className="text-base font-bold text-[#0A2558]">
                 Pertumbuhan Ekosistem per Bulan (6 Bulan Terakhir)
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
@@ -1049,10 +1416,10 @@ export function AdminOverviewView({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setGrowthCategory(cat.id as typeof growthCategory)}
-                    className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
+                    className={`inline-flex items-center gap-2 shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
                       isSelected
-                        ? "bg-[#181343] text-white border-[#181343] shadow-2xs font-bold"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                        ? "bg-[#10519B] text-white border-[#10519B] shadow-2xs font-bold"
+                        : "bg-white text-slate-700 border-[#D9E8F9] hover:bg-[#F0F6FE] hover:border-[#D9E8F9]"
                     }`}
                   >
                     <span>{cat.label}</span>
@@ -1213,11 +1580,11 @@ export function AdminOverviewView({
           {/* Chart Display */}
           <section
             aria-label="Visualisasi Tren Pertumbuhan"
-            className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5"
+            className="bg-white rounded-2xl border border-[#D9E8F9] p-5 sm:p-6 space-y-5"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#181343]">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   {growthCategory === "programs" && "Grafik Penambahan Program CSR Aktif"}
                   {growthCategory === "partners" && "Grafik Pertumbuhan Mitra NGO Terdaftar"}
                   {growthCategory === "companies" && "Grafik Penambahan Perusahaan Sponsor"}
@@ -1232,7 +1599,7 @@ export function AdminOverviewView({
               {growthCategory === "all" && (
                 <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#181343]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#10519B]" />
                     <span>Program</span>
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -1264,7 +1631,7 @@ export function AdminOverviewView({
                 const maxVal = Math.max(1, ...monthlyTrends.map(getVal));
 
                 return (
-                  <div className="grid grid-cols-6 gap-2 sm:gap-3 items-end h-48 pt-4 border-b border-slate-200 pb-3">
+                  <div className="grid grid-cols-6 gap-2 sm:gap-3 items-end h-48 pt-4 border-b border-[#D9E8F9] pb-3">
                     {monthlyTrends.map((m) => {
                       const val = getVal(m);
                       const heightPct = val === 0 ? 4 : Math.max(12, Math.round((val / maxVal) * 100));
@@ -1276,16 +1643,16 @@ export function AdminOverviewView({
                           type="button"
                           onClick={() => setSelectedMonthKey(m.monthKey)}
                           aria-pressed={isSelected}
-                          className="h-full flex flex-col items-center justify-end gap-2 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] rounded-lg p-1"
+                          className="h-full flex flex-col items-center justify-end gap-2 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] rounded-lg p-1"
                         >
-                          <span className="text-xs font-bold text-[#181343]">
+                          <span className="text-xs font-bold text-[#0A2558]">
                             +{val}
                           </span>
                           <div className="w-full max-w-[44px] flex-1 flex items-end justify-center">
                             <div
                               className={`w-full rounded-t-lg transition-all ${
                                 isSelected
-                                  ? "bg-[#181343]"
+                                  ? "bg-[#10519B]"
                                   : "bg-slate-200 group-hover:bg-slate-400"
                               }`}
                               style={{ height: `${heightPct}%` }}
@@ -1293,7 +1660,7 @@ export function AdminOverviewView({
                           </div>
                           <span
                             className={`text-[11px] font-semibold truncate w-full text-center ${
-                              isSelected ? "text-[#181343] font-bold" : "text-slate-600"
+                              isSelected ? "text-[#0A2558] font-bold" : "text-slate-600"
                             }`}
                           >
                             {m.label.split(" ")[0]}
@@ -1315,7 +1682,7 @@ export function AdminOverviewView({
                 );
 
                 return (
-                  <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 pt-4 border-b border-slate-200 pb-3">
+                  <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 pt-4 border-b border-[#D9E8F9] pb-3">
                     {monthlyTrends.map((m) => {
                       const isSelected = activeMonth?.monthKey === m.monthKey;
                       const progPct = m.newPrograms === 0 ? 3 : Math.max(10, Math.round((m.newPrograms / maxVal) * 100));
@@ -1329,14 +1696,14 @@ export function AdminOverviewView({
                           type="button"
                           onClick={() => setSelectedMonthKey(m.monthKey)}
                           aria-pressed={isSelected}
-                          className={`h-full flex flex-col items-center justify-end gap-2 group rounded-xl p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343] ${
-                            isSelected ? "bg-slate-50 ring-1 ring-[#181343]/20" : "hover:bg-slate-50/60"
+                          className={`h-full flex flex-col items-center justify-end gap-2 group rounded-xl p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B] ${
+                            isSelected ? "bg-[#F8FAFD] ring-1 ring-[#0A2558]/20" : "hover:bg-[#F0F6FE]/60"
                           }`}
                         >
                           <div className="w-full flex-1 flex items-end justify-center gap-1 max-w-[64px]">
                             <div
                               title={`Program: +${m.newPrograms}`}
-                              className="flex-1 rounded-t-sm bg-[#181343]"
+                              className="flex-1 rounded-t-sm bg-[#10519B]"
                               style={{ height: `${progPct}%` }}
                             />
                             <div
@@ -1357,7 +1724,7 @@ export function AdminOverviewView({
                           </div>
                           <span
                             className={`text-[11px] font-semibold truncate w-full text-center ${
-                              isSelected ? "text-[#181343] font-bold" : "text-slate-600"
+                              isSelected ? "text-[#0A2558] font-bold" : "text-slate-600"
                             }`}
                           >
                             {m.label.split(" ")[0]}
@@ -1372,13 +1739,13 @@ export function AdminOverviewView({
 
             {/* Active Month Detail Strip */}
             {activeMonth && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <span className="font-bold text-[#181343]">
+              <div className="p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <span className="font-bold text-[#0A2558]">
                   Rincian Penambahan Bulan {activeMonth.label}:
                 </span>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-slate-700 font-semibold">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#181343]" />
+                    <span className="w-2 h-2 rounded-full bg-[#10519B]" />
                     <span>+{activeMonth.newPrograms} Program CSR</span>
                   </span>
                   <span className="flex items-center gap-1.5">
@@ -1404,10 +1771,10 @@ export function AdminOverviewView({
       {activeSection === "focus" && (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#D9E8F9] shadow-xs space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-[#181343]">
+                <h2 className="text-base sm:text-lg font-bold text-[#0A2558]">
                   Sebaran Wilayah &amp; Bidang Fokus Ekosistem CSR
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -1417,7 +1784,7 @@ export function AdminOverviewView({
 
               {/* Quick Stat Badges */}
               <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
-                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-[#D9E8F9]">
                   {kpis.totalPrograms} Program Lapangan
                 </span>
                 <span className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-900 font-semibold border border-indigo-100">
@@ -1426,7 +1793,7 @@ export function AdminOverviewView({
                 <span className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-900 font-semibold border border-emerald-100">
                   {kpis.totalPartners} Mitra NGO
                 </span>
-                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                <span className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-[#D9E8F9]">
                   {kpis.totalCompanies} Perusahaan Sponsor
                 </span>
               </div>
@@ -1454,11 +1821,11 @@ export function AdminOverviewView({
 
           {/* Ringkasan Indikator Kunci Sebaran (Faktual, Padat Informasi, Bebas AI-Slop) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+            <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] shadow-2xs space-y-1">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                 Pusat Program Terbesar
               </span>
-              <span className="text-base font-extrabold text-[#181343] block truncate">
+              <span className="text-base font-extrabold text-[#0A2558] block truncate">
                 {strategicInsights.topRegion.name}
               </span>
               <p className="text-xs text-slate-600">
@@ -1466,7 +1833,7 @@ export function AdminOverviewView({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+            <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] shadow-2xs space-y-1">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                 Kesiapan Mitra Lapangan
               </span>
@@ -1478,11 +1845,11 @@ export function AdminOverviewView({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+            <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] shadow-2xs space-y-1">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                 Cakupan Teritori Nasional
               </span>
-              <span className="text-base font-extrabold text-[#181343] block">
+              <span className="text-base font-extrabold text-[#0A2558] block">
                 {strategicInsights.coverage.coveredCount} dari 38 Provinsi
               </span>
               <p className="text-xs text-slate-600">
@@ -1490,11 +1857,11 @@ export function AdminOverviewView({
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+            <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] shadow-2xs space-y-1">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
                 Realisasi Serapan Anggaran
               </span>
-              <span className="text-base font-extrabold text-[#181343] block">
+              <span className="text-base font-extrabold text-[#0A2558] block">
                 {formatCompactRupiah(strategicInsights.absorption.totalSpent)} ({strategicInsights.absorption.rate}%)
               </span>
               <p className="text-xs text-slate-600 truncate">
@@ -1504,10 +1871,10 @@ export function AdminOverviewView({
           </div>
 
           {/* Rincian Sebaran 4 Dimensi Ekosistem (Satu Kontainer Rapi, 4 Kolom Sejajar, Tanpa Scrollbar) */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-[#181343]">
+                <h3 className="text-sm font-bold text-[#0A2558]">
                   Rincian Sebaran Wilayah, Bidang Fokus, Mitra &amp; Perusahaan
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1516,14 +1883,14 @@ export function AdminOverviewView({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#D9E8F9]/60">
               {/* Kolom 1: Wilayah Program */}
               <div className="p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Wilayah Program
                   </span>
-                  <span className="text-[11px] font-bold text-[#181343] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
                     {geoDist.topProgramRegions.length}
                   </span>
                 </div>
@@ -1537,13 +1904,13 @@ export function AdminOverviewView({
                         className="flex items-start justify-between gap-2 py-1.5 border-b border-slate-50 last:border-b-0 text-xs"
                       >
                         <div className="min-w-0 pr-1">
-                          <p className="font-semibold text-[#181343] truncate">{reg.region}</p>
+                          <p className="font-semibold text-[#0A2558] truncate">{reg.region}</p>
                           {reg.committedBudget !== undefined && reg.committedBudget > 0 && (
                             <p className="text-[11px] text-slate-500">{formatCompactRupiah(reg.committedBudget)} pagu</p>
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="font-bold text-[#181343]">{reg.count} Prog</span>
+                          <span className="font-bold text-[#0A2558]">{reg.count} Prog</span>
                           <span className="text-[11px] text-slate-500 block">({reg.percentage}%)</span>
                         </div>
                       </div>
@@ -1558,7 +1925,7 @@ export function AdminOverviewView({
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Bidang Fokus CSR
                   </span>
-                  <span className="text-[11px] font-bold text-[#181343] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
                     {focusAreaDistribution.length}
                   </span>
                 </div>
@@ -1576,7 +1943,7 @@ export function AdminOverviewView({
                           className="flex items-start justify-between gap-2 py-1.5 border-b border-slate-50 last:border-b-0 text-xs"
                         >
                           <div className="min-w-0 pr-1">
-                            <p className="font-semibold text-[#181343] truncate">
+                            <p className="font-semibold text-[#0A2558] truncate">
                               {getFocusAreaLabel(item.focusArea)}
                             </p>
                             <p className="text-[11px] text-slate-500">
@@ -1584,7 +1951,7 @@ export function AdminOverviewView({
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="font-bold text-[#181343]">{item.programCount} Prog</span>
+                            <span className="font-bold text-[#0A2558]">{item.programCount} Prog</span>
                             <span className="text-[11px] text-slate-500 block">({sharePct}%)</span>
                           </div>
                         </div>
@@ -1614,7 +1981,7 @@ export function AdminOverviewView({
                         className="flex items-start justify-between gap-2 py-1.5 border-b border-slate-50 last:border-b-0 text-xs"
                       >
                         <div className="min-w-0 pr-1">
-                          <p className="font-semibold text-[#181343] truncate">{pc.region}</p>
+                          <p className="font-semibold text-[#0A2558] truncate">{pc.region}</p>
                           <p className="text-[11px] text-slate-500">Mitra Terverifikasi</p>
                         </div>
                         <div className="text-right shrink-0">
@@ -1633,7 +2000,7 @@ export function AdminOverviewView({
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Domisili Perusahaan
                   </span>
-                  <span className="text-[11px] font-bold text-[#181343] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
                     {kpis.totalCompanies}
                   </span>
                 </div>
@@ -1647,11 +2014,11 @@ export function AdminOverviewView({
                         className="flex items-start justify-between gap-2 py-1.5 border-b border-slate-50 last:border-b-0 text-xs"
                       >
                         <div className="min-w-0 pr-1">
-                          <p className="font-semibold text-[#181343] truncate">{cc.region}</p>
+                          <p className="font-semibold text-[#0A2558] truncate">{cc.region}</p>
                           <p className="text-[11px] text-slate-500">Perusahaan Sponsor</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="font-bold text-[#181343]">{cc.count} Sponsor</span>
+                          <span className="font-bold text-[#0A2558]">{cc.count} Sponsor</span>
                           <span className="text-[11px] text-slate-500 block">({cc.percentage}%)</span>
                         </div>
                       </div>

@@ -90,10 +90,10 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#D9E8F9] w-full">
         <div>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Pengawasan Program &amp; Keuangan
@@ -103,7 +103,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
           </p>
         </div>
         {data && (
-          <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs font-semibold text-[#181343] self-start sm:self-auto shrink-0 shadow-2xs">
+          <div className="px-3.5 py-2 rounded-xl bg-white border border-[#D9E8F9] text-xs font-semibold text-[#0A2558] self-start sm:self-auto shrink-0 shadow-2xs">
             Total {data.total} Program
           </div>
         )}
@@ -132,7 +132,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
           subtitle="Laporan nota &amp; bukti audit"
           icon={Clock}
           iconColor="amber"
-          valueColor={programStats.pendingVerif > 0 ? "text-amber-600" : "text-[#181343]"}
+          valueColor={programStats.pendingVerif > 0 ? "text-amber-600" : "text-[#0A2558]"}
         />
         <AdminKpiCard
           label="Program selesai"
@@ -144,7 +144,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-4 shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6 relative">
             <label htmlFor="admin-prog-search" className="sr-only">
@@ -163,7 +163,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                 setPage(1);
               }}
               placeholder="Cari nama program, kota target, perusahaan, atau mitra..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             />
           </div>
 
@@ -178,7 +178,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                 setFocusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Bidang Fokus</option>
               {csrFocusAreaEnum.map((fa: CsrFocusArea) => (
@@ -200,7 +200,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Status</option>
               <option value="PLANNED">Persiapan</option>
@@ -235,7 +235,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -246,16 +246,16 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                   <th className="py-3.5 px-5 text-center">Audit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
+              <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                 {data.data.map((prog) => {
                   const st = PROGRAM_STATUS_LABELS[prog.status] || {
                     label: prog.status,
                     variant: "slate" as const,
                   };
                   return (
-                    <tr key={prog.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={prog.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-4 px-5 max-w-[300px]">
-                        <span className="font-bold text-[#181343] block truncate">
+                        <span className="font-bold text-[#0A2558] block truncate">
                           {prog.title}
                         </span>
                         <span className="text-[11px] text-slate-600 block truncate mt-0.5">
@@ -270,7 +270,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                           <span className="font-semibold text-slate-700">
                             {prog.completedActivitiesCount}/{prog.totalActivitiesCount} tahap
                           </span>
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {prog.activityProgressPercent}%
                           </span>
                         </div>
@@ -287,7 +287,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                         )}
                       </td>
                       <td className="py-4 px-4 text-slate-700 space-y-0.5">
-                        <div className="font-bold text-[#181343]">
+                        <div className="font-bold text-[#0A2558]">
                           Pagu: {formatCompactRupiah(prog.budget)}
                         </div>
                         <div className="text-[11px] text-slate-600">
@@ -304,7 +304,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                         <button
                           type="button"
                           onClick={() => onOpenProgramAudit(prog.id)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                          className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                         >
                           <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           <span>Audit Program</span>
@@ -327,11 +327,11 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
               return (
                 <div
                   key={prog.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                  className="bg-white rounded-2xl border border-[#D9E8F9] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-[#181343] line-clamp-2">
+                      <h3 className="text-sm font-bold text-[#0A2558] line-clamp-2">
                         {prog.title}
                       </h3>
                       <p className="text-xs text-slate-600 mt-0.5">
@@ -348,7 +348,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                       <span className="text-slate-600">
                         Tahapan ({prog.completedActivitiesCount}/{prog.totalActivitiesCount})
                       </span>
-                      <span className="font-bold text-[#181343]">
+                      <span className="font-bold text-[#0A2558]">
                         {prog.activityProgressPercent}%
                       </span>
                     </div>
@@ -362,7 +362,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
 
                   <div className="text-xs text-slate-700 pt-2 border-t border-slate-100 space-y-0.5">
                     <div>
-                      Pagu: <strong className="text-[#181343]">{formatCompactRupiah(prog.budget)}</strong>
+                      Pagu: <strong className="text-[#0A2558]">{formatCompactRupiah(prog.budget)}</strong>
                     </div>
                     <div className="text-slate-600">
                       Termin: {formatCompactRupiah(prog.disbursedAmount)} | Nota sah:{" "}
@@ -374,7 +374,7 @@ export function AdminProgramsView({ onOpenProgramAudit }: AdminProgramsViewProps
                   <button
                     type="button"
                     onClick={() => onOpenProgramAudit(prog.id)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                   >
                     <Activity className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Buka Detail Audit</span>
