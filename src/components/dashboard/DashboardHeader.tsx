@@ -576,7 +576,13 @@ export function DashboardHeader({
                     {user.name}
                   </span>
                   <span className="text-[10px] text-slate-600 block truncate">
-                    {user.position || (user.role === "SUPER_ADMIN" ? "Super Admin" : user.role)}
+                    {user.role === "CSR_ADMIN"
+                      ? "CSR Program Specialist"
+                      : user.role === "MANAGEMENT"
+                        ? "CSR & Sustainability Manager"
+                        : user.role === "PARTNER_ADMIN"
+                          ? "NGO Program Coordinator"
+                          : user.position || (user.role === "SUPER_ADMIN" ? "Super Admin" : user.role)}
                   </span>
                 </div>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isUserMenuOpen ? "rotate-180" : ""}`} />

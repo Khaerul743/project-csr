@@ -31,6 +31,7 @@ export class CompanyRepository {
         email: users.email,
         role: users.role,
         status: users.status,
+        avatarUrl: users.avatarUrl,
         createdAt: users.createdAt,
       })
       .from(users)
@@ -45,6 +46,7 @@ export class CompanyRepository {
         email: users.email,
         role: users.role,
         status: users.status,
+        avatarUrl: users.avatarUrl,
         createdAt: users.createdAt,
       })
       .from(users)

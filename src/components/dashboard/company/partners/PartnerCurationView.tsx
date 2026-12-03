@@ -42,7 +42,7 @@ interface PartnerCurationViewProps {
 }
 
 // Config theme per focus area with vibrant corporate colors, gradients, and icons
-const FOCUS_THEMES: Record<
+export const FOCUS_THEMES: Record<
   string,
   {
     label: string;

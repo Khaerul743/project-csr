@@ -34,6 +34,7 @@ import { Badge } from "@/components/ui/badge";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { INDONESIAN_REGIONS } from "../opportunities/indonesian-regions";
 import { CsrLeaderItem, CompanyDetailedProfile } from "@/modules/companies/company.interface";
+import { ImageCropperModal } from "@/components/dashboard/common/ImageCropperModal";
 
 export type ProfileCategoryTab = "info" | "branding" | "csr" | "legal";
 
@@ -153,6 +154,7 @@ export function EditCompanyProfilePageView({
   const [coverUrl, setCoverUrl] = useState(company?.coverUrl || "");
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [cropState, setCropState] = useState<{ file: File; mode: "logo" | "cover" } | null>(null);
   const [nibNumber, setNibNumber] = useState(company?.nibNumber || "");
   const [npwpNumber, setNpwpNumber] = useState(company?.npwpNumber || "");
   const [sustainabilityReportUrl, setSustainabilityReportUrl] = useState(company?.sustainabilityReportUrl || "");
@@ -278,35 +280,19 @@ export function EditCompanyProfilePageView({
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("Ukuran logo maksimal 2MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage("Ukuran logo maksimal 5MB.");
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
-    setLogoPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return objectUrl;
-    });
-    setIsUploadingLogo(true);
+    if (logoInputRef.current) logoInputRef.current.value = "";
     setErrorMessage(null);
-    try {
-      const url = await uploadFile(file, "logos");
-      setLogoUrl(url);
-    } catch (err: any) {
-      setLogoPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      setErrorMessage(err.message || "Gagal mengunggah logo.");
-    } finally {
-      setIsUploadingLogo(false);
-      if (logoInputRef.current) logoInputRef.current.value = "";
-    }
+    setCropState({ file, mode: "logo" });
   };
 
-  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoverFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (coverInputRef.current) coverInputRef.current.value = "";
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -319,7 +305,39 @@ export function EditCompanyProfilePageView({
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    setErrorMessage(null);
+    setCropState({ file, mode: "cover" });
+  };
+
+  const handleConfirmCroppedImage = async (croppedFile: File) => {
+    const mode = cropState?.mode;
+    setCropState(null);
+    if (!mode) return;
+
+    const objectUrl = URL.createObjectURL(croppedFile);
+
+    if (mode === "logo") {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return objectUrl;
+      });
+      setIsUploadingLogo(true);
+      setErrorMessage(null);
+      try {
+        const url = await uploadFile(croppedFile, "logos");
+        setLogoUrl(url);
+      } catch (err: any) {
+        setLogoPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        setErrorMessage(err.message || "Gagal mengunggah logo.");
+      } finally {
+        setIsUploadingLogo(false);
+      }
+      return;
+    }
+
     setCoverPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return objectUrl;
@@ -327,7 +345,7 @@ export function EditCompanyProfilePageView({
     setIsUploadingCover(true);
     setErrorMessage(null);
     try {
-      const url = await uploadFile(file, "covers");
+      const url = await uploadFile(croppedFile, "covers");
       setCoverUrl(url);
     } catch (err: any) {
       setCoverPreviewUrl((prev) => {
@@ -337,7 +355,6 @@ export function EditCompanyProfilePageView({
       setErrorMessage(err.message || "Gagal mengunggah foto sampul.");
     } finally {
       setIsUploadingCover(false);
-      if (coverInputRef.current) coverInputRef.current.value = "";
     }
   };
 
@@ -398,6 +415,18 @@ export function EditCompanyProfilePageView({
     if (!name.trim()) {
       setErrorMessage("Nama resmi perusahaan wajib diisi.");
       setActiveCategory("info");
+      return;
+    }
+
+    if (nibNumber.trim() && !/^\d+$/.test(nibNumber.trim())) {
+      setErrorMessage("Nomor Induk Berusaha (NIB) hanya boleh berisi angka.");
+      setActiveCategory("legal");
+      return;
+    }
+
+    if (npwpNumber.trim() && !/^\d+$/.test(npwpNumber.trim())) {
+      setErrorMessage("NPWP Badan Usaha hanya boleh berisi angka.");
+      setActiveCategory("legal");
       return;
     }
 
@@ -1283,8 +1312,11 @@ export function EditCompanyProfilePageView({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={13}
                   value={nibNumber}
-                  onChange={(e) => setNibNumber(e.target.value)}
+                  onChange={(e) => setNibNumber(e.target.value.replace(/\D/g, ""))}
                   placeholder="Contoh: 9120304859201"
                   className={INPUT_BASE_CLASS}
                 />
@@ -1294,13 +1326,16 @@ export function EditCompanyProfilePageView({
               <div>
                 <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center justify-between">
                   <span>NPWP Badan Usaha</span>
-                  <span className="text-[11px] font-normal text-slate-500">Nomor Pokok Wajib Pajak</span>
+                  <span className="text-[11px] font-normal text-slate-500">Nomor Pokok Wajib Pajak (hanya angka)</span>
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={16}
                   value={npwpNumber}
-                  onChange={(e) => setNpwpNumber(e.target.value)}
-                  placeholder="Contoh: 01.234.567.8-012.000"
+                  onChange={(e) => setNpwpNumber(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Contoh: 012345678012000"
                   className={INPUT_BASE_CLASS}
                 />
               </div>
@@ -1491,6 +1526,13 @@ export function EditCompanyProfilePageView({
           </div>
         </div>
       )}
+      <ImageCropperModal
+        isOpen={Boolean(cropState)}
+        file={cropState?.file ?? null}
+        mode={cropState?.mode ?? "cover"}
+        onClose={() => setCropState(null)}
+        onConfirm={handleConfirmCroppedImage}
+      />
     </div>
   );
 }

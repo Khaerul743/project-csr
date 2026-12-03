@@ -18,6 +18,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ImageCropperModal } from "@/components/dashboard/common/ImageCropperModal";
 
 export interface UserProfileData {
   id: string;
@@ -58,6 +59,8 @@ export function UserProfileModal({
   const [phone, setPhone] = useState(user.phone || "");
   const [position, setPosition] = useState(user.position || "");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl || null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [cropAvatarFile, setCropAvatarFile] = useState<File | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | null>(null);
@@ -90,6 +93,11 @@ export function UserProfileModal({
       setPhone(user.phone || "");
       setPosition(user.position || "");
       setAvatarUrl(user.avatarUrl || null);
+      setAvatarPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      setCropAvatarFile(null);
       setProfileSuccessMsg(null);
       setProfileErrorMsg(null);
 
@@ -108,9 +116,12 @@ export function UserProfileModal({
 
   if (!isOpen) return null;
 
-  // Handle Avatar Upload
-  const handleAvatarSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle Avatar Upload (membuka cropper 1:1 terlebih dahulu)
+  const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
@@ -124,6 +135,19 @@ export function UserProfileModal({
       return;
     }
 
+    setProfileErrorMsg(null);
+    setProfileSuccessMsg(null);
+    setCropAvatarFile(file);
+  };
+
+  const handleConfirmCroppedAvatar = async (croppedFile: File) => {
+    setCropAvatarFile(null);
+    const objectUrl = URL.createObjectURL(croppedFile);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
+
     setIsUploadingAvatar(true);
     setProfileErrorMsg(null);
     setProfileSuccessMsg(null);
@@ -133,7 +157,7 @@ export function UserProfileModal({
       if (!token) throw new Error("Sesi login berakhir. Silakan login kembali.");
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", croppedFile);
       formData.append("folder", "avatars");
 
       const res = await fetch("/api/upload", {
@@ -151,17 +175,22 @@ export function UserProfileModal({
 
       setAvatarUrl(json.data.url);
     } catch (err: any) {
+      setAvatarPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setProfileErrorMsg(err.message || "Terjadi kesalahan saat mengunggah foto");
     } finally {
       setIsUploadingAvatar(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
   const handleRemoveAvatar = () => {
     setAvatarUrl(null);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
   };
 
   // Handle Save Profile Info
@@ -378,9 +407,10 @@ export function UserProfileModal({
               <div className="flex items-center gap-4 p-4 rounded-2xl bg-blue-50/30 border border-[#D9E8F9]">
                 <div className="relative group shrink-0">
                   <div className="w-16 h-16 rounded-full bg-gradient-to-r from-[#1067A9] to-[#0E60A1] text-white overflow-hidden flex items-center justify-center font-bold text-xl select-none shadow-xs">
-                    {avatarUrl ? (
+                    {avatarPreviewUrl || avatarUrl ? (
                       <img
-                        src={avatarUrl}
+                        key={avatarPreviewUrl || avatarUrl}
+                        src={avatarPreviewUrl || avatarUrl || ""}
                         alt={name || "Avatar"}
                         className="w-full h-full object-cover rounded-full"
                       />
@@ -400,7 +430,7 @@ export function UserProfileModal({
                     <span className="text-xs font-bold text-[#0A2558]">
                       Foto Profil Personal
                     </span>
-                    {avatarUrl && (
+                    {avatarPreviewUrl || avatarUrl ? (
                       <button
                         type="button"
                         onClick={handleRemoveAvatar}
@@ -410,7 +440,7 @@ export function UserProfileModal({
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Hapus</span>
                       </button>
-                    )}
+                    ) : null}
                   </div>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
                     JPG, PNG, atau WEBP. Maksimal 5MB.
@@ -430,7 +460,7 @@ export function UserProfileModal({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0A2558] bg-white border border-[#D9E8F9] hover:bg-blue-50/70 hover:border-blue-300 transition-colors cursor-pointer shadow-2xs"
                     >
                       <Camera className="w-3.5 h-3.5 text-[#1067A9]" />
-                      <span>{avatarUrl ? "Ganti Foto" : "Unggah Foto"}</span>
+                      <span>{avatarPreviewUrl || avatarUrl ? "Ganti Foto" : "Unggah Foto"}</span>
                     </button>
                   </div>
                 </div>
@@ -668,6 +698,14 @@ export function UserProfileModal({
           )}
         </div>
       </div>
+
+      <ImageCropperModal
+        isOpen={Boolean(cropAvatarFile)}
+        file={cropAvatarFile}
+        mode="logo"
+        onClose={() => setCropAvatarFile(null)}
+        onConfirm={handleConfirmCroppedAvatar}
+      />
     </div>
   );
 }

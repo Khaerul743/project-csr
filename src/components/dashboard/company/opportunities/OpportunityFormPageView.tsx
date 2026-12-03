@@ -1647,34 +1647,39 @@ export function OpportunityFormPageView({
               )}
 
               {bannerUrl && !imageError ? (
-                <div className="relative rounded-2xl overflow-hidden border border-[#DBEAFE] h-48 sm:h-56 bg-[#EDF6FF] group">
-                  <img
-                    src={bannerUrl}
-                    alt="Pratinjau Sampul"
-                    onError={() => setImageError(true)}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-[#0A2558]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                    <label className="px-4 py-2 rounded-full bg-white text-[#0A2558] text-xs font-bold cursor-pointer shadow-sm transition flex items-center gap-1.5 hover:bg-[#EDF6FF]">
-                      <Upload className="w-3.5 h-3.5 text-[#1765F5]" />
-                      <span>Ganti Gambar</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                        disabled={isUploadingImage}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setBannerUrl("")}
-                      className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Hapus</span>
-                    </button>
+                <div className="space-y-1.5">
+                  <div className="relative rounded-2xl overflow-hidden border border-[#DBEAFE] aspect-video w-full bg-[#EDF6FF] group">
+                    <img
+                      src={bannerUrl}
+                      alt="Pratinjau Sampul"
+                      onError={() => setImageError(true)}
+                      className="w-full h-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-[#0A2558]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <label className="px-4 py-2 rounded-full bg-white text-[#0A2558] text-xs font-bold cursor-pointer shadow-sm transition flex items-center gap-1.5 hover:bg-[#EDF6FF]">
+                        <Upload className="w-3.5 h-3.5 text-[#1765F5]" />
+                        <span>Ganti Gambar</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                          className="hidden"
+                          disabled={isUploadingImage}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setBannerUrl("")}
+                        className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
                   </div>
+                  <p className="text-[11px] text-slate-500">
+                    Resolusi ideal: <strong>1280 × 720 piksel</strong> (rasio 16:9) • Maksimal 5MB.
+                  </p>
                 </div>
               ) : (
                 <label className="border-2 border-dashed border-[#CBE7FD] hover:border-[#1765F5] rounded-2xl p-6 text-center cursor-pointer transition bg-[#F8FBFF] hover:bg-[#EDF6FF]/60 flex flex-col items-center justify-center gap-2 group">
@@ -1704,7 +1709,7 @@ export function OpportunityFormPageView({
                             : "Pilih Gambar Sampul dari Komputer"}
                         </span>
                         <span className="text-[11px] text-slate-600 block mt-0.5">
-                          Format PNG, JPG, atau WEBP - Maksimal 5MB
+                          Format PNG, JPG, atau WEBP • Ukuran ideal: 1280 × 720 piksel (rasio 16:9) • Maksimal 5MB
                         </span>
                       </div>
                     </>

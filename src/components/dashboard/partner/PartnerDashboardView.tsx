@@ -69,6 +69,7 @@ import { CompanyFullProfileView } from "../company/profile/CompanyFullProfileVie
 import { ChatbotView } from "../chat/ChatbotView";
 import { UserProfileModal, UserProfileData } from "../UserProfileModal";
 import { FilledKpiIcon } from "../common/FilledKpiIcons";
+import { FOCUS_THEMES } from "../company/partners/PartnerCurationView";
 import {
   PartnerNavMenu,
   PartnerProfile,
@@ -308,20 +309,18 @@ function OpportunityCard({
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
-          ) : (
-            <div
-              className={`w-full h-full bg-gradient-to-br ${getFocusAreaGradient(
-                opp.focusArea
-              )} flex flex-col items-center justify-center relative`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-white/90 shadow-2xs border border-white/80 flex items-center justify-center transition-transform group-hover:scale-110 duration-200">
-                {getFocusAreaIcon(opp.focusArea)}
+          ) : (() => {
+            const theme = FOCUS_THEMES[opp.focusArea] || FOCUS_THEMES.LAINNYA;
+            const ThemeIcon = theme.icon;
+            return (
+              <div
+                className={`w-full h-full bg-gradient-to-br ${theme.gradient} relative overflow-hidden flex items-center justify-end pr-5 select-none`}
+              >
+                <ThemeIcon className="w-28 h-28 text-white/15 absolute -right-3 -bottom-3 pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_70%)] pointer-events-none" />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 mt-2">
-                Inisiatif CSR
-              </span>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 2. Badge Bidang Fokus */}
           <div className="absolute top-3 left-3 z-10">

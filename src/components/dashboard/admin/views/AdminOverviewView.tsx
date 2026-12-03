@@ -1342,38 +1342,38 @@ export function AdminOverviewView({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
-              <span className="text-[11px] font-medium text-slate-600 block">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs space-y-1.5">
+              <span className="text-[11px] font-medium text-blue-100/90 block">
                 Total Pagu Komitmen
               </span>
-              <span className="text-sm font-extrabold text-[#0A2558] tabular-nums block">
+              <span className="text-base font-extrabold text-white tabular-nums block">
                 {formatCompactRupiah(kpis.totalCommittedBudget)}
               </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
-              <span className="text-[11px] font-medium text-slate-600 block">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs space-y-1.5">
+              <span className="text-[11px] font-medium text-blue-100/90 block">
                 Dana Dicairkan
               </span>
-              <span className="text-sm font-extrabold text-[#10519B] tabular-nums block">
+              <span className="text-base font-extrabold text-white tabular-nums block">
                 {formatCompactRupiah(kpis.totalDisbursedFunds)}
               </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
-              <span className="text-[11px] font-medium text-slate-600 block">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs space-y-1.5">
+              <span className="text-[11px] font-medium text-blue-100/90 block">
                 Belanja Terverifikasi
               </span>
-              <span className="text-sm font-extrabold text-emerald-700 tabular-nums block">
+              <span className="text-base font-extrabold text-emerald-200 tabular-nums block">
                 {formatCompactRupiah(kpis.totalVerifiedExpenses)}
               </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
-              <span className="text-[11px] font-medium text-slate-600 block">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs space-y-1.5">
+              <span className="text-[11px] font-medium text-blue-100/90 block">
                 Rating Suara Warga
               </span>
-              <span className="text-sm font-extrabold text-amber-600 tabular-nums block">
+              <span className="text-base font-extrabold text-amber-200 tabular-nums block">
                 {kpis.totalReviews > 0 ? `${kpis.averageRating} / 5` : "Belum Ada"}
               </span>
-              <span className="text-[10px] text-slate-500 block">
+              <span className="text-[10px] text-blue-100/80 block">
                 {kpis.totalReviews} ulasan publik
               </span>
             </div>
@@ -1885,12 +1885,12 @@ export function AdminOverviewView({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#D9E8F9]/60">
               {/* Kolom 1: Wilayah Program */}
-              <div className="p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="p-4 sm:p-5 space-y-3 overflow-hidden">
+                <div className="flex items-center justify-between -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-3 bg-[#C4E1FD]/65 border-b border-[#BFE0FC]">
+                  <span className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                     Wilayah Program
                   </span>
-                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-white/90 border border-[#BFE0FC] px-2 py-0.5 rounded-md">
                     {geoDist.topProgramRegions.length}
                   </span>
                 </div>
@@ -1920,12 +1920,12 @@ export function AdminOverviewView({
               </div>
 
               {/* Kolom 2: Bidang Fokus CSR */}
-              <div className="p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="p-4 sm:p-5 space-y-3 overflow-hidden">
+                <div className="flex items-center justify-between -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-3 bg-[#C4E1FD]/65 border-b border-[#BFE0FC]">
+                  <span className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                     Bidang Fokus CSR
                   </span>
-                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-white/90 border border-[#BFE0FC] px-2 py-0.5 rounded-md">
                     {focusAreaDistribution.length}
                   </span>
                 </div>
@@ -1962,12 +1962,12 @@ export function AdminOverviewView({
               </div>
 
               {/* Kolom 3: Asal Mitra Pelaksana NGO */}
-              <div className="p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="p-4 sm:p-5 space-y-3 overflow-hidden">
+                <div className="flex items-center justify-between -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-3 bg-[#C4E1FD]/65 border-b border-[#BFE0FC]">
+                  <span className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                     Domisili Mitra NGO
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-emerald-800 bg-white/90 border border-[#BFE0FC] px-2 py-0.5 rounded-md">
                     {kpis.totalPartners}
                   </span>
                 </div>
@@ -1995,12 +1995,12 @@ export function AdminOverviewView({
               </div>
 
               {/* Kolom 4: Asal Perusahaan Sponsor */}
-              <div className="p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="p-4 sm:p-5 space-y-3 overflow-hidden">
+                <div className="flex items-center justify-between -mx-4 -mt-4 sm:-mx-5 sm:-mt-5 px-4 sm:px-5 py-3 bg-[#C4E1FD]/65 border-b border-[#BFE0FC]">
+                  <span className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                     Domisili Perusahaan
                   </span>
-                  <span className="text-[11px] font-bold text-[#0A2558] bg-slate-100 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-bold text-[#0A2558] bg-white/90 border border-[#BFE0FC] px-2 py-0.5 rounded-md">
                     {kpis.totalCompanies}
                   </span>
                 </div>

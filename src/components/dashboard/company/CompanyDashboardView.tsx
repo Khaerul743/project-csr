@@ -1409,7 +1409,12 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                     }
                     : undefined
                 }
-                onSelectOpportunityDetail={(opp) => setSelectedOppForDetail(opp)}
+                onSelectOpportunityDetail={(opp) => {
+                  setIsCreatingOpportunity(false);
+                  setSelectedOppForEdit(null);
+                  setSelectedOppForDetail(opp);
+                  setActiveMenu("opportunities");
+                }}
               />
             )}
 

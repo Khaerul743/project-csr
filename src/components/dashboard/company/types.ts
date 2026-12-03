@@ -7,6 +7,7 @@ export interface CompanyMember {
   email: string;
   role: string;
   status: string;
+  avatarUrl?: string | null;
   createdAt: string;
 }
 

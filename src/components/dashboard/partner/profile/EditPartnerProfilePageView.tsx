@@ -40,6 +40,7 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { INDONESIAN_REGIONS } from "@/components/dashboard/company/opportunities/indonesian-regions";
 import { PastActivityItem, TeamMemberItem } from "@/modules/partners/partner.interface";
 import { FOCUS_AREA_CONFIG } from "../helpers";
+import { ImageCropperModal } from "@/components/dashboard/common/ImageCropperModal";
 
 export type PartnerProfileCategoryTab = "info" | "branding" | "portfolio" | "legal" | "team";
 
@@ -172,6 +173,7 @@ export function EditPartnerProfilePageView({
   const [coverUrl, setCoverUrl] = useState(partner?.coverUrl || "");
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [cropState, setCropState] = useState<{ file: File; mode: "logo" | "cover" } | null>(null);
   const [legalNumber, setLegalNumber] = useState(partner?.legalNumber || "");
   const [npwpNumber, setNpwpNumber] = useState(partner?.npwpNumber || "");
   const [portfolioDocUrl, setPortfolioDocUrl] = useState(partner?.portfolioDocUrl || "");
@@ -299,9 +301,10 @@ export function EditPartnerProfilePageView({
     return json.data.url;
   };
 
-  // Upload Logo
-  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload Logo (membuka cropper 1:1 terlebih dahulu)
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (logoInputRef.current) logoInputRef.current.value = "";
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -309,36 +312,19 @@ export function EditPartnerProfilePageView({
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("Ukuran logo maksimal 2MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage("Ukuran logo maksimal 5MB.");
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
-    setLogoPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return objectUrl;
-    });
-    setIsUploadingLogo(true);
     setErrorMessage(null);
-    try {
-      const url = await uploadFile(file, "partner-logos");
-      setLogoUrl(url);
-    } catch (err: any) {
-      setLogoPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      setErrorMessage(err.message || "Gagal mengunggah logo.");
-    } finally {
-      setIsUploadingLogo(false);
-      if (logoInputRef.current) logoInputRef.current.value = "";
-    }
+    setCropState({ file, mode: "logo" });
   };
 
-  // Upload Cover Banner
-  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload Cover Banner (membuka cropper 1920 x 480 terlebih dahulu)
+  const handleCoverFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (coverInputRef.current) coverInputRef.current.value = "";
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -351,7 +337,39 @@ export function EditPartnerProfilePageView({
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    setErrorMessage(null);
+    setCropState({ file, mode: "cover" });
+  };
+
+  const handleConfirmCroppedImage = async (croppedFile: File) => {
+    const mode = cropState?.mode;
+    setCropState(null);
+    if (!mode) return;
+
+    const objectUrl = URL.createObjectURL(croppedFile);
+
+    if (mode === "logo") {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return objectUrl;
+      });
+      setIsUploadingLogo(true);
+      setErrorMessage(null);
+      try {
+        const url = await uploadFile(croppedFile, "partner-logos");
+        setLogoUrl(url);
+      } catch (err: any) {
+        setLogoPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        setErrorMessage(err.message || "Gagal mengunggah logo.");
+      } finally {
+        setIsUploadingLogo(false);
+      }
+      return;
+    }
+
     setCoverPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return objectUrl;
@@ -359,7 +377,7 @@ export function EditPartnerProfilePageView({
     setIsUploadingCover(true);
     setErrorMessage(null);
     try {
-      const url = await uploadFile(file, "partner-covers");
+      const url = await uploadFile(croppedFile, "partner-covers");
       setCoverUrl(url);
     } catch (err: any) {
       setCoverPreviewUrl((prev) => {
@@ -369,7 +387,6 @@ export function EditPartnerProfilePageView({
       setErrorMessage(err.message || "Gagal mengunggah foto sampul.");
     } finally {
       setIsUploadingCover(false);
-      if (coverInputRef.current) coverInputRef.current.value = "";
     }
   };
 
@@ -507,6 +524,12 @@ export function EditPartnerProfilePageView({
       return;
     }
 
+    if (npwpNumber.trim() && !/^\d+$/.test(npwpNumber.trim())) {
+      setErrorMessage("NPWP lembaga hanya boleh berisi angka.");
+      setActiveCategory("legal");
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -567,7 +590,7 @@ export function EditPartnerProfilePageView({
   };
 
   return (
-    <div className="max-w-[1080px] mx-auto pb-28 space-y-6 animate-in fade-in duration-200">
+    <div className="max-w-6xl mx-auto pb-28 space-y-6 animate-in fade-in duration-200">
       {/* Hidden File Inputs */}
       <input
         ref={logoInputRef}
@@ -606,18 +629,18 @@ export function EditPartnerProfilePageView({
       />
 
       {/* Top Header & Breadcrumb Navigation */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <button
             type="button"
             onClick={handleAttemptBack}
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#181343] transition-colors mb-1 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[#1067A9] transition-colors mb-1 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Profil Lembaga</span>
           </button>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Pengaturan & Edit Profil Lembaga
@@ -676,22 +699,22 @@ export function EditPartnerProfilePageView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Category Navigation (Sticky) */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden p-2 space-y-1">
+          <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs overflow-hidden p-2 space-y-1">
             {/* Category 1: Informasi Lembaga */}
             <button
               type="button"
               onClick={() => setActiveCategory("info")}
               className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                 activeCategory === "info"
-                  ? "bg-[#181343] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
               }`}
             >
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                   activeCategory === "info"
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                 }`}
               >
                 <Building2 className="w-4 h-4" />
@@ -702,7 +725,7 @@ export function EditPartnerProfilePageView({
                 </span>
                 <span
                   className={`text-[11px] block mt-0.5 truncate ${
-                    activeCategory === "info" ? "text-slate-300" : "text-slate-500"
+                    activeCategory === "info" ? "text-blue-100/90" : "text-slate-500"
                   }`}
                 >
                   Nama resmi, bentuk & kontak
@@ -716,15 +739,15 @@ export function EditPartnerProfilePageView({
               onClick={() => setActiveCategory("branding")}
               className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                 activeCategory === "branding"
-                  ? "bg-[#181343] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
               }`}
             >
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                   activeCategory === "branding"
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                 }`}
               >
                 <Palette className="w-4 h-4" />
@@ -735,7 +758,7 @@ export function EditPartnerProfilePageView({
                 </span>
                 <span
                   className={`text-[11px] block mt-0.5 truncate ${
-                    activeCategory === "branding" ? "text-slate-300" : "text-slate-500"
+                    activeCategory === "branding" ? "text-blue-100/90" : "text-slate-500"
                   }`}
                 >
                   Logo resmi, foto sampul & tagline
@@ -749,15 +772,15 @@ export function EditPartnerProfilePageView({
               onClick={() => setActiveCategory("portfolio")}
               className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                 activeCategory === "portfolio"
-                  ? "bg-[#181343] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
               }`}
             >
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                   activeCategory === "portfolio"
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                 }`}
               >
                 <Award className="w-4 h-4" />
@@ -768,7 +791,7 @@ export function EditPartnerProfilePageView({
                 </span>
                 <span
                   className={`text-[11px] block mt-0.5 truncate ${
-                    activeCategory === "portfolio" ? "text-slate-300" : "text-slate-500"
+                    activeCategory === "portfolio" ? "text-blue-100/90" : "text-slate-500"
                   }`}
                 >
                   Bidang keahlian & portofolio kegiatan
@@ -782,15 +805,15 @@ export function EditPartnerProfilePageView({
               onClick={() => setActiveCategory("legal")}
               className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                 activeCategory === "legal"
-                  ? "bg-[#181343] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
               }`}
             >
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                   activeCategory === "legal"
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                 }`}
               >
                 <ShieldCheck className="w-4 h-4" />
@@ -801,7 +824,7 @@ export function EditPartnerProfilePageView({
                 </span>
                 <span
                   className={`text-[11px] block mt-0.5 truncate ${
-                    activeCategory === "legal" ? "text-slate-300" : "text-slate-500"
+                    activeCategory === "legal" ? "text-blue-100/90" : "text-slate-500"
                   }`}
                 >
                   SK Kemenkumham, NPWP & profil PDF
@@ -815,15 +838,15 @@ export function EditPartnerProfilePageView({
               onClick={() => setActiveCategory("team")}
               className={`w-full text-left p-3.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
                 activeCategory === "team"
-                  ? "bg-[#181343] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] text-white shadow-xs"
+                  : "text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558]"
               }`}
             >
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                   activeCategory === "team"
-                    ? "bg-white/10 text-white"
-                    : "bg-slate-100 text-[#181343] group-hover:bg-slate-200/70"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1067A9] group-hover:bg-blue-100/70"
                 }`}
               >
                 <Users className="w-4 h-4" />
@@ -834,7 +857,7 @@ export function EditPartnerProfilePageView({
                 </span>
                 <span
                   className={`text-[11px] block mt-0.5 truncate ${
-                    activeCategory === "team" ? "text-slate-300" : "text-slate-500"
+                    activeCategory === "team" ? "text-blue-100/90" : "text-slate-500"
                   }`}
                 >
                   Pengurus organisasi & koordinator
@@ -844,9 +867,9 @@ export function EditPartnerProfilePageView({
           </div>
 
           {/* Quick Help Card */}
-          <div className="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 space-y-2 text-xs text-slate-600">
-            <div className="flex items-center gap-2 font-bold text-slate-800">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
+          <div className="bg-blue-50/40 rounded-2xl border border-[#D9E8F9] p-4 space-y-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 font-bold text-[#0A2558]">
+              <Sparkles className="w-4 h-4 text-[#1067A9]" />
               <span>Verifikasi Berkas SIPENA</span>
             </div>
             <p className="text-[11px] leading-relaxed text-slate-500">
@@ -859,9 +882,9 @@ export function EditPartnerProfilePageView({
         <div className="lg:col-span-8 space-y-6">
           {/* SECTION 1: INFORMASI LEMBAGA & KONTAK */}
           {activeCategory === "info" && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">
+            <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
+              <div className="border-b border-[#D9E8F9]/70 pb-4">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   Identitas Resmi Organisasi
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -882,7 +905,7 @@ export function EditPartnerProfilePageView({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Contoh: Yayasan Peduli Negeri Sejahtera"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                   />
                 </div>
 
@@ -894,7 +917,7 @@ export function EditPartnerProfilePageView({
                   <select
                     value={organizationType}
                     onChange={(e) => setOrganizationType(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer"
+                    className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all cursor-pointer"
                   >
                     {ORGANIZATION_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -916,7 +939,7 @@ export function EditPartnerProfilePageView({
                     value={foundedYear}
                     onChange={(e) => setFoundedYear(e.target.value)}
                     placeholder="Contoh: 2018"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                   />
                 </div>
               </div>
@@ -942,7 +965,7 @@ export function EditPartnerProfilePageView({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="kontak@yayasan.org"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
 
@@ -957,7 +980,7 @@ export function EditPartnerProfilePageView({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="0812-3456-7890"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
 
@@ -972,7 +995,7 @@ export function EditPartnerProfilePageView({
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Jl. Bahari No. 12, Kelurahan Melati, Kecamatan ..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all leading-relaxed"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all leading-relaxed"
                     />
                   </div>
 
@@ -1008,7 +1031,7 @@ export function EditPartnerProfilePageView({
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
                       placeholder="https://yayasan.org"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
 
@@ -1020,7 +1043,7 @@ export function EditPartnerProfilePageView({
                       value={instagramUrl}
                       onChange={(e) => setInstagramUrl(e.target.value)}
                       placeholder="https://instagram.com/yayasanpeduli"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
 
@@ -1032,7 +1055,7 @@ export function EditPartnerProfilePageView({
                       value={linkedinUrl}
                       onChange={(e) => setLinkedinUrl(e.target.value)}
                       placeholder="https://linkedin.com/company/yayasan"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
 
@@ -1044,7 +1067,7 @@ export function EditPartnerProfilePageView({
                       value={youtubeUrl}
                       onChange={(e) => setYoutubeUrl(e.target.value)}
                       placeholder="https://youtube.com/@yayasan"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                      className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                     />
                   </div>
                 </div>
@@ -1054,10 +1077,10 @@ export function EditPartnerProfilePageView({
 
           {/* SECTION 2: BRANDING & TAMPILAN */}
           {activeCategory === "branding" && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">
-                  Visual Branding & Identitas Tampilan
+            <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
+              <div className="border-b border-[#D9E8F9]/70 pb-4">
+                <h3 className="text-base font-bold text-[#0A2558]">
+                  Visual Branding &amp; Identitas Tampilan
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Unggah logo resmi dan banner lapangan untuk membangun impresi profesional di hadapan mitra sponsor.
@@ -1076,7 +1099,7 @@ export function EditPartnerProfilePageView({
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
                   placeholder="Contoh: Mengabdi untuk Masa Depan Pendidikan dan Kesejahteraan Masyarakat Marjinal"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                  className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                 />
               </div>
 
@@ -1095,7 +1118,7 @@ export function EditPartnerProfilePageView({
                         className="w-full h-full object-contain p-2"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#181343] to-emerald-800 text-white flex items-center justify-center font-black text-2xl">
+                      <div className="w-full h-full bg-gradient-to-br from-[#1067A9] to-[#0A2558] text-white flex items-center justify-center font-black text-2xl">
                         {name ? name.substring(0, 2).toUpperCase() : "LG"}
                       </div>
                     )}
@@ -1118,7 +1141,7 @@ export function EditPartnerProfilePageView({
                             <Upload className="w-3.5 h-3.5" />
                           )
                         }
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                        className="bg-[#10519B] hover:bg-[#0A2558] text-white text-xs font-bold"
                       >
                         {isUploadingLogo ? "Mengunggah..." : logoUrl ? "Ganti Logo" : "Unggah Logo"}
                       </Button>
@@ -1157,15 +1180,15 @@ export function EditPartnerProfilePageView({
                         className="w-full h-full object-cover object-center"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-r from-[#181343] via-[#1F195A] to-[#0A4D3C] flex flex-col items-center justify-center text-white/50 p-4 text-center">
-                        <Building2 className="w-10 h-10 mb-2 opacity-50" />
-                        <span className="text-xs">Belum ada foto sampul profil lapangan</span>
+                      <div className="w-full h-full bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex flex-col items-center justify-center text-blue-100 p-4 text-center">
+                        <Building2 className="w-10 h-10 mb-2 opacity-60 text-white" />
+                        <span className="text-xs text-white/90">Belum ada foto sampul profil lapangan</span>
                       </div>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>Format lanskap (16:9), maksimal 5MB (JPG, PNG, atau WEBP).</span>
+                    <span>Format lanskap (1920 × 480 piksel), maksimal 5MB (JPG, PNG, atau WEBP).</span>
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
@@ -1179,7 +1202,7 @@ export function EditPartnerProfilePageView({
                             <Camera className="w-3.5 h-3.5" />
                           )
                         }
-                        className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold"
+                        className="bg-[#10519B] hover:bg-[#0A2558] text-white text-xs font-bold"
                       >
                         {isUploadingCover ? "Mengunggah..." : coverPreviewUrl || coverUrl ? "Ganti Sampul" : "Unggah Sampul"}
                       </Button>
@@ -1207,10 +1230,10 @@ export function EditPartnerProfilePageView({
 
           {/* SECTION 3: FOKUS & REKAM JEJAK PORTOFOLIO */}
           {activeCategory === "portfolio" && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">
-                  Fokus Bidang & Rekam Jejak Lapangan
+            <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
+              <div className="border-b border-[#D9E8F9]/70 pb-4">
+                <h3 className="text-base font-bold text-[#0A2558]">
+                  Fokus Bidang &amp; Rekam Jejak Lapangan
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Tentukan spesialisasi program lembaga dan cantumkan pengalaman intervensi sosial yang telah berhasil dilaksanakan.
@@ -1229,14 +1252,14 @@ export function EditPartnerProfilePageView({
                       onClick={() => setFocusArea(area.id)}
                       className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
                         focusArea === area.id
-                          ? "bg-emerald-50/60 border-emerald-500 ring-2 ring-emerald-500/20"
-                          : "bg-white border-slate-200 hover:bg-slate-50"
+                          ? "bg-blue-50/70 border-[#10519B] ring-2 ring-[#10519B]/15"
+                          : "bg-white border-[#D9E8F9] hover:bg-blue-50/40"
                       }`}
                     >
                       <div
                         className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
                           focusArea === area.id
-                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            ? "border-[#10519B] bg-[#10519B] text-white"
                             : "border-slate-300 bg-white"
                         }`}
                       >
@@ -1266,7 +1289,7 @@ export function EditPartnerProfilePageView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Jelaskan sejarah berdirinya yayasan, visi, misi, fokus komunitas binaan, serta metodologi pendekatan lapangan yang digunakan..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all leading-relaxed"
                 />
               </div>
 
@@ -1286,7 +1309,7 @@ export function EditPartnerProfilePageView({
                     size="sm"
                     onClick={handleAddActivity}
                     leftIcon={<Plus className="w-3.5 h-3.5" />}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0"
+                    className="bg-[#10519B] hover:bg-[#0A2558] text-white text-xs font-bold shrink-0"
                   >
                     Tambah Portofolio
                   </Button>
@@ -1310,8 +1333,8 @@ export function EditPartnerProfilePageView({
                         className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3 relative group"
                       >
                         <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2.5">
-                          <span className="text-xs font-extrabold text-[#181343] flex items-center gap-1.5">
-                            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] flex items-center justify-center font-bold">
+                          <span className="text-xs font-extrabold text-[#0A2558] flex items-center gap-1.5">
+                            <span className="w-5 h-5 rounded-full bg-blue-100 text-[#10519B] text-[11px] flex items-center justify-center font-bold">
                               {index + 1}
                             </span>
                             Kegiatan #{index + 1}
@@ -1455,9 +1478,9 @@ export function EditPartnerProfilePageView({
 
           {/* SECTION 4: LEGALITAS & DOKUMEN */}
           {activeCategory === "legal" && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
-              <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">
+            <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
+              <div className="border-b border-[#D9E8F9]/70 pb-4">
+                <h3 className="text-base font-bold text-[#0A2558]">
                   Legalitas & Kepatuhan Administratif
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1488,7 +1511,7 @@ export function EditPartnerProfilePageView({
                     value={legalNumber}
                     onChange={(e) => setLegalNumber(e.target.value)}
                     placeholder="Contoh: AHU-0012345.AH.01.04.Tahun 2019"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                   />
                   <span className="text-[11px] text-slate-400 block">
                     Cantumkan nomor SK Pengesahan Badan Hukum dari Kementerian Hukum dan HAM.
@@ -1503,10 +1526,13 @@ export function EditPartnerProfilePageView({
                   </label>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={16}
                     value={npwpNumber}
-                    onChange={(e) => setNpwpNumber(e.target.value)}
-                    placeholder="Contoh: 01.234.567.8-901.000"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    onChange={(e) => setNpwpNumber(e.target.value.replace(/\D/g, ""))}
+                    placeholder="Contoh: 012345678901000"
+                    className="w-full bg-[#F8FAFD] border border-[#D9E8F9] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#0A2558] font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-[#1067A9] transition-all"
                   />
                   <span className="text-[11px] text-slate-400 block">
                     Gunakan NPWP terdaftar atas nama lembaga/yayasan, bukan perorangan.
@@ -1570,17 +1596,17 @@ export function EditPartnerProfilePageView({
                 ) : (
                   <div
                     onClick={() => portfolioDocInputRef.current?.click()}
-                    className="py-10 px-6 rounded-2xl border-2 border-dashed border-slate-200 hover:border-emerald-400 bg-slate-50/50 hover:bg-emerald-50/20 text-center space-y-2 cursor-pointer transition-all"
+                    className="py-10 px-6 rounded-2xl border-2 border-dashed border-[#D9E8F9] hover:border-[#1067A9] bg-blue-50/20 hover:bg-blue-50/40 text-center space-y-2 cursor-pointer transition-all"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto shadow-2xs">
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#D9E8F9] text-[#1067A9] flex items-center justify-center mx-auto shadow-2xs">
                       {isUploadingPortfolioDoc ? (
-                        <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+                        <RefreshCw className="w-5 h-5 animate-spin text-[#1067A9]" />
                       ) : (
-                        <Upload className="w-5 h-5 text-emerald-600" />
+                        <Upload className="w-5 h-5 text-[#1067A9]" />
                       )}
                     </div>
                     <div>
-                      <span className="text-xs sm:text-sm font-bold text-slate-900 block">
+                      <span className="text-xs sm:text-sm font-bold text-[#0A2558] block">
                         {isUploadingPortfolioDoc ? "Mengunggah Dokumen PDF..." : "Pilih atau Seret Dokumen PDF Portofolio"}
                       </span>
                       <span className="text-xs text-slate-500 mt-0.5 block">
@@ -1595,10 +1621,10 @@ export function EditPartnerProfilePageView({
 
           {/* SECTION 5: TIM & PIC LEMBAGA */}
           {activeCategory === "team" && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
-              <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-2xs p-6 sm:p-8 space-y-6 animate-in fade-in">
+              <div className="border-b border-[#D9E8F9]/70 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[#0A2558]">
                     Pengurus & Tim Pelaksana Lembaga ({teamMembers.length})
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -1610,7 +1636,7 @@ export function EditPartnerProfilePageView({
                   size="sm"
                   onClick={handleAddTeamMember}
                   leftIcon={<Plus className="w-3.5 h-3.5" />}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0"
+                  className="bg-[#10519B] hover:bg-[#0A2558] text-white text-xs font-bold shrink-0"
                 >
                   Tambah Pengurus
                 </Button>
@@ -1634,7 +1660,7 @@ export function EditPartnerProfilePageView({
                       className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3 relative group"
                     >
                       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2">
-                        <span className="text-xs font-extrabold text-[#181343]">
+                        <span className="text-xs font-extrabold text-[#0A2558]">
                           Anggota #{index + 1}
                         </span>
                         <button
@@ -1716,8 +1742,8 @@ export function EditPartnerProfilePageView({
       {/* ========================================================================= */}
       {/* STICKY BOTTOM ACTION BAR */}
       {/* ========================================================================= */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3.5 px-4 sm:px-8 shadow-lg">
-        <div className="max-w-[1080px] mx-auto flex items-center justify-between gap-4">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#D9E8F9] py-3.5 px-4 sm:px-8 shadow-lg">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Change status */}
           <div className="flex items-center gap-2">
             {isDirty ? (
@@ -1727,7 +1753,7 @@ export function EditPartnerProfilePageView({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#1067A9]" />
                 <span>Semua data telah sinkron</span>
               </span>
             )}
@@ -1739,7 +1765,7 @@ export function EditPartnerProfilePageView({
               type="button"
               onClick={handleAttemptBack}
               disabled={isSubmitting}
-              className="h-10 px-4 rounded-lg bg-white border border-[#E5E7EB] text-[#181343] hover:bg-slate-50 transition-colors text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-white border border-[#D9E8F9] text-slate-700 hover:bg-blue-50/60 hover:text-[#0A2558] hover:border-blue-300 transition-colors text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50 shadow-2xs"
             >
               Batal
             </button>
@@ -1795,6 +1821,13 @@ export function EditPartnerProfilePageView({
           </div>
         </div>
       )}
+      <ImageCropperModal
+        isOpen={Boolean(cropState)}
+        file={cropState?.file ?? null}
+        mode={cropState?.mode ?? "cover"}
+        onClose={() => setCropState(null)}
+        onConfirm={handleConfirmCroppedImage}
+      />
     </div>
   );
 }

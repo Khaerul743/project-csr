@@ -479,8 +479,16 @@ export function TeamManagementView({
                 >
                   {/* Left: Avatar & Info */}
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200/80 text-[#181343] font-black text-sm flex items-center justify-center shrink-0">
-                      {member.name.substring(0, 2).toUpperCase()}
+                    <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200/80 text-[#0A2558] font-black text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                      {member.avatarUrl ? (
+                        <img
+                          src={member.avatarUrl}
+                          alt={member.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        member.name.substring(0, 2).toUpperCase()
+                      )}
                     </div>
 
                     <div className="min-w-0">
@@ -908,8 +916,16 @@ export function TeamManagementView({
         >
           <div className="space-y-5 py-2">
             <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#F9F9FB] border border-[#E5E7EB]">
-              <div className="w-12 h-12 rounded-full bg-white border border-[#E5E7EB] text-[#181343] font-black text-base flex items-center justify-center shrink-0 shadow-2xs">
-                {detailMember.name.substring(0, 2).toUpperCase()}
+              <div className="w-12 h-12 rounded-full bg-white border border-[#E5E7EB] text-[#0A2558] font-black text-base flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+                {detailMember.avatarUrl ? (
+                  <img
+                    src={detailMember.avatarUrl}
+                    alt={detailMember.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  detailMember.name.substring(0, 2).toUpperCase()
+                )}
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-[#181343] truncate">

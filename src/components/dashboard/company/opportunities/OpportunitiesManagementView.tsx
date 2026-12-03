@@ -23,6 +23,7 @@ import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 import { opportunityStatusEnum } from "@/db/schema/opportunities";
 import { csrFocusAreaEnum } from "@/db/schema/csr-focus-areas";
 import { OpportunityItem } from "../types";
+import { FOCUS_THEMES } from "../partners/PartnerCurationView";
 import {
   FOCUS_AREA_CONFIG,
   STATUS_CONFIG,
@@ -46,6 +47,7 @@ interface OpportunitiesManagementViewProps {
 function OpportunityCover({
   bannerUrl,
   title,
+  focusArea,
   focusLabel,
   statusLabel,
   statusVariant,
@@ -53,15 +55,18 @@ function OpportunityCover({
 }: {
   bannerUrl?: string | null;
   title: string;
+  focusArea: string;
   focusLabel: string;
   statusLabel: string;
   statusVariant: any;
   focusVariant: any;
 }) {
   const [hasError, setHasError] = useState(false);
+  const theme = FOCUS_THEMES[focusArea] || FOCUS_THEMES.LAINNYA;
+  const ThemeIcon = theme.icon;
 
   return (
-    <div className="relative h-36 sm:h-40 w-full overflow-hidden bg-[#F4F9FF] border-b border-[#DBEAFE]">
+    <div className="relative h-32 sm:h-36 w-full overflow-hidden bg-slate-100">
       {bannerUrl && !hasError ? (
         <>
           <img
@@ -73,11 +78,11 @@ function OpportunityCover({
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A2558]/40 via-transparent to-transparent pointer-events-none" />
         </>
       ) : (
-        <div className="w-full h-full bg-gradient-to-br from-[#EDF6FF] via-[#F4F9FF] to-[#DBEAFE]/70 flex flex-col items-center justify-center p-4 text-center select-none">
-          <div className="w-10 h-10 rounded-xl bg-white border border-[#CBE7FD] shadow-2xs text-[#1765F5] flex items-center justify-center mb-1.5">
-            <Sparkles className="w-5 h-5 text-[#1765F5]" />
-          </div>
-          <span className="text-[11px] font-bold text-[#0A2558] tracking-tight">{focusLabel}</span>
+        <div
+          className={`w-full h-full bg-gradient-to-br ${theme.gradient} relative overflow-hidden flex items-center justify-end pr-5 select-none`}
+        >
+          <ThemeIcon className="w-28 h-28 text-white/15 absolute -right-3 -bottom-3 pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_70%)] pointer-events-none" />
         </div>
       )}
 
@@ -434,6 +439,7 @@ export function OpportunitiesManagementView({
                   <OpportunityCover
                     bannerUrl={opp.bannerUrl}
                     title={opp.title}
+                    focusArea={opp.focusArea}
                     focusLabel={focus.label}
                     statusLabel={statusCfg.label}
                     statusVariant={statusCfg.variant}

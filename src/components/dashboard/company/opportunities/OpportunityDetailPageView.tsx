@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OpportunityItem, OpportunityInvitationItem } from "../types";
+import { FOCUS_THEMES } from "../partners/PartnerCurationView";
 import {
   FOCUS_AREA_CONFIG,
   STATUS_CONFIG,
@@ -283,24 +284,33 @@ export function OpportunityDetailPageView({
         <div className="lg:col-span-2 space-y-6">
           {/* Banner Program Cover */}
           {opportunity.bannerUrl && !hasImgError ? (
-            <div className="relative w-full aspect-video max-h-80 rounded-2xl overflow-hidden border border-[#DBEAFE] shadow-xs bg-[#0A2558]">
+            <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#DBEAFE] shadow-xs bg-[#0A2558]">
               <img
                 src={opportunity.bannerUrl}
                 alt={opportunity.title}
                 onError={() => setHasImgError(true)}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0A2558]/40 via-transparent to-transparent pointer-events-none" />
             </div>
-          ) : (
-            <div className="w-full h-44 rounded-2xl bg-gradient-to-br from-[#EDF6FF] via-[#F4F9FF] to-[#DBEAFE]/70 border border-[#DBEAFE] flex flex-col items-center justify-center p-6 text-center shadow-xs">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-[#CBE7FD] shadow-2xs text-[#0E60A1] flex items-center justify-center mb-2">
-                <Sparkles className="w-6 h-6 text-[#0E60A1]" />
+          ) : (() => {
+            const theme = FOCUS_THEMES[opportunity.focusArea] || FOCUS_THEMES.LAINNYA;
+            const ThemeIcon = theme.icon;
+            return (
+              <div
+                className={`relative w-full h-44 sm:h-48 rounded-2xl bg-gradient-to-br ${theme.gradient} overflow-hidden flex flex-col justify-end p-6 shadow-xs select-none`}
+              >
+                <ThemeIcon className="w-40 h-40 text-white/15 absolute -right-4 -bottom-4 pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_70%)] pointer-events-none" />
+                <div className="relative z-10 flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#0A2558] text-xs font-bold shadow-2xs">
+                    <ThemeIcon className="w-3.5 h-3.5" />
+                    <span>{focusConfig.label}</span>
+                  </span>
+                </div>
               </div>
-              <span className="text-sm font-bold text-[#0A2558]">{focusConfig.label}</span>
-              <span className="text-xs text-slate-500 mt-0.5">Inisiatif Kemitraan Strategis CSR</span>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Deskripsi & Ruang Lingkup */}
           <div className="p-6 rounded-2xl bg-white border border-[#DBEAFE] shadow-xs space-y-3">

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   MapPin,
   Building2,
+  ChevronLeft,
   ChevronRight,
   Filter,
   Compass,
@@ -14,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CompanyProgramItem, OpportunityItem, PartnerItem } from "../types";
+import { FOCUS_AREA_CONFIG } from "../helpers";
 import type { ActiveDataLayer } from "./IndonesiaRealLeafletMap";
 import { ALL_17_SDGS, getProgramSdgs, parseBeneficiariesCount, formatRupiah } from "../../analytics/helpers";
 
@@ -148,6 +150,8 @@ export interface IndonesiaBeneficiaryMapProps {
   onOpenCreateOpportunity?: (provinceName?: string) => void;
 }
 
+const PANEL_ITEMS_PER_PAGE = 3;
+
 export function IndonesiaBeneficiaryMap({
   programs,
   opportunities = [],
@@ -161,6 +165,17 @@ export function IndonesiaBeneficiaryMap({
   onOpenCreateOpportunity,
 }: IndonesiaBeneficiaryMapProps) {
   const [activeLayer, setActiveLayer] = useState<ActiveDataLayer>("PROGRAM");
+  const [panelFocusFilter, setPanelFocusFilter] = useState<string>("ALL");
+  const [panelPage, setPanelPage] = useState<number>(1);
+
+  useEffect(() => {
+    setPanelFocusFilter("ALL");
+    setPanelPage(1);
+  }, [selectedProvince, activeLayer]);
+
+  useEffect(() => {
+    setPanelPage(1);
+  }, [panelFocusFilter]);
 
   // Filter programs based on selected SDGs filter on the map
   const activePrograms = useMemo(() => {
@@ -333,6 +348,89 @@ export function IndonesiaBeneficiaryMap({
     };
   }, [selectedProvince, regionalData, openOpportunities, partners]);
 
+  const renderFocusBadge = (focusArea?: string | null) => {
+    if (!focusArea) return null;
+    const cfg = FOCUS_AREA_CONFIG[focusArea as keyof typeof FOCUS_AREA_CONFIG] || {
+      label: focusArea.replace(/_/g, " "),
+      variant: "slate" as const,
+    };
+    return (
+      <Badge variant={cfg.variant} size="sm" hasDot>
+        {cfg.label}
+      </Badge>
+    );
+  };
+
+  const renderFocusFilterSelect = (availableFocusAreas: string[]) => {
+    if (availableFocusAreas.length === 0) return null;
+    return (
+      <select
+        value={panelFocusFilter}
+        onChange={(e) => setPanelFocusFilter(e.target.value)}
+        aria-label="Filter berdasarkan fokus area"
+        className="w-full px-3 py-1.5 rounded-xl border border-[#DBEAFE] bg-white text-[11px] font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/20 focus:border-[#1765F5] cursor-pointer"
+      >
+        <option value="ALL">Semua Fokus Area</option>
+        {availableFocusAreas.map((fa) => {
+          const cfg = FOCUS_AREA_CONFIG[fa as keyof typeof FOCUS_AREA_CONFIG];
+          return (
+            <option key={fa} value={fa}>
+              {cfg ? cfg.label : fa.replace(/_/g, " ")}
+            </option>
+          );
+        })}
+      </select>
+    );
+  };
+
+  const renderPanelPagination = (totalItems: number) => {
+    const totalPages = Math.ceil(totalItems / PANEL_ITEMS_PER_PAGE);
+    if (totalPages <= 1) return null;
+    const safePage = Math.min(panelPage, totalPages);
+
+    return (
+      <div className="mt-auto pt-3 border-t border-[#DBEAFE]/70 flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-slate-500 font-medium">
+          Hal <strong className="text-[#0A2558]">{safePage}</strong>/{totalPages}
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setPanelPage((p) => Math.max(1, p - 1))}
+            disabled={safePage <= 1}
+            className="w-7 h-7 rounded-lg border border-[#DBEAFE] bg-white hover:bg-[#EDF6FF] text-[#0A2558] flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            aria-label="Halaman sebelumnya"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+            <button
+              key={num}
+              type="button"
+              onClick={() => setPanelPage(num)}
+              className={`min-w-7 h-7 px-1.5 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
+                num === safePage
+                  ? "bg-[#10519B] border-[#10519B] text-white"
+                  : "bg-white border-[#DBEAFE] text-[#0A2558] hover:bg-[#EDF6FF]"
+              }`}
+            >
+              {num}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPanelPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safePage >= totalPages}
+            className="w-7 h-7 rounded-lg border border-[#DBEAFE] bg-white hover:bg-[#EDF6FF] text-[#0A2558] flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            aria-label="Halaman berikutnya"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="bg-white rounded-3xl border border-[#DBEAFE] shadow-xs overflow-hidden">
       {/* Map Header & Toolbar */}
@@ -410,7 +508,7 @@ export function IndonesiaBeneficiaryMap({
 
         {/* Right Column: Selected Region Detail Panel */}
         {activeProvinceInfo && (
-          <div className="lg:col-span-4 p-5 sm:p-6 bg-[#F8FBFF] border-t lg:border-t-0 lg:border-l border-[#DBEAFE] space-y-4 animate-in fade-in duration-200">
+          <div className="lg:col-span-4 p-5 sm:p-6 bg-[#F8FBFF] border-t lg:border-t-0 lg:border-l border-[#DBEAFE] flex flex-col gap-4 animate-in fade-in duration-200">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[10px] uppercase font-bold text-[#1765F5] tracking-wider">
@@ -441,7 +539,7 @@ export function IndonesiaBeneficiaryMap({
 
             {/* 1. LAYER: PROGRAM */}
             {activeLayer === "PROGRAM" && (
-              <div className="space-y-3.5">
+              <div className="flex-1 flex flex-col gap-3.5">
                 {activeProvinceInfo.hasPrograms ? (
                   <>
                     {/* Target vs Realisasi Beneficiaries Box */}
@@ -475,75 +573,117 @@ export function IndonesiaBeneficiaryMap({
                     </div>
 
                     {/* Program List in Region */}
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#0A2558]">
-                          Program Berjalan ({activeProvinceInfo.programsCount})
-                        </span>
-                      </div>
+                    {(() => {
+                      const focusOptions = Array.from(
+                        new Set(
+                          activeProvinceInfo.programsList
+                            .map((p) => p.focusArea)
+                            .filter((fa): fa is string => Boolean(fa))
+                        )
+                      );
+                      const filteredPrograms =
+                        panelFocusFilter === "ALL"
+                          ? activeProvinceInfo.programsList
+                          : activeProvinceInfo.programsList.filter(
+                              (p) => p.focusArea === panelFocusFilter
+                            );
+                      const safePage = Math.min(
+                        panelPage,
+                        Math.max(1, Math.ceil(filteredPrograms.length / PANEL_ITEMS_PER_PAGE))
+                      );
+                      const pagedPrograms = filteredPrograms.slice(
+                        (safePage - 1) * PANEL_ITEMS_PER_PAGE,
+                        safePage * PANEL_ITEMS_PER_PAGE
+                      );
 
-                      <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1 text-xs">
-                        {activeProvinceInfo.programsList.map((prog) => (
-                          <div
-                            key={prog.id}
-                            className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2.5"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="font-bold text-[#0A2558] text-xs line-clamp-2 leading-snug">
-                                {prog.title}
-                              </span>
-                              <Badge
-                                variant={
-                                  prog.status === "COMPLETED"
-                                    ? "blue"
-                                    : prog.status === "IN_PROGRESS"
-                                    ? "emerald"
-                                    : "amber"
-                                }
-                                size="sm"
-                                hasDot
-                              >
-                                {prog.status === "COMPLETED"
-                                  ? "Selesai"
-                                  : prog.status === "IN_PROGRESS"
-                                  ? "Berjalan"
-                                  : "Persiapan"}
-                              </Badge>
-                            </div>
-
-                            <div className="pt-2 border-t border-[#EDF6FF] grid grid-cols-2 gap-2 text-xs">
-                              <div>
-                                <span className="text-slate-500 block text-[10px] font-medium uppercase tracking-wider">
-                                  Mitra Pelaksana
-                                </span>
-                                <span className="font-semibold text-[#0A2558] line-clamp-1 block mt-0.5">
-                                  {prog.partnerName || "Mitra CSR"}
-                                </span>
-                              </div>
-                              <div className="text-right">
-                                <span className="text-slate-500 block text-[10px] font-medium uppercase tracking-wider">
-                                  Pagu Komitmen
-                                </span>
-                                <span className="font-extrabold text-[#047857] block mt-0.5">
-                                  {formatRupiah(prog.budget)}
-                                </span>
-                              </div>
-                            </div>
-
-                            {onNavigateToProgramDetail && (
-                              <button
-                                type="button"
-                                onClick={() => onNavigateToProgramDetail(prog)}
-                                className="w-full mt-1 py-1.5 px-3 rounded-xl bg-[#EDF6FF] hover:bg-[#1765F5] hover:text-white border border-[#CBE7FD] text-[11px] font-semibold text-[#0A2558] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                              >
-                                <span>Lihat Rincian Program</span>
-                                <ChevronRight className="w-3.5 h-3.5" />
-                              </button>
-                            )}
+                      return (
+                        <div className="flex-1 flex flex-col gap-2.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-[#0A2558]">
+                              Program Berjalan ({filteredPrograms.length})
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    </div>
+
+                          {renderFocusFilterSelect(focusOptions)}
+
+                          {pagedPrograms.length === 0 ? (
+                            <p className="text-xs text-slate-500 py-4 text-center bg-white rounded-2xl border border-[#DBEAFE]">
+                              Tidak ada program pada fokus area ini.
+                            </p>
+                          ) : (
+                            <div className="space-y-2.5 text-xs flex-1">
+                              {pagedPrograms.map((prog) => (
+                                <div
+                                  key={prog.id}
+                                  className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2.5"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <span className="font-bold text-[#0A2558] text-xs line-clamp-2 leading-snug">
+                                      {prog.title}
+                                    </span>
+                                    <Badge
+                                      variant={
+                                        prog.status === "COMPLETED"
+                                          ? "blue"
+                                          : prog.status === "IN_PROGRESS"
+                                          ? "emerald"
+                                          : "amber"
+                                      }
+                                      size="sm"
+                                      hasDot
+                                    >
+                                      {prog.status === "COMPLETED"
+                                        ? "Selesai"
+                                        : prog.status === "IN_PROGRESS"
+                                        ? "Berjalan"
+                                        : "Persiapan"}
+                                    </Badge>
+                                  </div>
+
+                                  {prog.focusArea && (
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      {renderFocusBadge(prog.focusArea)}
+                                    </div>
+                                  )}
+
+                                  <div className="pt-2 border-t border-[#EDF6FF] grid grid-cols-2 gap-2 text-xs">
+                                    <div>
+                                      <span className="text-slate-500 block text-[10px] font-medium uppercase tracking-wider">
+                                        Mitra Pelaksana
+                                      </span>
+                                      <span className="font-semibold text-[#0A2558] line-clamp-1 block mt-0.5">
+                                        {prog.partnerName || "Mitra CSR"}
+                                      </span>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="text-slate-500 block text-[10px] font-medium uppercase tracking-wider">
+                                        Pagu Komitmen
+                                      </span>
+                                      <span className="font-extrabold text-[#047857] block mt-0.5">
+                                        {formatRupiah(prog.budget)}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {onNavigateToProgramDetail && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onNavigateToProgramDetail(prog)}
+                                      className="w-full mt-1 py-1.5 px-3 rounded-xl bg-[#EDF6FF] hover:bg-[#1765F5] hover:text-white border border-[#CBE7FD] text-[11px] font-semibold text-[#0A2558] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                                    >
+                                      <span>Lihat Rincian Program</span>
+                                      <ChevronRight className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {renderPanelPagination(filteredPrograms.length)}
+                        </div>
+                      );
+                    })()}
                   </>
                 ) : (
                   <div className="p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs text-center space-y-3">
@@ -578,67 +718,98 @@ export function IndonesiaBeneficiaryMap({
 
             {/* 2. LAYER: OPPORTUNITY */}
             {activeLayer === "OPPORTUNITY" && (
-              <div className="space-y-3.5">
-                {activeProvinceInfo.opportunities.length > 0 ? (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#0A2558]">
-                        Peluang Terbuka ({activeProvinceInfo.opportunities.length})
-                      </span>
-                    </div>
+              <div className="flex-1 flex flex-col gap-3.5">
+                {activeProvinceInfo.opportunities.length > 0 ? (() => {
+                  const focusOptions = Array.from(
+                    new Set(
+                          activeProvinceInfo.opportunities
+                            .map((o) => o.focusArea)
+                            .filter((fa): fa is NonNullable<typeof fa> => Boolean(fa))
+                    )
+                  );
+                  const filteredOpps =
+                    panelFocusFilter === "ALL"
+                      ? activeProvinceInfo.opportunities
+                      : activeProvinceInfo.opportunities.filter(
+                          (o) => o.focusArea === panelFocusFilter
+                        );
+                  const safePage = Math.min(
+                    panelPage,
+                    Math.max(1, Math.ceil(filteredOpps.length / PANEL_ITEMS_PER_PAGE))
+                  );
+                  const pagedOpps = filteredOpps.slice(
+                    (safePage - 1) * PANEL_ITEMS_PER_PAGE,
+                    safePage * PANEL_ITEMS_PER_PAGE
+                  );
 
-                    <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs">
-                      {activeProvinceInfo.opportunities.map((opp) => (
-                        <div
-                          key={opp.id}
-                          className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2.5"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="font-bold text-[#0A2558] text-xs line-clamp-2 leading-snug">
-                              {opp.title}
-                            </span>
-                            <Badge variant="blue" size="sm" hasDot>
-                              Buka
-                            </Badge>
-                          </div>
+                  return (
+                    <div className="flex-1 flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#0A2558]">
+                          Peluang Terbuka ({filteredOpps.length})
+                        </span>
+                      </div>
 
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-700">
-                              {opp.focusArea.replace(/_/g, " ")}
-                            </span>
-                            {opp.stats && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#EDF6FF] border border-[#CBE7FD] text-[11px] font-semibold text-[#1765F5]">
-                                {opp.stats.proposalsCount} Proposal Masuk
-                              </span>
-                            )}
-                          </div>
+                      {renderFocusFilterSelect(focusOptions)}
 
-                          {opp.estimatedBudget && (
-                            <div className="pt-2 border-t border-[#EDF6FF] flex items-center justify-between text-xs">
-                              <span className="text-slate-500 text-[10px] font-medium uppercase tracking-wider">
-                                Pagu Estimasi
-                              </span>
-                              <span className="font-extrabold text-[#047857]">
-                                {formatRupiah(opp.estimatedBudget)}
-                              </span>
-                            </div>
-                          )}
-
-                          {onNavigateToOpportunityDetail && (
-                            <button
-                              type="button"
-                              onClick={() => onNavigateToOpportunityDetail(opp)}
-                              className="w-full mt-1 py-1.5 px-3 rounded-xl bg-[#EDF6FF] hover:bg-[#1765F5] hover:text-white border border-[#CBE7FD] text-[11px] font-semibold text-[#0A2558] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                      {pagedOpps.length === 0 ? (
+                        <p className="text-xs text-slate-500 py-4 text-center bg-white rounded-2xl border border-[#DBEAFE]">
+                          Tidak ada peluang pada fokus area ini.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5 text-xs flex-1">
+                          {pagedOpps.map((opp) => (
+                            <div
+                              key={opp.id}
+                              className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2.5"
                             >
-                              <span>Lihat Detail Peluang</span>
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-bold text-[#0A2558] text-xs line-clamp-2 leading-snug">
+                                  {opp.title}
+                                </span>
+                                <Badge variant="blue" size="sm" hasDot>
+                                  Buka
+                                </Badge>
+                              </div>
 
-                    {onOpenCreateOpportunity && (
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {renderFocusBadge(opp.focusArea)}
+                                {opp.stats && (
+                                  <span className="px-2 py-0.5 rounded-md bg-[#EDF6FF] border border-[#CBE7FD] text-[11px] font-semibold text-[#1765F5]">
+                                    {opp.stats.proposalsCount} Proposal Masuk
+                                  </span>
+                                )}
+                              </div>
+
+                              {opp.estimatedBudget && (
+                                <div className="pt-2 border-t border-[#EDF6FF] flex items-center justify-between text-xs">
+                                  <span className="text-slate-500 text-[10px] font-medium uppercase tracking-wider">
+                                    Pagu Estimasi
+                                  </span>
+                                  <span className="font-extrabold text-[#047857]">
+                                    {formatRupiah(opp.estimatedBudget)}
+                                  </span>
+                                </div>
+                              )}
+
+                              {onNavigateToOpportunityDetail && (
+                                <button
+                                  type="button"
+                                  onClick={() => onNavigateToOpportunityDetail(opp)}
+                                  className="w-full mt-1 py-1.5 px-3 rounded-xl bg-[#EDF6FF] hover:bg-[#1765F5] hover:text-white border border-[#CBE7FD] text-[11px] font-semibold text-[#0A2558] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                                >
+                                  <span>Lihat Detail Peluang</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {renderPanelPagination(filteredOpps.length)}
+
+                      {onOpenCreateOpportunity && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -649,8 +820,9 @@ export function IndonesiaBeneficiaryMap({
                         Tambah Peluang Baru di {activeProvinceInfo.province}
                       </Button>
                     )}
-                  </div>
-                ) : (
+                    </div>
+                  );
+                })() : (
                   <div className="p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs text-center space-y-3">
                     <div className="w-10 h-10 rounded-xl bg-[#EDF6FF] border border-[#CBE7FD] flex items-center justify-center mx-auto text-[#1765F5]">
                       <Compass className="w-5 h-5" />
@@ -683,49 +855,89 @@ export function IndonesiaBeneficiaryMap({
 
             {/* 3. LAYER: PARTNER */}
             {activeLayer === "PARTNER" && (
-              <div className="space-y-3.5">
-                {activeProvinceInfo.partners.length > 0 ? (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#0A2558]">
-                        Mitra Terverifikasi ({activeProvinceInfo.partners.length})
-                      </span>
-                    </div>
+              <div className="flex-1 flex flex-col gap-3.5">
+                {activeProvinceInfo.partners.length > 0 ? (() => {
+                  const focusOptions = Array.from(
+                    new Set(
+                      activeProvinceInfo.partners
+                        .map((pt) => pt.focusArea)
+                        .filter((fa): fa is PartnerItem["focusArea"] => Boolean(fa))
+                    )
+                  );
+                  const filteredPartners =
+                    panelFocusFilter === "ALL"
+                      ? activeProvinceInfo.partners
+                      : activeProvinceInfo.partners.filter(
+                          (pt) => pt.focusArea === panelFocusFilter
+                        );
+                  const safePage = Math.min(
+                    panelPage,
+                    Math.max(1, Math.ceil(filteredPartners.length / PANEL_ITEMS_PER_PAGE))
+                  );
+                  const pagedPartners = filteredPartners.slice(
+                    (safePage - 1) * PANEL_ITEMS_PER_PAGE,
+                    safePage * PANEL_ITEMS_PER_PAGE
+                  );
 
-                    <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs">
-                      {activeProvinceInfo.partners.map((pt) => (
-                        <div
-                          key={pt.id}
-                          className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="font-bold text-[#0A2558] text-xs line-clamp-1">
-                              {pt.name}
-                            </span>
-                            <Badge variant="emerald" size="sm" hasDot>
-                              Terverifikasi
-                            </Badge>
-                          </div>
+                  return (
+                    <div className="flex-1 flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#0A2558]">
+                          Mitra Terverifikasi ({filteredPartners.length})
+                        </span>
+                      </div>
 
-                          {pt.tagline && (
-                            <p className="text-[11px] text-slate-600 line-clamp-2 italic">
-                              "{pt.tagline}"
-                            </p>
-                          )}
+                      {renderFocusFilterSelect(focusOptions)}
 
-                          <div className="pt-2 border-t border-[#EDF6FF] flex items-center justify-between text-xs text-slate-600">
-                            <span className="font-medium text-slate-700">{pt.city || activeProvinceInfo.province}</span>
-                            {pt.organizationType && (
-                              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-600">
-                                {pt.organizationType}
-                              </span>
-                            )}
-                          </div>
+                      {pagedPartners.length === 0 ? (
+                        <p className="text-xs text-slate-500 py-4 text-center bg-white rounded-2xl border border-[#DBEAFE]">
+                          Tidak ada mitra pada fokus area ini.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5 text-xs flex-1">
+                          {pagedPartners.map((pt) => (
+                            <div
+                              key={pt.id}
+                              className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs hover:border-[#93C5FD] transition-all space-y-2"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-bold text-[#0A2558] text-xs line-clamp-1">
+                                  {pt.name}
+                                </span>
+                                <Badge variant="emerald" size="sm" hasDot>
+                                  Terverifikasi
+                                </Badge>
+                              </div>
+
+                              {pt.focusArea && (
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {renderFocusBadge(pt.focusArea)}
+                                </div>
+                              )}
+
+                              {pt.tagline && (
+                                <p className="text-[11px] text-slate-600 line-clamp-2 italic">
+                                  "{pt.tagline}"
+                                </p>
+                              )}
+
+                              <div className="pt-2 border-t border-[#EDF6FF] flex items-center justify-between text-xs text-slate-600">
+                                <span className="font-medium text-slate-700">{pt.city || activeProvinceInfo.province}</span>
+                                {pt.organizationType && (
+                                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-600">
+                                    {pt.organizationType}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      )}
+
+                      {renderPanelPagination(filteredPartners.length)}
                     </div>
-                  </div>
-                ) : (
+                  );
+                })() : (
                   <div className="p-5 rounded-2xl bg-white border border-[#DBEAFE] shadow-2xs text-center space-y-3">
                     <div className="w-10 h-10 rounded-xl bg-[#EDF6FF] border border-[#CBE7FD] flex items-center justify-center mx-auto text-[#1765F5]">
                       <Building2 className="w-5 h-5" />
