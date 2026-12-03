@@ -151,6 +151,8 @@ export function EditCompanyProfilePageView({
   const [linkedinUrl, setLinkedinUrl] = useState(company?.linkedinUrl || "");
   const [logoUrl, setLogoUrl] = useState(company?.logoUrl || "");
   const [coverUrl, setCoverUrl] = useState(company?.coverUrl || "");
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [nibNumber, setNibNumber] = useState(company?.nibNumber || "");
   const [npwpNumber, setNpwpNumber] = useState(company?.npwpNumber || "");
   const [sustainabilityReportUrl, setSustainabilityReportUrl] = useState(company?.sustainabilityReportUrl || "");
@@ -281,12 +283,21 @@ export function EditCompanyProfilePageView({
       return;
     }
 
+    const objectUrl = URL.createObjectURL(file);
+    setLogoPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
     setIsUploadingLogo(true);
     setErrorMessage(null);
     try {
       const url = await uploadFile(file, "logos");
       setLogoUrl(url);
     } catch (err: any) {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setErrorMessage(err.message || "Gagal mengunggah logo.");
     } finally {
       setIsUploadingLogo(false);
@@ -308,12 +319,21 @@ export function EditCompanyProfilePageView({
       return;
     }
 
+    const objectUrl = URL.createObjectURL(file);
+    setCoverPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
     setIsUploadingCover(true);
     setErrorMessage(null);
     try {
       const url = await uploadFile(file, "covers");
       setCoverUrl(url);
     } catch (err: any) {
+      setCoverPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setErrorMessage(err.message || "Gagal mengunggah foto sampul.");
     } finally {
       setIsUploadingCover(false);
@@ -865,9 +885,10 @@ export function EditCompanyProfilePageView({
               {/* Logo Preview (Circular) */}
               <div className="relative group shrink-0">
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-blue-50 flex items-center justify-center overflow-hidden p-2 shadow-xs">
-                  {logoUrl ? (
+                  {logoPreviewUrl || logoUrl ? (
                     <img
-                      src={logoUrl}
+                      key={logoPreviewUrl || logoUrl}
+                      src={logoPreviewUrl || logoUrl}
                       alt="Logo Perusahaan"
                       className="w-full h-full object-contain rounded-full"
                     />
@@ -909,10 +930,16 @@ export function EditCompanyProfilePageView({
                     {logoUrl ? "Ganti Logo" : "Unggah Logo"}
                   </Button>
 
-                  {logoUrl && (
+                  {(logoPreviewUrl || logoUrl) && (
                     <button
                       type="button"
-                      onClick={() => setLogoUrl("")}
+                      onClick={() => {
+                        setLogoUrl("");
+                        setLogoPreviewUrl((prev) => {
+                          if (prev) URL.revokeObjectURL(prev);
+                          return null;
+                        });
+                      }}
                       className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -945,8 +972,8 @@ export function EditCompanyProfilePageView({
               className="hidden"
             />
 
-            {/* Cover Preview Box (16:5 ratio) */}
-            <div className="relative w-full h-44 sm:h-56 rounded-2xl border border-[#D9E8F9] overflow-hidden bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex items-center justify-center">
+            {/* Cover Preview Box (1920 x 480 / 4:1 ratio) */}
+            <div className="relative w-full aspect-[4/1] rounded-2xl border border-[#D9E8F9] overflow-hidden bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex items-center justify-center">
               {/* Subtle watermark grid */}
               <div
                 aria-hidden="true"
@@ -957,11 +984,12 @@ export function EditCompanyProfilePageView({
                 }}
               />
 
-              {coverUrl ? (
+              {coverPreviewUrl || coverUrl ? (
                 <img
-                  src={coverUrl}
+                  key={coverPreviewUrl || coverUrl}
+                  src={coverPreviewUrl || coverUrl}
                   alt="Cover Banner"
-                  className="w-full h-full object-cover opacity-90 relative z-10"
+                  className="w-full h-full object-cover object-center relative z-10"
                 />
               ) : (
                 <div className="text-center text-blue-100 p-6 relative z-10">
@@ -991,13 +1019,19 @@ export function EditCompanyProfilePageView({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-[#0A2558] backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-[#D9E8F9]"
                 >
                   <Camera className="w-3.5 h-3.5 text-[#1067A9]" />
-                  <span>{coverUrl ? "Ganti Foto Sampul" : "Unggah Sampul"}</span>
+                  <span>{coverPreviewUrl || coverUrl ? "Ganti Foto Sampul" : "Unggah Sampul"}</span>
                 </button>
 
-                {coverUrl && (
+                {(coverPreviewUrl || coverUrl) && (
                   <button
                     type="button"
-                    onClick={() => setCoverUrl("")}
+                    onClick={() => {
+                      setCoverUrl("");
+                      setCoverPreviewUrl((prev) => {
+                        if (prev) URL.revokeObjectURL(prev);
+                        return null;
+                      });
+                    }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white text-rose-600 backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-rose-200"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

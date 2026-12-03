@@ -25,6 +25,7 @@ import {
   OpportunityItem,
 } from "../types";
 import { FOCUS_AREA_CONFIG, formatDate } from "../helpers";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 
 interface CompanyInvitationsTabProps {
   invitations: CompanyOpportunityInvitationItem[];
@@ -167,54 +168,82 @@ export function CompanyInvitationsTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Ringkasan Status Undangan */}
+      {/* 1. Ringkasan Status Undangan (Gradasi Biru KPI SIPENA) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-[#1765F5] flex flex-col justify-between shadow-2xs">
-          <span className="text-xs font-semibold text-slate-600">
-            Menunggu Respons
-          </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] my-1.5">
-            {stats.invited}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Menunggu Respons
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Clock} className="w-4 h-4 text-amber-300" />
+            </div>
           </div>
-          <span className="text-xs text-slate-500">
-            Undangan aktif dikirim
-          </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {stats.invited}
+            </div>
+            <span className="text-xs text-blue-100/90 block truncate">
+              Undangan aktif dikirim
+            </span>
+          </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-[#159B75] flex flex-col justify-between shadow-2xs">
-          <span className="text-xs font-semibold text-slate-600">
-            Diterima
-          </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-[#159B75] my-1.5">
-            {stats.accepted}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Diterima
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={CheckCircle2} className="w-4 h-4 text-emerald-300" />
+            </div>
           </div>
-          <span className="text-xs text-slate-500">
-            Siap mengajukan proposal
-          </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {stats.accepted}
+            </div>
+            <span className="text-xs text-blue-100/90 block truncate">
+              Siap mengajukan proposal
+            </span>
+          </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-slate-400 flex flex-col justify-between shadow-2xs">
-          <span className="text-xs font-semibold text-slate-600">
-            Ditolak
-          </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-700 my-1.5">
-            {stats.declined}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Ditolak
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={XCircle} className="w-4 h-4 text-slate-200" />
+            </div>
           </div>
-          <span className="text-xs text-slate-500">
-            Mitra berhalangan hadir
-          </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {stats.declined}
+            </div>
+            <span className="text-xs text-blue-100/90 block truncate">
+              Mitra berhalangan hadir
+            </span>
+          </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#DBEAFE] border-l-4 border-l-rose-500 flex flex-col justify-between shadow-2xs">
-          <span className="text-xs font-semibold text-slate-600">
-            Overdue
-          </span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-rose-600 my-1.5">
-            {stats.overdue}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
+              Overdue
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={AlertCircle} className="w-4 h-4 text-rose-300" />
+            </div>
           </div>
-          <span className="text-xs text-slate-500">
-            Melewati batas respons
-          </span>
+          <div className="space-y-1">
+            <div className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+              {stats.overdue}
+            </div>
+            <span className="text-xs text-blue-100/90 block truncate">
+              Melewati batas respons
+            </span>
+          </div>
         </div>
       </div>
 
@@ -273,7 +302,7 @@ export function CompanyInvitationsTab({
           </button>
         </div>
 
-        {/* Filter Status Chips (Minimum tap target >= 44px height) */}
+        {/* Filter Status Chips (Seragam dengan tab halaman lain) */}
         <div
           role="group"
           aria-label="Filter status undangan"
@@ -293,18 +322,18 @@ export function CompanyInvitationsTab({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setStatusFilter(st.id)}
-                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${
                   isSelected
-                    ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-2xs"
-                    : "bg-white border border-[#DBEAFE] hover:bg-[#F4F9FF] text-[#0A2558]"
+                    ? "bg-[#10519B] text-white font-bold shadow-xs"
+                    : "bg-[#F8FBFF] border border-[#DBEAFE] hover:bg-[#EDF6FF] text-slate-600 hover:text-[#0A2558]"
                 }`}
               >
                 <span>{st.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold ${
+                  className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-bold tabular-nums inline-flex items-center justify-center ${
                     isSelected
                       ? "bg-white/20 text-white"
-                      : "bg-[#EDF6FF] text-[#0A2558]"
+                      : "bg-[#EDF6FF] text-[#10519B]"
                   }`}
                 >
                   {st.count}

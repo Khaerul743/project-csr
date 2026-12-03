@@ -454,16 +454,16 @@ export function CompanyFullProfileView({
 
       {/* Main Header Card */}
       <div className="bg-white rounded-3xl border border-[#DCE5F0] shadow-2xs overflow-hidden">
-        {/* Cover Banner */}
-        <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-[#102C59] via-[#1769B2] to-[#102C59] overflow-hidden">
+        {/* Cover Banner (Strict 1920 x 480 / 4:1 aspect ratio) */}
+        <div className="relative aspect-[4/1] w-full bg-gradient-to-r from-[#102C59] via-[#1769B2] to-[#102C59] overflow-hidden">
           {c.coverUrl ? (
             <>
               <img
                 src={c.coverUrl}
                 alt={c.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center block"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#102C59]/80 via-slate-900/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#102C59]/60 via-transparent to-transparent pointer-events-none" />
             </>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-blue-100/70 p-6 text-center">
@@ -496,7 +496,7 @@ export function CompanyFullProfileView({
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-12 sm:-mt-16 mb-4">
             <div className="relative group">
               <div
-                className={`w-24 h-24 sm:w-32 sm:h-32 rounded-3xl border-4 border-white shadow-xl overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl ${
+                className={`w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white shadow-xl overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl ${
                   c.logoUrl ? "bg-white" : "bg-gradient-to-br from-[#102C59] to-[#1769B2] text-white"
                 }`}
               >
@@ -504,7 +504,7 @@ export function CompanyFullProfileView({
                   <img
                     src={c.logoUrl}
                     alt={c.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain p-1.5"
                   />
                 ) : (
                   c.name?.substring(0, 2).toUpperCase() || "CP"

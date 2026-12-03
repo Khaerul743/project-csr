@@ -432,16 +432,16 @@ export function PartnerFullProfileView({
 
       {/* Main Header Card */}
       <div className="bg-white rounded-3xl border border-[#DBEAFE] shadow-2xs overflow-hidden">
-        {/* Cover Banner with elegant SIPENA navy gradient overlay */}
-        <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-[#0A2558] via-[#10519B] to-[#0A2558] overflow-hidden">
+        {/* Cover Banner with strict 1920 x 480 / 4:1 aspect ratio */}
+        <div className="relative aspect-[4/1] w-full bg-gradient-to-r from-[#0A2558] via-[#10519B] to-[#0A2558] overflow-hidden">
           {p.coverUrl ? (
             <>
               <img
                 src={p.coverUrl}
                 alt={p.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center block"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A2558]/80 via-slate-900/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A2558]/60 via-transparent to-transparent pointer-events-none" />
             </>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-slate-300/80 p-6 text-center">
@@ -473,7 +473,7 @@ export function PartnerFullProfileView({
           {/* Avatar / Logo (Overlapping Banner) */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-12 sm:-mt-16 mb-4">
             <div className="relative group">
-              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-white shadow-xl overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl border-4 border-white">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-white shadow-xl overflow-hidden shrink-0 flex items-center justify-center font-black text-2xl sm:text-3xl border-4 border-white">
                 <PartnerAvatar logoUrl={p.logoUrl} name={p.name} />
               </div>
               {isOwner && (

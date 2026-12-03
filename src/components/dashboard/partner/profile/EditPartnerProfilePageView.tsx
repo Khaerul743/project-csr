@@ -170,6 +170,8 @@ export function EditPartnerProfilePageView({
 
   const [logoUrl, setLogoUrl] = useState(partner?.logoUrl || "");
   const [coverUrl, setCoverUrl] = useState(partner?.coverUrl || "");
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
   const [legalNumber, setLegalNumber] = useState(partner?.legalNumber || "");
   const [npwpNumber, setNpwpNumber] = useState(partner?.npwpNumber || "");
   const [portfolioDocUrl, setPortfolioDocUrl] = useState(partner?.portfolioDocUrl || "");
@@ -312,12 +314,21 @@ export function EditPartnerProfilePageView({
       return;
     }
 
+    const objectUrl = URL.createObjectURL(file);
+    setLogoPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
     setIsUploadingLogo(true);
     setErrorMessage(null);
     try {
       const url = await uploadFile(file, "partner-logos");
       setLogoUrl(url);
     } catch (err: any) {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setErrorMessage(err.message || "Gagal mengunggah logo.");
     } finally {
       setIsUploadingLogo(false);
@@ -340,12 +351,21 @@ export function EditPartnerProfilePageView({
       return;
     }
 
+    const objectUrl = URL.createObjectURL(file);
+    setCoverPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
     setIsUploadingCover(true);
     setErrorMessage(null);
     try {
       const url = await uploadFile(file, "partner-covers");
       setCoverUrl(url);
     } catch (err: any) {
+      setCoverPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setErrorMessage(err.message || "Gagal mengunggah foto sampul.");
     } finally {
       setIsUploadingCover(false);
@@ -1066,10 +1086,11 @@ export function EditPartnerProfilePageView({
                   Logo Resmi Lembaga
                 </label>
                 <div className="flex flex-col sm:flex-row items-center gap-5 p-4 bg-slate-50/70 rounded-2xl border border-slate-200">
-                  <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
-                    {logoUrl ? (
+                  <div className="w-24 h-24 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                    {logoPreviewUrl || logoUrl ? (
                       <img
-                        src={logoUrl}
+                        key={logoPreviewUrl || logoUrl}
+                        src={logoPreviewUrl || logoUrl}
                         alt="Logo Lembaga"
                         className="w-full h-full object-contain p-2"
                       />
@@ -1101,10 +1122,16 @@ export function EditPartnerProfilePageView({
                       >
                         {isUploadingLogo ? "Mengunggah..." : logoUrl ? "Ganti Logo" : "Unggah Logo"}
                       </Button>
-                      {logoUrl && (
+                      {(logoPreviewUrl || logoUrl) && (
                         <button
                           type="button"
-                          onClick={() => setLogoUrl("")}
+                          onClick={() => {
+                            setLogoUrl("");
+                            setLogoPreviewUrl((prev) => {
+                              if (prev) URL.revokeObjectURL(prev);
+                              return null;
+                            });
+                          }}
                           className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         >
                           Hapus
@@ -1121,12 +1148,13 @@ export function EditPartnerProfilePageView({
                   Foto Sampul / Banner Lapangan
                 </label>
                 <div className="space-y-3">
-                  <div className="h-44 sm:h-52 w-full rounded-2xl bg-slate-900 overflow-hidden relative border border-slate-200">
-                    {coverUrl ? (
+                  <div className="aspect-[4/1] w-full rounded-2xl bg-slate-900 overflow-hidden relative border border-slate-200">
+                    {coverPreviewUrl || coverUrl ? (
                       <img
-                        src={coverUrl}
+                        key={coverPreviewUrl || coverUrl}
+                        src={coverPreviewUrl || coverUrl}
                         alt="Foto Sampul"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-center"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-r from-[#181343] via-[#1F195A] to-[#0A4D3C] flex flex-col items-center justify-center text-white/50 p-4 text-center">
@@ -1153,12 +1181,18 @@ export function EditPartnerProfilePageView({
                         }
                         className="bg-[#181343] hover:bg-[#25205c] text-white text-xs font-bold"
                       >
-                        {isUploadingCover ? "Mengunggah..." : coverUrl ? "Ganti Sampul" : "Unggah Sampul"}
+                        {isUploadingCover ? "Mengunggah..." : coverPreviewUrl || coverUrl ? "Ganti Sampul" : "Unggah Sampul"}
                       </Button>
-                      {coverUrl && (
+                      {(coverPreviewUrl || coverUrl) && (
                         <button
                           type="button"
-                          onClick={() => setCoverUrl("")}
+                          onClick={() => {
+                            setCoverUrl("");
+                            setCoverPreviewUrl((prev) => {
+                              if (prev) URL.revokeObjectURL(prev);
+                              return null;
+                            });
+                          }}
                           className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         >
                           Hapus
