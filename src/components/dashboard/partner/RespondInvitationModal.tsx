@@ -261,15 +261,11 @@ ${partner}`;
 
           <Button
             type="button"
-            variant={isAccept ? "primary" : "danger"}
+            variant={isAccept ? "primary" : "destructive-solid"}
             size="sm"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className={`text-xs font-bold rounded-xl px-5 py-2.5 flex items-center gap-2 cursor-pointer shadow-xs ${
-              isAccept
-                ? "bg-[#10519B] hover:bg-[#0C3D75] text-white"
-                : "bg-rose-600 hover:bg-rose-700 text-white"
-            }`}
+            className="text-xs font-bold rounded-xl px-5 py-2.5 flex items-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting ? (
               <span>Mengirim...</span>

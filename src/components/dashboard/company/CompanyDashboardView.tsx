@@ -1939,6 +1939,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         onRetry={fetchCompanyInvitations}
                         onNavigateToPartners={() => setActiveMenu("partners")}
                         onNavigateToProposals={() => setActiveMenu("proposals")}
+                        canManage={!isManagement}
                         onReinvitePartner={(inv) => {
                           const existingPartner = partners.find(
                             (p) => p.id === inv.partnerId

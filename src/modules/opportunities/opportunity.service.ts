@@ -435,6 +435,82 @@ export class OpportunityService {
     return this.opportunityRepository.findInvitationsByCompany(companyId);
   }
 
+  async updateCompanyInvitation(
+    invitationId: string,
+    companyId: string | null,
+    dto: { message?: string | null; responseDeadline?: string | null }
+  ): Promise<OpportunityInvitation> {
+    if (!companyId) {
+      throw new BadRequestError("Akun Anda tidak terhubung dengan perusahaan manapun");
+    }
+
+    const invitation = await this.opportunityRepository.findInvitationById(invitationId);
+    if (!invitation) {
+      throw new NotFoundError("Undangan tidak ditemukan");
+    }
+
+    if (invitation.companyId !== companyId) {
+      throw new ForBiddenError("Undangan ini bukan milik perusahaan Anda");
+    }
+
+    if (invitation.status === "ACCEPTED") {
+      throw new BadRequestError("Undangan yang sudah diterima mitra tidak dapat diubah");
+    }
+
+    if (invitation.status !== "INVITED") {
+      throw new BadRequestError(
+        "Undangan yang sudah ditolak atau melewati batas waktu hanya dapat dikirim ulang"
+      );
+    }
+
+    let nextDeadline: Date | null = invitation.responseDeadline;
+    if (dto.responseDeadline !== undefined) {
+      if (!dto.responseDeadline) {
+        nextDeadline = null;
+      } else {
+        const parsed = new Date(dto.responseDeadline);
+        if (isNaN(parsed.getTime())) {
+          throw new BadRequestError("Format batas waktu respons tidak valid");
+        }
+        nextDeadline = parsed;
+      }
+    }
+
+    const nextMessage =
+      dto.message !== undefined ? (dto.message ? dto.message.trim() : null) : invitation.message;
+
+    this.logger.info(`Updating invitation ${invitationId} for company ${companyId}`);
+    return this.opportunityRepository.updateInvitationDetails(invitationId, {
+      message: nextMessage,
+      responseDeadline: nextDeadline,
+    });
+  }
+
+  async withdrawCompanyInvitation(
+    invitationId: string,
+    companyId: string | null
+  ): Promise<void> {
+    if (!companyId) {
+      throw new BadRequestError("Akun Anda tidak terhubung dengan perusahaan manapun");
+    }
+
+    const invitation = await this.opportunityRepository.findInvitationById(invitationId);
+    if (!invitation) {
+      throw new NotFoundError("Undangan tidak ditemukan");
+    }
+
+    if (invitation.companyId !== companyId) {
+      throw new ForBiddenError("Undangan ini bukan milik perusahaan Anda");
+    }
+
+    if (invitation.status === "ACCEPTED") {
+      throw new BadRequestError("Undangan yang sudah diterima mitra tidak dapat ditarik");
+    }
+
+    this.logger.info(`Withdrawing invitation ${invitationId} for company ${companyId}`);
+    await this.opportunityRepository.deleteInvitation(invitationId);
+  }
+
   async getOpportunityInvitations(
     opportunityId: string,
     companyId: string | null

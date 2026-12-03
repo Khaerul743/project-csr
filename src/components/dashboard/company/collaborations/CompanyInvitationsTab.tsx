@@ -15,6 +15,9 @@ import {
   Mail,
   ArrowRight,
   UserCheck,
+  Pencil,
+  Undo2,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +39,7 @@ interface CompanyInvitationsTabProps {
   onNavigateToPartners: () => void;
   onNavigateToProposals: () => void;
   onReinvitePartner: (invitation: CompanyOpportunityInvitationItem) => void;
+  canManage?: boolean;
 }
 
 const INVITATION_STATUS_META: Record<
@@ -67,6 +71,16 @@ const INVITATION_STATUS_META: Record<
     Icon: AlertCircle,
   },
 };
+
+function toDateInputValue(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function PartnerAvatar({
   logoUrl,
@@ -119,12 +133,104 @@ export function CompanyInvitationsTab({
   onNavigateToPartners,
   onNavigateToProposals,
   onReinvitePartner,
+  canManage = true,
 }: CompanyInvitationsTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [opportunityFilter, setOpportunityFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedInvitationForMessage, setSelectedInvitationForMessage] =
     useState<CompanyOpportunityInvitationItem | null>(null);
+  const [editingInvitation, setEditingInvitation] =
+    useState<CompanyOpportunityInvitationItem | null>(null);
+  const [editDeadline, setEditDeadline] = useState("");
+  const [editMessage, setEditMessage] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [withdrawingInvitation, setWithdrawingInvitation] =
+    useState<CompanyOpportunityInvitationItem | null>(null);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  const openEditModal = (inv: CompanyOpportunityInvitationItem) => {
+    setEditingInvitation(inv);
+    setEditDeadline(toDateInputValue(inv.responseDeadline));
+    setEditMessage(inv.message || "");
+    setEditError(null);
+  };
+
+  const openWithdrawModal = (inv: CompanyOpportunityInvitationItem) => {
+    setWithdrawingInvitation(inv);
+    setWithdrawError(null);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingInvitation) return;
+    setIsSavingEdit(true);
+    setEditError(null);
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await fetch(
+        `/api/companies/current/invitations/${editingInvitation.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            message: editMessage.trim() || null,
+            responseDeadline: editDeadline ? `${editDeadline}T23:59:59` : null,
+          }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.message || "Gagal memperbarui undangan");
+      }
+      setEditingInvitation(null);
+      setActionNotice("Undangan kolaborasi berhasil diperbarui.");
+      onRetry();
+    } catch (err) {
+      setEditError(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat menyimpan."
+      );
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleConfirmWithdraw = async () => {
+    if (!withdrawingInvitation) return;
+    setIsWithdrawing(true);
+    setWithdrawError(null);
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await fetch(
+        `/api/companies/current/invitations/${withdrawingInvitation.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.message || "Gagal menarik undangan");
+      }
+      setWithdrawingInvitation(null);
+      setActionNotice("Undangan kolaborasi berhasil ditarik.");
+      onRetry();
+    } catch (err) {
+      setWithdrawError(
+        err instanceof Error ? err.message : "Terjadi kesalahan saat menarik undangan."
+      );
+    } finally {
+      setIsWithdrawing(false);
+    }
+  };
 
   const stats = useMemo(() => {
     return {
@@ -168,6 +274,25 @@ export function CompanyInvitationsTab({
 
   return (
     <div className="space-y-6">
+      {actionNotice && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{actionNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActionNotice(null)}
+            className="text-emerald-700 hover:text-emerald-900 font-bold cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* 1. Ringkasan Status Undangan (Gradasi Biru KPI SIPENA) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 w-full">
         <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
@@ -549,16 +674,29 @@ export function CompanyInvitationsTab({
                     )}
 
                     {canReinvite ? (
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        onClick={() => onReinvitePartner(inv)}
-                        leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                        className="min-h-[40px] text-xs font-bold rounded-xl cursor-pointer ml-auto shadow-sm shadow-[#10519B]/20"
-                      >
-                        Undang Ulang
-                      </Button>
+                      <div className="flex items-center gap-2 ml-auto">
+                        {canManage && (
+                          <button
+                            type="button"
+                            onClick={() => openWithdrawModal(inv)}
+                            title="Tarik undangan"
+                            className="inline-flex items-center gap-1 min-h-[40px] px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                          >
+                            <Undo2 aria-hidden="true" className="w-3.5 h-3.5" />
+                            <span>Tarik</span>
+                          </button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          onClick={() => onReinvitePartner(inv)}
+                          leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                          className="min-h-[40px] text-xs font-bold rounded-xl cursor-pointer shadow-sm shadow-[#10519B]/20"
+                        >
+                          Undang Ulang
+                        </Button>
+                      </div>
                     ) : inv.status === "ACCEPTED" ? (
                       <Button
                         type="button"
@@ -570,6 +708,25 @@ export function CompanyInvitationsTab({
                       >
                         Cek Proposal
                       </Button>
+                    ) : canManage ? (
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(inv)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#EDF6FF] text-xs font-semibold text-[#10519B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1765F5]"
+                        >
+                          <Pencil aria-hidden="true" className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openWithdrawModal(inv)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                        >
+                          <Undo2 aria-hidden="true" className="w-3.5 h-3.5" />
+                          <span>Tarik</span>
+                        </button>
+                      </div>
                     ) : (
                       <span className="text-xs font-medium text-amber-800 ml-auto">
                         Menunggu Mitra
@@ -595,7 +752,39 @@ export function CompanyInvitationsTab({
         }
         maxWidth="xl"
         footer={
-          <div className="flex items-center justify-end gap-2.5 w-full">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 w-full">
+            {selectedInvitationForMessage &&
+              canManage &&
+              selectedInvitationForMessage.status === "INVITED" && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      const target = selectedInvitationForMessage;
+                      setSelectedInvitationForMessage(null);
+                      openWithdrawModal(target);
+                    }}
+                    leftIcon={<Undo2 className="w-3.5 h-3.5" />}
+                    className="min-h-[44px] border-rose-200 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                  >
+                    Tarik Undangan
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={() => {
+                      const target = selectedInvitationForMessage;
+                      setSelectedInvitationForMessage(null);
+                      openEditModal(target);
+                    }}
+                    leftIcon={<Pencil className="w-3.5 h-3.5" />}
+                    className="min-h-[44px] text-white cursor-pointer shadow-xs"
+                  >
+                    Edit Undangan
+                  </Button>
+                </>
+              )}
             {selectedInvitationForMessage &&
               (selectedInvitationForMessage.status === "OVERDUE" ||
                 selectedInvitationForMessage.status === "DECLINED") && (
@@ -657,6 +846,191 @@ export function CompanyInvitationsTab({
 
             <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] text-xs sm:text-sm text-[#1A1C1D] whitespace-pre-line leading-relaxed max-h-[360px] overflow-y-auto">
               {selectedInvitationForMessage.message}
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Modal Edit Undangan Kolaborasi */}
+      <Modal
+        isOpen={!!editingInvitation}
+        onClose={() => {
+          if (!isSavingEdit) setEditingInvitation(null);
+        }}
+        title="Edit Undangan Kolaborasi"
+        description={
+          editingInvitation
+            ? `Perbarui batas respons atau pesan undangan untuk ${editingInvitation.partnerName || "Mitra"}`
+            : undefined
+        }
+        maxWidth="lg"
+      >
+        {editingInvitation && (
+          <form onSubmit={handleSaveEdit} className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-[#F8FBFF] border border-[#DBEAFE] text-xs space-y-1">
+              <div className="font-bold text-[#0A2558]">
+                {editingInvitation.partnerName || "Organisasi Mitra"}
+              </div>
+              <div className="text-slate-600">
+                Program:{" "}
+                <span className="font-semibold text-[#0A2558]">
+                  {editingInvitation.opportunityTitle || "Program CSR"}
+                </span>
+              </div>
+            </div>
+
+            {editError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2"
+              >
+                <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
+                <span>{editError}</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="edit-invitation-deadline"
+                className="block text-xs font-bold text-[#0A2558]"
+              >
+                Batas Waktu Respons (Opsional)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="edit-invitation-deadline"
+                  type="date"
+                  value={editDeadline}
+                  onChange={(e) => setEditDeadline(e.target.value)}
+                  className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#CBD5E1] bg-white text-xs sm:text-sm text-[#0A2558] focus-visible:outline-none focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15"
+                />
+                {editDeadline && (
+                  <button
+                    type="button"
+                    onClick={() => setEditDeadline("")}
+                    className="px-3 min-h-[42px] rounded-xl border border-[#CBD5E1] bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-600 cursor-pointer"
+                  >
+                    Hapus Batas
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="edit-invitation-message"
+                className="block text-xs font-bold text-[#0A2558]"
+              >
+                Pesan / Surat Undangan
+              </label>
+              <textarea
+                id="edit-invitation-message"
+                rows={7}
+                maxLength={3000}
+                value={editMessage}
+                onChange={(e) => setEditMessage(e.target.value)}
+                placeholder="Tuliskan pesan atau surat undangan kolaborasi untuk mitra..."
+                className="w-full p-3.5 rounded-xl border border-[#CBD5E1] bg-white text-xs sm:text-sm text-[#1A1C1D] leading-relaxed focus-visible:outline-none focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 resize-y"
+              />
+              <div className="text-[11px] text-slate-500 text-right tabular-nums">
+                {editMessage.length}/3000 karakter
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSavingEdit}
+                onClick={() => setEditingInvitation(null)}
+                className="min-h-[42px] cursor-pointer"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={isSavingEdit}
+                leftIcon={
+                  isSavingEdit ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Pencil className="w-3.5 h-3.5" />
+                  )
+                }
+                className="min-h-[42px] text-white cursor-pointer shadow-xs"
+              >
+                {isSavingEdit ? "Menyimpan..." : "Simpan Perubahan"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Modal Konfirmasi Tarik Undangan */}
+      <Modal
+        isOpen={!!withdrawingInvitation}
+        onClose={() => {
+          if (!isWithdrawing) setWithdrawingInvitation(null);
+        }}
+        title="Tarik Undangan Kolaborasi"
+        maxWidth="md"
+      >
+        {withdrawingInvitation && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-900 space-y-1.5 leading-relaxed">
+              <p className="font-bold">
+                Anda yakin ingin menarik undangan ini?
+              </p>
+              <p>
+                Undangan kepada{" "}
+                <span className="font-bold">
+                  {withdrawingInvitation.partnerName || "Mitra"}
+                </span>{" "}
+                untuk program{" "}
+                <span className="font-bold">
+                  &ldquo;{withdrawingInvitation.opportunityTitle || "Program CSR"}&rdquo;
+                </span>{" "}
+                akan dibatalkan dan dihapus dari daftar undangan mitra.
+              </p>
+            </div>
+
+            {withdrawError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2"
+              >
+                <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
+                <span>{withdrawError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isWithdrawing}
+                onClick={() => setWithdrawingInvitation(null)}
+                className="min-h-[42px] cursor-pointer"
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                variant="destructive-solid"
+                disabled={isWithdrawing}
+                onClick={handleConfirmWithdraw}
+                leftIcon={
+                  isWithdrawing ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Undo2 className="w-3.5 h-3.5" />
+                  )
+                }
+                className="min-h-[42px] cursor-pointer shadow-xs"
+              >
+                {isWithdrawing ? "Menarik Undangan..." : "Ya, Tarik Undangan"}
+              </Button>
             </div>
           </div>
         )}
