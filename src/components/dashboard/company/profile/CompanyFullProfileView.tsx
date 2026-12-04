@@ -898,7 +898,7 @@ export function CompanyFullProfileView({
                       <Award className="w-4 h-4 text-[#1769B2]" />
                       <span>Visi &amp; Komitmen Keberlanjutan (ESG Vision)</span>
                     </div>
-                    <p className="text-sm sm:text-base text-[#102C59] leading-relaxed font-medium italic">
+                    <p className="text-sm sm:text-base text-[#102C59] leading-relaxed font-medium italic text-justify">
                       &ldquo;{c.csrVision}&rdquo;
                     </p>
                   </div>
@@ -910,7 +910,7 @@ export function CompanyFullProfileView({
                     Profil Perusahaan &amp; Latar Belakang
                   </h3>
                   {c.description ? (
-                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line text-justify">
                       {c.description}
                     </p>
                   ) : (

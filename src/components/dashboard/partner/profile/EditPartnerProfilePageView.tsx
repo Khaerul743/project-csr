@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { ModalPortal } from "@/components/ui/modal";
 import {
   Building2,
   Palette,
@@ -1786,8 +1787,9 @@ export function EditPartnerProfilePageView({
 
       {/* Discard Confirmation Modal */}
       {isDiscardModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
@@ -1819,7 +1821,8 @@ export function EditPartnerProfilePageView({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
       <ImageCropperModal
         isOpen={Boolean(cropState)}

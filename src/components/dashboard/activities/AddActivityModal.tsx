@@ -16,6 +16,7 @@ import {
   Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { ProgramStageItem, cleanStageTitle } from "./types";
 import { formatCurrencyInput, parseCurrencyInput } from "../analytics/helpers";
 
@@ -196,7 +197,8 @@ export function AddActivityModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] bg-[#0A2558]/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Modal Container: Diperluas ke max-w-5xl dengan layout lega dan proporsional */}
       <div className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl my-4 sm:my-8 flex flex-col max-h-[94vh] overflow-hidden border border-slate-200/80">
         {/* Header */}
@@ -512,6 +514,7 @@ export function AddActivityModal({
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { CompanyCollaborationItem } from "./types";
 import { formatRupiah, formatDate, FOCUS_AREA_CONFIG } from "./helpers";
 import {
@@ -494,7 +495,8 @@ export function CollaborationDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="relative w-[94vw] max-w-[1140px] bg-white rounded-2xl shadow-2xl border border-[#E8E8EA] flex flex-col max-h-[92vh] overflow-hidden">
         {/* ============================================================ */}
         {/* 1. Header Minimalis Putih */}
@@ -1440,7 +1442,7 @@ export function CollaborationDetailModal({
 
       {/* Modal Dialog Tambah / Edit Milestone */}
       {isMilestoneModalOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
           <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#E8E8EA] p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#E8E8EA]">
               <h4 className="text-sm font-bold text-[#181343]">
@@ -1541,6 +1543,7 @@ export function CollaborationDetailModal({
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

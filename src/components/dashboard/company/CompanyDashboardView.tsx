@@ -2233,7 +2233,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                   </div>
 
                                   {/* Actions Bottom */}
-                                  <div className="flex items-center justify-between gap-2 pt-1">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                                     {isAgreed ? (
                                       <button
                                         type="button"
@@ -2259,15 +2259,33 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                       </span>
                                     )}
 
-                                    <Button
-                                      variant="primary"
-                                      size="sm"
-                                      className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer ml-auto shadow-xs"
-                                      onClick={() => setSelectedCollabForDetail(collab)}
-                                      rightIcon={<ArrowRight className="w-3 h-3" />}
-                                    >
-                                      Detail Kesepakatan
-                                    </Button>
+                                    <div className="flex items-center gap-2 ml-auto">
+                                      {!isManagement && (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => {
+                                            setActiveCollaborationChatId(collab.id);
+                                            setActiveMenu("conversations");
+                                          }}
+                                          leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#10519B]" />}
+                                          className="text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer"
+                                        >
+                                          Chat Mitra
+                                        </Button>
+                                      )}
+
+                                      <Button
+                                        variant="primary"
+                                        size="sm"
+                                        className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer shadow-xs"
+                                        onClick={() => setSelectedCollabForDetail(collab)}
+                                        rightIcon={<ArrowRight className="w-3 h-3" />}
+                                      >
+                                        Detail Kesepakatan
+                                      </Button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>

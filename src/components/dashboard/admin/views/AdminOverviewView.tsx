@@ -229,7 +229,7 @@ export function AdminOverviewView({
   onOpenProgramAudit,
 }: AdminOverviewViewProps) {
   const [activeSection, setActiveSection] = useState<"queue" | "growth" | "focus">("queue");
-  const [queueCategory, setQueueCategory] = useState<"all" | "companies" | "partners" | "issues">("all");
+  const [queueCategory, setQueueCategory] = useState<"all" | "companies" | "partners">("all");
   const [growthCategory, setGrowthCategory] = useState<"programs" | "partners" | "companies" | "users" | "all">("programs");
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
   const [mapSdgFilter, setMapSdgFilter] = useState<string>("ALL");
@@ -720,12 +720,12 @@ export function AdminOverviewView({
       {/* Pilihan 1: Tinjauan & Eskalasi (Mitra & Perusahaan Dibedakan) */}
       {activeSection === "queue" && (
         <div className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Kolom Kiri (7 cols): Antrean Tinjauan */}
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 flex flex-col">
             <section
               aria-label="Antrean Tinjauan dan Eskalasi"
-              className="bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden shadow-xs"
+              className="bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden shadow-xs flex-1 flex flex-col"
             >
               <div className="border-b border-[#D9E8F9] bg-white">
                 {/* Row 1: Header Judul & Ringkasan Status */}
@@ -738,10 +738,10 @@ export function AdminOverviewView({
                       Entitas yang memerlukan pemeriksaan legalitas atau perhatian pengawasan sistem.
                     </p>
                   </div>
-                  {totalPendingVerification + totalProgramIssues > 0 && (
+                  {totalPendingVerification > 0 && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                      {totalPendingVerification + totalProgramIssues} Perlu Tindakan
+                      {totalPendingVerification} Perlu Tindakan
                     </span>
                   )}
                 </div>
@@ -750,13 +750,13 @@ export function AdminOverviewView({
                 <div
                   role="tablist"
                   aria-label="Kategori antrean tinjauan"
-                  className="flex items-center gap-5 px-5 overflow-x-auto text-xs"
+                  className="flex items-center justify-between gap-2 px-5 overflow-x-auto text-xs"
                 >
                   {[
                     {
                       id: "all" as const,
                       label: "Semua Antrean",
-                      count: totalPendingVerification + totalProgramIssues,
+                      count: totalPendingVerification,
                     },
                     {
                       id: "companies" as const,
@@ -768,11 +768,6 @@ export function AdminOverviewView({
                       label: "Mitra Pelaksana NGO",
                       count: escalationQueue.unverifiedPartners.length,
                     },
-                    {
-                      id: "issues" as const,
-                      label: "Program Bermasalah",
-                      count: totalProgramIssues,
-                    },
                   ].map((item) => {
                     const isSelected = queueCategory === item.id;
                     return (
@@ -782,7 +777,7 @@ export function AdminOverviewView({
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setQueueCategory(item.id)}
-                        className={`py-2.5 border-b-2 font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 focus-visible:outline-none ${
+                        className={`sm:flex-1 py-2.5 px-2 border-b-2 font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-1.5 focus-visible:outline-none ${
                           isSelected
                             ? "border-[#10519B] text-[#10519B] font-bold"
                             : "border-transparent text-slate-500 hover:text-[#10519B] hover:border-[#D9E8F9]"
@@ -804,16 +799,16 @@ export function AdminOverviewView({
                 </div>
               </div>
 
-              <div className="p-5 space-y-3">
+              <div className="p-5 space-y-3 flex-1 flex flex-col">
                 {queueCategory === "all" && (
-                  totalPendingVerification + totalProgramIssues === 0 ? (
-                    <div className="py-8 text-center space-y-2">
+                  totalPendingVerification === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center py-8 text-center space-y-2">
                       <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
                       <p className="text-sm font-bold text-[#0A2558]">
                         Tidak Ada Antrean Tinjauan Saat Ini
                       </p>
                       <p className="text-xs text-slate-600">
-                        Seluruh entitas terverifikasi dan seluruh program berjalan normal tanpa eskalasi.
+                        Seluruh perusahaan sponsor dan mitra pelaksana NGO telah terverifikasi.
                       </p>
                     </div>
                   ) : (
@@ -883,85 +878,12 @@ export function AdminOverviewView({
                           </button>
                         </div>
                       ))}
-
-                      {escalationQueue.flaggedPrograms.map((fp) => (
-                        <div
-                          key={`all-flag-${fp.id}`}
-                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-[#0A2558] truncate">
-                                  {fp.title}
-                                </span>
-                                <Badge
-                                  variant={fp.status === "CANCELLED" ? "rose" : "amber"}
-                                  size="sm"
-                                >
-                                  {fp.status === "CANCELLED" ? "Dibatalkan" : "Ditunda"}
-                                </Badge>
-                              </div>
-                              <p className="text-xs text-slate-600 mt-0.5 truncate">
-                                {fp.companyName || "Perusahaan"} &amp; {fp.partnerName || "Mitra"}
-                              </p>
-                            </div>
-                          </div>
-                          {onOpenProgramAudit && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenProgramAudit(fp.id)}
-                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
-                            >
-                              Audit Program
-                            </button>
-                          )}
-                        </div>
-                      ))}
-
-                      {escalationQueue.lowRatedPrograms.map((lr) => (
-                        <div
-                          key={`all-low-${lr.id}`}
-                          className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
-                              <Star className="w-4 h-4" aria-hidden="true" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-[#0A2558] truncate">
-                                  {lr.title}
-                                </span>
-                                <Badge variant="rose" size="sm">
-                                  Rating {lr.avgRating}/5 ({lr.reviewCount} ulasan)
-                                </Badge>
-                              </div>
-                              <p className="text-xs text-slate-600 mt-0.5 truncate">
-                                {lr.companyName || "Perusahaan"} &amp; {lr.partnerName || "Mitra"}
-                              </p>
-                            </div>
-                          </div>
-                          {onOpenProgramAudit && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenProgramAudit(lr.id)}
-                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
-                            >
-                              Audit Program
-                            </button>
-                          )}
-                        </div>
-                      ))}
                     </div>
                   )
                 )}
               {queueCategory === "companies" && (
                 escalationQueue.unverifiedCompanies.length === 0 ? (
-                  <div className="py-8 text-center space-y-2">
+                  <div className="flex-1 flex flex-col items-center justify-center py-8 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
                     <p className="text-sm font-bold text-[#0A2558]">
                       Semua Perusahaan Sponsor Terverifikasi
@@ -1010,7 +932,7 @@ export function AdminOverviewView({
 
               {queueCategory === "partners" && (
                 escalationQueue.unverifiedPartners.length === 0 ? (
-                  <div className="py-8 text-center space-y-2">
+                  <div className="flex-1 flex flex-col items-center justify-center py-8 text-center space-y-2">
                     <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
                     <p className="text-sm font-bold text-[#0A2558]">
                       Semua Mitra Pelaksana Terverifikasi
@@ -1051,100 +973,6 @@ export function AdminOverviewView({
                         >
                           Tinjau Mitra
                         </button>
-                      </div>
-                    ))}
-                  </div>
-                )
-              )}
-
-              {queueCategory === "issues" && (
-                totalProgramIssues === 0 ? (
-                  <div className="py-8 text-center space-y-2">
-                    <CheckCircle2 className="w-7 h-7 text-emerald-700 mx-auto" aria-hidden="true" />
-                    <p className="text-sm font-bold text-[#0A2558]">
-                      Seluruh Program Berjalan Normal
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      Tidak ditemukan program dengan status ditunda, dibatalkan, atau rating rendah.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#D9E8F9]/60 border border-[#D9E8F9] rounded-xl overflow-hidden">
-                    {escalationQueue.flaggedPrograms.map((fp) => (
-                      <div
-                        key={`flag-${fp.id}`}
-                        className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                            <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#0A2558] truncate">
-                                {fp.title}
-                              </span>
-                              <Badge
-                                variant={fp.status === "CANCELLED" ? "rose" : "amber"}
-                                size="sm"
-                              >
-                                {fp.status === "CANCELLED" ? "Dibatalkan" : "Ditunda"}
-                              </Badge>
-                            </div>
-                            <p className="text-xs text-slate-600 mt-0.5 truncate">
-                              {fp.companyName || "Perusahaan"} &amp; {fp.partnerName || "Mitra"}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                          <span className="text-[11px] font-medium text-slate-600">
-                            Update {formatDate(fp.updatedAt)}
-                          </span>
-                          {onOpenProgramAudit && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenProgramAudit(fp.id)}
-                              className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
-                            >
-                              Audit Program
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-
-                    {escalationQueue.lowRatedPrograms.map((lr) => (
-                      <div
-                        key={`low-${lr.id}`}
-                        className="p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
-                            <Star className="w-4 h-4" aria-hidden="true" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold text-[#0A2558] truncate">
-                                {lr.title}
-                              </span>
-                              <Badge variant="rose" size="sm">
-                                Rating {lr.avgRating}/5 ({lr.reviewCount} ulasan)
-                              </Badge>
-                            </div>
-                            <p className="text-xs text-slate-600 mt-0.5 truncate">
-                              {lr.companyName || "Perusahaan"} &amp; {lr.partnerName || "Mitra"}
-                            </p>
-                          </div>
-                        </div>
-                        {onOpenProgramAudit && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenProgramAudit(lr.id)}
-                            className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] transition-colors shrink-0 self-end sm:self-center shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
-                          >
-                            Audit Program
-                          </button>
-                        )}
                       </div>
                     ))}
                   </div>

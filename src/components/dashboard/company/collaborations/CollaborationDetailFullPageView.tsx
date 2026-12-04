@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { ModalPortal } from "@/components/ui/modal";
 import {
   ArrowLeft,
   ArrowRight,
@@ -141,8 +142,8 @@ export function CollaborationDetailFullPageView({
         collaboration.finalBudget
           ? String(collaboration.finalBudget)
           : collaboration.proposedBudget
-          ? String(collaboration.proposedBudget)
-          : ""
+            ? String(collaboration.proposedBudget)
+            : ""
       );
       setTargetBeneficiaries(collaboration.targetBeneficiaries || "");
       setStartDate(
@@ -354,13 +355,13 @@ export function CollaborationDetailFullPageView({
         prev.map((m) =>
           m.id === editingMilestoneId
             ? {
-                ...m,
-                title: milestoneFormTitle.trim(),
-                targetTimeline: milestoneFormTimeline.trim(),
-                description: milestoneFormDesc.trim(),
-                suggestedKpi: milestoneFormKpi.trim(),
-                expectedEvidence: milestoneFormEvidence.trim(),
-              }
+              ...m,
+              title: milestoneFormTitle.trim(),
+              targetTimeline: milestoneFormTimeline.trim(),
+              description: milestoneFormDesc.trim(),
+              suggestedKpi: milestoneFormKpi.trim(),
+              expectedEvidence: milestoneFormEvidence.trim(),
+            }
             : m
         )
       );
@@ -733,30 +734,27 @@ export function CollaborationDetailFullPageView({
                     setCurrentStep(step.id);
                   }
                 }}
-                className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
-                  isCurrent
-                    ? "bg-[#EDF6FF] border border-[#CBE7FD] shadow-2xs"
-                    : isCompleted
+                className={`flex items-center gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${isCurrent
+                  ? "bg-[#EDF6FF] border border-[#CBE7FD] shadow-2xs"
+                  : isCompleted
                     ? "hover:bg-slate-50 border border-[#DBEAFE]/80"
                     : "opacity-60 hover:opacity-100 border border-transparent"
-                }`}
+                  }`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
-                    isCurrent
-                      ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-2xs"
-                      : isCompleted
+                  className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${isCurrent
+                    ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-2xs"
+                    : isCompleted
                       ? "bg-[#159B75] text-white"
                       : "bg-[#EDF6FF] text-[#10519B]"
-                  }`}
+                    }`}
                 >
                   {isCompleted ? <Check className="w-4 h-4" /> : step.id}
                 </div>
                 <div className="min-w-0">
                   <span
-                    className={`text-xs sm:text-sm block truncate ${
-                      isCurrent ? "font-bold text-[#0A2558]" : "font-semibold text-slate-700"
-                    }`}
+                    className={`text-xs sm:text-sm block truncate ${isCurrent ? "font-bold text-[#0A2558]" : "font-semibold text-slate-700"
+                      }`}
                   >
                     {step.label}
                   </span>
@@ -1500,8 +1498,9 @@ export function CollaborationDetailFullPageView({
 
       {/* Modal Dialog Form Tambah / Edit Milestone */}
       {isMilestoneModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white w-full max-w-lg rounded-2xl border border-[#DBEAFE] shadow-xl p-5 sm:p-6 space-y-4">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white w-full max-w-lg rounded-2xl border border-[#DBEAFE] shadow-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[#DBEAFE] pb-3">
               <h3 className="text-sm font-bold text-[#0A2558]">
                 {editingMilestoneId ? "Edit Tahapan Milestone" : "Tambah Tahapan Milestone Baru"}
@@ -1605,7 +1604,8 @@ export function CollaborationDetailFullPageView({
               </div>
             </form>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

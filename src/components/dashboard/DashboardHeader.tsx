@@ -24,6 +24,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { UserProfileData } from "./UserProfileModal";
 
 export interface BreadcrumbItem {
@@ -658,8 +659,9 @@ export function DashboardHeader({
       {/* MODAL PANDUAN LENGKAP PLATFORM SIPENA */}
       {/* ========================================================================= */}
       {isHelpModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#DBEAFE] overflow-hidden flex flex-col max-h-[90vh]">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#DBEAFE] overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="p-6 border-b border-[#DBEAFE]/80 flex items-center justify-between bg-[#F8FBFF]">
               <div className="flex items-center gap-3">
@@ -879,7 +881,8 @@ export function DashboardHeader({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </>
   );

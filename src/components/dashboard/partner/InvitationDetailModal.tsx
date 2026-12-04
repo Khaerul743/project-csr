@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { Badge } from "@/components/ui/badge";
 import { PartnerOpportunityInvitationItem, OpportunityItem } from "./types";
 import {
@@ -36,6 +37,7 @@ interface InvitationDetailModalProps {
   onAccept: (invitation: PartnerOpportunityInvitationItem) => void;
   onDecline: (invitation: PartnerOpportunityInvitationItem) => void;
   onApplyProposal: (invitation: PartnerOpportunityInvitationItem) => void;
+  onViewOpportunity?: (invitation: PartnerOpportunityInvitationItem) => void;
   onViewCompany?: (companyId: string) => void;
 }
 
@@ -47,6 +49,7 @@ export function InvitationDetailModal({
   onAccept,
   onDecline,
   onApplyProposal,
+  onViewOpportunity,
   onViewCompany,
 }: InvitationDetailModalProps) {
   if (!isOpen || !invitation) return null;
@@ -67,8 +70,9 @@ export function InvitationDetailModal({
   const focusConfig = focusArea ? FOCUS_AREA_CONFIG[focusArea] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
           <div className="flex items-center gap-3 min-w-0">
@@ -214,16 +218,33 @@ export function InvitationDetailModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="text-xs font-semibold text-slate-600 hover:text-slate-800"
-          >
-            Tutup
-          </Button>
+        <div className="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="text-xs font-semibold text-slate-600 hover:text-slate-800"
+            >
+              Tutup
+            </Button>
+            {onViewOpportunity && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  onClose();
+                  onViewOpportunity(invitation);
+                }}
+                leftIcon={<FileText className="w-3.5 h-3.5 text-[#10519B]" />}
+                className="text-xs font-semibold text-[#0A2558] border-[#CBE7FD] hover:bg-[#EDF6FF] rounded-xl cursor-pointer"
+              >
+                Lihat Detail Peluang
+              </Button>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             {isPending && (
@@ -275,6 +296,7 @@ export function InvitationDetailModal({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

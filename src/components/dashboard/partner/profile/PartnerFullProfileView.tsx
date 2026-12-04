@@ -845,7 +845,7 @@ export function PartnerFullProfileView({
                       <Award className="w-4 h-4 text-[#10519B]" />
                       <span>Visi &amp; Komitmen Kelembagaan</span>
                     </div>
-                    <p className="text-sm sm:text-base text-[#0A2558] leading-relaxed font-bold">
+                    <p className="text-sm sm:text-base text-[#0A2558] leading-relaxed font-bold text-justify">
                       &ldquo;{p.tagline}&rdquo;
                     </p>
                   </div>
@@ -857,7 +857,7 @@ export function PartnerFullProfileView({
                     Profil Lembaga &amp; Latar Belakang
                   </h3>
                   {p.description ? (
-                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line text-justify">
                       {p.description}
                     </p>
                   ) : (

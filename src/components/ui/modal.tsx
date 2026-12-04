@@ -116,3 +116,18 @@ export function Modal({
 
   return createPortal(modalContent, document.body);
 }
+
+/**
+ * Portal wrapper so custom modal overlays always mount on document.body
+ * and cover the full viewport (sidebar, header, and main content) cleanly.
+ */
+export function ModalPortal({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+  return createPortal(children, document.body);
+}

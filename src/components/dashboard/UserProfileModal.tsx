@@ -18,6 +18,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { ImageCropperModal } from "@/components/dashboard/common/ImageCropperModal";
 
 export interface UserProfileData {
@@ -321,12 +322,13 @@ export function UserProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
-        onClick={onClose}
-      />
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5">
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-[#0A2558]/70 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+          onClick={onClose}
+        />
 
       {/* Modal Dialog */}
       <div
@@ -706,6 +708,7 @@ export function UserProfileModal({
         onClose={() => setCropAvatarFile(null)}
         onConfirm={handleConfirmCroppedAvatar}
       />
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

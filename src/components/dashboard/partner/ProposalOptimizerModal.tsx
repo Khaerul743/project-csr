@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import {
   Sparkles,
-  X,
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Modal } from "@/components/ui/modal";
 import { ProposalOptimizationResponse } from "@/modules/ai/services/proposal-optimizer";
 
 export interface ProposalOptimizerModalProps {
@@ -183,62 +183,73 @@ export function ProposalOptimizerModal({
   const isRevisionMode = Boolean(companyFeedback || proposalId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header Dialog */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-[#181343] via-[#241c61] to-[#181343] text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
-                  {isRevisionMode ? "AI Feedback Alignment & Revision Co-Pilot" : "AI Proposal Optimizer"}
-                </h2>
-                <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-white/10 rounded-full text-slate-200 border border-white/15">
-                  Mitra Assistant
-                </span>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        isRevisionMode
+          ? "AI Feedback Alignment & Revision Co-Pilot"
+          : "AI Proposal Optimizer"
+      }
+      description={`Mitra Assistant • Inisiatif: ${opportunityTitle}`}
+      maxWidth="2xl"
+      footer={
+        <div className="flex items-center justify-between gap-3 w-full">
+          <div className="text-[11px] text-slate-500 hidden sm:block">
+            {result?.optimizedAt
+              ? `Dianalisis pada ${new Date(result.optimizedAt).toLocaleTimeString("id-ID")}`
+              : ""}
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              className="min-h-[42px] text-xs rounded-xl cursor-pointer"
+            >
+              Tutup
+            </Button>
+            {result?.suggestedSummaryDraft && (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={handleApplySummary}
+                leftIcon={<Check className="w-3.5 h-3.5" />}
+                className="min-h-[42px] text-xs font-semibold rounded-xl px-4 cursor-pointer"
+              >
+                Terapkan Draf & Lanjutkan Form
+              </Button>
+            )}
+          </div>
+        </div>
+      }
+    >
+      <div className="space-y-6 text-slate-800">
+        {/* Loading State */}
+        {isLoading && (
+          <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
+            <div className="relative">
+              <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#10519B] flex items-center justify-center text-white shadow-xl animate-pulse">
+                <Sparkles className="w-8 h-8" />
               </div>
-              <p className="text-xs text-slate-300 truncate max-w-[340px] sm:max-w-md">
-                Inisiatif: {opportunityTitle}
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center animate-spin">
+                <Loader2 className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="space-y-1.5 max-w-sm">
+              <h3 className="text-sm sm:text-base font-bold text-[#0A2558]">
+                {isRevisionMode
+                  ? "Menganalisis Catatan Perusahaan & Menyiapkan Solusi Revisi..."
+                  : "Menganalisis Kesiapan Proposal & Menghubungkan ke TOR..."}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Model AI sedang membandingkan parameter anggaran, ruang lingkup sasaran, dan narasi teknis proposal Anda...
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Tutup dialog rekomendasi AI"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content Area */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1 text-slate-800">
-          {/* Loading State */}
-          {isLoading && (
-            <div className="py-14 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="relative">
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-[#181343] to-indigo-600 flex items-center justify-center text-white shadow-xl animate-pulse">
-                  <Sparkles className="w-8 h-8" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center animate-spin">
-                  <Loader2 className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="space-y-1.5 max-w-sm">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                  {isRevisionMode
-                    ? "Menganalisis Catatan Perusahaan & Menyiapkan Solusi Revisi..."
-                    : "Menganalisis Kesiapan Proposal & Menghubungkan ke TOR..."}
-                </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Model AI sedang membandingkan parameter anggaran, ruang lingkup sasaran, dan narasi teknis proposal Anda...
-                </p>
-              </div>
-            </div>
-          )}
+        )}
 
           {/* Error State */}
           {!isLoading && errorMsg && (
@@ -392,16 +403,16 @@ export function ProposalOptimizerModal({
                       variant="primary"
                       size="sm"
                       onClick={handleApplySummary}
-                      className="min-h-[44px] bg-[#181343] hover:bg-[#251e66] text-white text-xs font-semibold rounded-xl px-3.5 cursor-pointer flex items-center gap-1.5"
+                      className="min-h-[42px] text-xs font-semibold rounded-xl px-3.5 cursor-pointer flex items-center gap-1.5"
                     >
                       {isApplied ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-300" />
+                          <Check className="w-3.5 h-3.5" />
                           Berhasil Diterapkan ke Formulir!
                         </>
                       ) : (
                         <>
-                          <ArrowRight className="w-3.5 h-3.5 text-amber-300" />
+                          <ArrowRight className="w-3.5 h-3.5" />
                           Gunakan Draf Ini di Form
                         </>
                       )}
@@ -529,38 +540,7 @@ export function ProposalOptimizerModal({
               )}
             </>
           )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between gap-3">
-          <div className="text-[11px] text-slate-500 hidden sm:block">
-            {result?.optimizedAt ? `Dianalisis pada ${new Date(result.optimizedAt).toLocaleTimeString("id-ID")}` : ""}
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="min-h-[44px] text-xs rounded-xl border-slate-200 cursor-pointer"
-            >
-              Tutup
-            </Button>
-            {result?.suggestedSummaryDraft && (
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                onClick={handleApplySummary}
-                className="min-h-[44px] bg-[#181343] hover:bg-[#251e66] text-white text-xs font-semibold rounded-xl px-4 cursor-pointer flex items-center gap-1.5"
-              >
-                <Check className="w-3.5 h-3.5 text-amber-300" />
-                Terapkan Draf & Lanjutkan Form
-              </Button>
-            )}
-          </div>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

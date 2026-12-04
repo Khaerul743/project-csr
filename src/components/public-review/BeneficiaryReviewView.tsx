@@ -948,7 +948,7 @@ export function BeneficiaryReviewView({ programId }: BeneficiaryReviewViewProps)
       {previewPhoto && mounted &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-150"
             onClick={() => setPreviewPhoto(null)}
           >
             <div

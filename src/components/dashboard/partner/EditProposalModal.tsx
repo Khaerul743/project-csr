@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { ProposalItem } from "./types";
 import { formatRupiah } from "./helpers";
 import { ProposalOptimizerModal } from "./ProposalOptimizerModal";
@@ -247,28 +248,33 @@ export function EditProposalModal({
   const isRevisionRequested = proposal.status === "REVISION_REQUESTED";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header Modal */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 to-slate-800 text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <RotateCcw className="w-5 h-5" />
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#DBEAFE] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[90vh]">
+          {/* Header Modal */}
+          <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#DBEAFE]/90 flex items-center justify-between bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#EDF6FF] border border-[#CBE7FD] flex items-center justify-center text-[#10519B] shrink-0">
+                <RotateCcw className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-[#0A2558] tracking-tight">
+                  Sesuaikan / Revisi Proposal
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Perbarui isi proposal inisiatif berdasarkan umpan balik perusahaan
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-extrabold tracking-tight">Sesuaikan / Revisi Proposal</h2>
-              <p className="text-xs text-slate-300">
-                Perbarui isi proposal inisiatif berdasarkan umpan balik perusahaan
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup dialog revisi proposal"
+              className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-[#0A2558] hover:bg-[#EDF6FF] transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700/60 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
@@ -629,6 +635,7 @@ export function EditProposalModal({
           setSummary(newSummary);
         }}
       />
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

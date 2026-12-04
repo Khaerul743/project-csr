@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { ProposalItem } from "./types";
 import { PROPOSAL_STATUS_CONFIG, formatRupiah, formatDate } from "./helpers";
 import { EditProposalModal } from "./EditProposalModal";
@@ -111,7 +112,8 @@ export function ProposalDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-900 to-slate-850 text-white">
@@ -502,6 +504,7 @@ export function ProposalDetailModal({
           onClose();
         }}
       />
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

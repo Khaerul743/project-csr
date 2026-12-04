@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { ProposalItem } from "../types";
 import { PROPOSAL_STATUS_CONFIG, formatRupiah, formatDate } from "../helpers";
 import { EditProposalModal } from "../EditProposalModal";
+import { FilledKpiIcon } from "../../common/FilledKpiIcons";
 
 function cleanProposalTitle(str: string | undefined | null): string {
   if (!str) return "";
@@ -132,7 +133,7 @@ export function PartnerProposalDetailFullPageView({
       {/* ============================================================ */}
       {/* 1. TOP NAVIGATION & ACTION ROW                                */}
       {/* ============================================================ */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#DBEAFE]/80">
         <div className="flex items-center gap-3">
           <Button
             type="button"
@@ -140,7 +141,7 @@ export function PartnerProposalDetailFullPageView({
             size="sm"
             onClick={onBack}
             leftIcon={<ArrowLeft className="w-4 h-4" />}
-            className="text-xs font-bold text-[#181343] hover:text-[#009E75] border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2 cursor-pointer shadow-2xs"
+            className="text-xs font-bold text-[#0A2558] hover:text-[#10519B] border-[#DBEAFE] hover:bg-[#EDF6FF] hover:border-[#93C5FD] rounded-xl px-3.5 py-2 cursor-pointer shadow-2xs"
           >
             Kembali ke Daftar Proposal
           </Button>
@@ -158,7 +159,7 @@ export function PartnerProposalDetailFullPageView({
               size="sm"
               onClick={() => setIsEditModalOpen(true)}
               leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-              className="text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl px-3.5 py-2 cursor-pointer shadow-2xs"
+              className="text-xs font-semibold border-[#DBEAFE] text-[#0A2558] hover:bg-[#EDF6FF] rounded-xl px-3.5 py-2 cursor-pointer shadow-2xs"
             >
               {proposal.status === "REVISION_REQUESTED" ? "Revisi Proposal" : "Ubah Isi Proposal"}
             </Button>
@@ -206,7 +207,7 @@ export function PartnerProposalDetailFullPageView({
             </Button>
             <Button
               type="button"
-              variant="danger"
+              variant="destructive-solid"
               size="sm"
               onClick={handleWithdraw}
               disabled={isWithdrawing}
@@ -228,18 +229,18 @@ export function PartnerProposalDetailFullPageView({
       {/* ============================================================ */}
       {/* 3. HERO IDENTITY BANNER                                      */}
       {/* ============================================================ */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E8EA] shadow-2xs space-y-4">
+      <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DBEAFE] shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0">
             {/* Inisial Sponsor */}
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#181343] text-base shrink-0 shadow-2xs">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#10519B] to-[#0A2558] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
               {(proposal.companyName || "PT").substring(0, 2).toUpperCase()}
             </div>
 
             <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                <span className="font-semibold text-[#0A2558] flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-[#1765F5]" />
                   {proposal.companyName || "Perusahaan Pengelola CSR"}
                 </span>
                 <span className="text-slate-300">&bull;</span>
@@ -251,7 +252,7 @@ export function PartnerProposalDetailFullPageView({
                   <>
                     <span className="text-slate-300">&bull;</span>
                     <span className="truncate max-w-sm">
-                      Inisiatif Sasaran: <strong className="text-slate-800 font-semibold">{proposal.opportunityTitle}</strong>
+                      Inisiatif Sasaran: <strong className="text-[#0A2558] font-semibold">{proposal.opportunityTitle}</strong>
                     </span>
                   </>
                 )}
@@ -259,7 +260,7 @@ export function PartnerProposalDetailFullPageView({
 
               {/* Judul Proposal Utama */}
               <h1
-                className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight leading-snug"
+                className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0A2558] tracking-tight leading-snug"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {cleanProposalTitle(proposal.title)}
@@ -326,7 +327,7 @@ export function PartnerProposalDetailFullPageView({
               size="sm"
               onClick={() => setIsEditModalOpen(true)}
               leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-              className="text-xs font-semibold bg-[#181343] hover:bg-[#25205c] text-white rounded-xl px-4 py-2 shrink-0 cursor-pointer"
+              className="text-xs font-semibold rounded-xl px-4 py-2 shrink-0 cursor-pointer"
             >
               Revisi Proposal Sekarang
             </Button>
@@ -359,72 +360,93 @@ export function PartnerProposalDetailFullPageView({
       )}
 
       {/* ============================================================ */}
-      {/* 5. EMPAT PARAMETER KUNCI PROPOSAL (SERAGAM & BERSIH)         */}
+      {/* 5. EMPAT PARAMETER KUNCI PROPOSAL (GRADASI BIRU KPI SIPENA)  */}
       {/* ============================================================ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Item 1: Anggaran Diajukan */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-2 flex flex-col justify-between">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500 block">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
               Anggaran yang Diajukan
             </span>
-            <div className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight tabular-nums">
-              {formatRupiah(proposal.proposedBudget)}
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Wallet} className="w-4 h-4 text-emerald-300" />
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
-            Pagu usulan lembaga mitra
+          <div className="space-y-2">
+            <div className="text-xl sm:text-2xl font-black text-white tracking-tight tabular-nums leading-snug drop-shadow-2xs">
+              {formatRupiah(proposal.proposedBudget)}
+            </div>
+            <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100/90">
+              Pagu usulan lembaga mitra
+            </div>
           </div>
         </div>
 
         {/* Item 2: Estimasi Durasi */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-2 flex flex-col justify-between">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500 block">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
               Estimasi Durasi
             </span>
-            <div className="text-xl sm:text-2xl font-black text-[#181343] tracking-tight flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-slate-400 shrink-0" />
-              <span>{proposal.durationMonths ? `${proposal.durationMonths} Bulan` : "Fleksibel"}</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Calendar} className="w-4 h-4 text-amber-300" />
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
-            Target waktu pelaksanaan
+          <div className="space-y-2">
+            <div className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug drop-shadow-2xs">
+              {proposal.durationMonths ? `${proposal.durationMonths} Bulan` : "Fleksibel"}
+            </div>
+            <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100/90">
+              Target waktu pelaksanaan
+            </div>
           </div>
         </div>
 
         {/* Item 3: Target Penerima Manfaat */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-2 flex flex-col justify-between">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500 block">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
               Target Sasaran
             </span>
-            <div className="text-sm font-bold text-slate-800 line-clamp-2 min-h-[32px] flex items-start gap-1.5 pt-0.5">
-              <Users className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-              <span>{proposal.targetBeneficiaries || "Belum ditentukan"}</span>
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={Users} className="w-4 h-4 text-sky-200" />
             </div>
           </div>
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
-            Penerima manfaat langsung
+          <div className="space-y-2">
+            <p
+              className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 min-h-[38px]"
+              title={proposal.targetBeneficiaries || "Belum ditentukan"}
+            >
+              {proposal.targetBeneficiaries || "Belum ditentukan"}
+            </p>
+            <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100/90">
+              Penerima manfaat langsung
+            </div>
           </div>
         </div>
 
         {/* Item 4: Dokumen Proposal */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E8E8EA] shadow-2xs space-y-2 flex flex-col justify-between">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-slate-500 block">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs hover:shadow-md hover:shadow-blue-900/20 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-blue-50/95">
               Dokumen Proposal
             </span>
-            <div className="min-h-[32px] flex items-center pt-0.5">
+            <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <FilledKpiIcon icon={FileCheck2} className="w-4 h-4 text-teal-200" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="min-h-[38px] flex items-center">
               {proposal.documentUrl ? (
                 <a
                   href={proposal.documentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#009E75] hover:text-emerald-800 hover:underline"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold text-white transition"
                 >
-                  <FileCheck2 className="w-4 h-4 shrink-0" />
-                  <span className="truncate max-w-[150px]">
+                  <FileCheck2 className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+                  <span className="truncate max-w-[140px]">
                     {proposal.documentUrl.startsWith("/uploads/")
                       ? proposal.documentUrl.split("/").pop()
                       : "Berkas Lampiran"}
@@ -432,12 +454,12 @@ export function PartnerProposalDetailFullPageView({
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
               ) : (
-                <span className="text-xs text-slate-400 italic">Tidak ada berkas</span>
+                <span className="text-xs text-blue-100/80 italic">Tidak ada berkas</span>
               )}
             </div>
-          </div>
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400">
-            Format PDF atau berkas resmi
+            <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100/90">
+              Format PDF atau berkas resmi
+            </div>
           </div>
         </div>
       </div>
@@ -445,9 +467,9 @@ export function PartnerProposalDetailFullPageView({
       {/* ============================================================ */}
       {/* 6. RINGKASAN TEKNIS & METODOLOGI                             */}
       {/* ============================================================ */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E8EA] shadow-2xs space-y-3">
-        <div className="space-y-0.5 pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-[#181343]">
+      <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DBEAFE] shadow-2xs space-y-3">
+        <div className="space-y-0.5 pb-3 border-b border-[#DBEAFE]/80">
+          <h3 className="text-base font-bold text-[#0A2558]">
             Ringkasan Teknis &amp; Metodologi Pelaksanaan
           </h3>
           <p className="text-xs text-slate-500">
@@ -455,7 +477,7 @@ export function PartnerProposalDetailFullPageView({
           </p>
         </div>
 
-        <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-1">
+        <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-1 text-justify">
           {cleanProposalOverview(overviewText, proposal.title) || (
             <span className="text-slate-400 italic">Tidak ada deskripsi teknis khusus yang dilampirkan.</span>
           )}
@@ -466,17 +488,17 @@ export function PartnerProposalDetailFullPageView({
       {/* 7. RENCANA KEGIATAN & MILESTONE TERSTRUKTUR (JIKA ADA)        */}
       {/* ============================================================ */}
       {activities.length > 0 && (
-        <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E8EA] shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DBEAFE] shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DBEAFE]/80">
             <div className="space-y-0.5">
-              <h3 className="text-base font-bold text-[#181343]">
+              <h3 className="text-base font-bold text-[#0A2558]">
                 Rencana Kegiatan &amp; Milestone Pelaksanaan
               </h3>
               <p className="text-xs text-slate-500">
                 Tahapan kerja terstruktur yang menjadi acuan target pelaksanaan dan bukti lapangan.
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto tabular-nums">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#EDF6FF] border border-[#DBEAFE] text-[#10519B] self-start sm:self-auto tabular-nums">
               {activities.length} Tahapan Terdaftar
             </span>
           </div>
@@ -485,19 +507,19 @@ export function PartnerProposalDetailFullPageView({
             {activities.map((act: any, idx: number) => (
               <div
                 key={act.id || idx}
-                className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5 hover:bg-slate-50 transition"
+                className="p-4 rounded-2xl bg-[#F8FBFF] border border-[#DBEAFE] space-y-2.5 hover:border-[#93C5FD] transition"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-6 h-6 rounded-lg bg-[#181343] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-[#10519B] text-white flex items-center justify-center text-xs font-bold shrink-0">
                       {idx + 1}
                     </span>
-                    <h4 className="text-xs sm:text-sm font-bold text-[#181343] truncate">
+                    <h4 className="text-xs sm:text-sm font-bold text-[#0A2558] truncate">
                       {act.title}
                     </h4>
                   </div>
                   {act.targetTimeline && (
-                    <span className="text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md shrink-0">
+                    <span className="text-[10px] font-semibold text-[#10519B] bg-white border border-[#DBEAFE] px-2 py-0.5 rounded-md shrink-0">
                       {act.targetTimeline}
                     </span>
                   )}
@@ -512,15 +534,15 @@ export function PartnerProposalDetailFullPageView({
                 {(act.suggestedKpi || act.expectedEvidence) && (
                   <div className="pl-8 pt-1 grid grid-cols-1 gap-2 text-xs">
                     {act.suggestedKpi && (
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200/60">
+                      <div className="bg-white p-2.5 rounded-xl border border-[#DBEAFE]/80">
                         <span className="text-slate-400 font-medium block text-[10px]">Target Output / KPI:</span>
-                        <span className="text-slate-700 font-semibold">{act.suggestedKpi}</span>
+                        <span className="text-[#0A2558] font-semibold">{act.suggestedKpi}</span>
                       </div>
                     )}
                     {act.expectedEvidence && (
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200/60">
+                      <div className="bg-white p-2.5 rounded-xl border border-[#DBEAFE]/80">
                         <span className="text-slate-400 font-medium block text-[10px]">Bukti Pelaksanaan yang Diharapkan:</span>
-                        <span className="text-slate-800 font-semibold">{act.expectedEvidence}</span>
+                        <span className="text-[#0A2558] font-semibold">{act.expectedEvidence}</span>
                       </div>
                     )}
                   </div>
@@ -535,9 +557,9 @@ export function PartnerProposalDetailFullPageView({
       {/* 8. RENCANA ANGGARAN BIAYA (RAB) TERSTRUKTUR (JIKA ADA)        */}
       {/* ============================================================ */}
       {budgetItems.length > 0 && (
-        <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E8EA] shadow-2xs space-y-4">
-          <div className="space-y-0.5 pb-3 border-b border-slate-100">
-            <h3 className="text-base font-bold text-[#181343]">
+        <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DBEAFE] shadow-2xs space-y-4">
+          <div className="space-y-0.5 pb-3 border-b border-[#DBEAFE]/80">
+            <h3 className="text-base font-bold text-[#0A2558]">
               Rencana Anggaran Biaya (RAB) Terperinci
             </h3>
             <p className="text-xs text-slate-500">
@@ -545,10 +567,10 @@ export function PartnerProposalDetailFullPageView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
+          <div className="rounded-2xl border border-[#DBEAFE] overflow-hidden bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#BFE0FC] text-[#0A2558] font-bold border-b border-[#A8CEF6] text-xs">
+                <thead className="bg-[#C4E1FD] text-[#0A2558] font-bold border-b border-[#A8CEF6] text-xs">
                   <tr>
                     <th className="py-3 px-4 font-bold text-center">Komponen Biaya</th>
                     <th className="py-3 px-3 text-center w-20">Volume</th>
@@ -559,21 +581,21 @@ export function PartnerProposalDetailFullPageView({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {budgetItems.map((item: any, idx: number) => (
-                    <tr key={item.id || idx} className="hover:bg-slate-50/60">
-                      <td className="py-2.5 px-4 font-semibold text-slate-800">{item.itemName}</td>
+                    <tr key={item.id || idx} className="hover:bg-[#F8FBFF]">
+                      <td className="py-2.5 px-4 font-semibold text-[#0A2558]">{item.itemName}</td>
                       <td className="py-2.5 px-3 text-center text-slate-600 tabular-nums">{item.quantity}</td>
                       <td className="py-2.5 px-3 text-center text-slate-600">{item.unit}</td>
                       <td className="py-2.5 px-4 text-right text-slate-600 tabular-nums">{formatRupiah(item.unitPrice)}</td>
-                      <td className="py-2.5 px-4 text-right font-bold text-slate-900 tabular-nums">{formatRupiah(item.subtotal)}</td>
+                      <td className="py-2.5 px-4 text-right font-bold text-[#0A2558] tabular-nums">{formatRupiah(item.subtotal)}</td>
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-slate-50 font-bold border-t border-slate-200 text-slate-900">
+                <tfoot className="bg-[#F8FBFF] font-bold border-t border-[#DBEAFE] text-[#0A2558]">
                   <tr>
                     <td colSpan={4} className="py-3 px-4 text-right text-xs">
                       Total Anggaran Proposal:
                     </td>
-                    <td className="py-3 px-4 text-right text-[#009E75] text-sm tabular-nums">
+                    <td className="py-3 px-4 text-right text-[#10519B] text-sm tabular-nums">
                       {formatRupiah(proposal.proposedBudget)}
                     </td>
                   </tr>
