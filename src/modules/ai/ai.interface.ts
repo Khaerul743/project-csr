@@ -86,7 +86,9 @@ export interface EsgReportInput {
   partnerName: string;
   budget: string | number;
   spentBudget: string | number;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
+  actualBeneficiariesCount?: number | null;
   actualBeneficiaries?: string | null;
   verifiedExpensesCount?: number;
   stages?: ProgramStageSummaryItem[];

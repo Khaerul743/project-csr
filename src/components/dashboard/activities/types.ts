@@ -12,6 +12,9 @@ export interface ProgramStageItem {
   createdAt?: string;
   updatedAt?: string;
   activityCount?: number;
+  realizedBudget?: number;
+  verifiedBudget?: number;
+  expenseCount?: number;
 }
 
 export const STAGE_STATUS_CONFIG: Record<
@@ -34,6 +37,7 @@ export interface ProgramActivityItem {
   description: string;
   activityDate: string;
   location?: string | null;
+  beneficiariesReachedCount?: number | null;
   beneficiariesReached?: string | null;
   fundsSpent?: string | null;
   mediaUrls?: string | null; // JSON string array of URLs

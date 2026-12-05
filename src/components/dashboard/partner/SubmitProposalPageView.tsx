@@ -82,6 +82,7 @@ export function SubmitProposalPageView({
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [durationMonths, setDurationMonths] = useState<number | "">(contextualData.defaultDuration);
+  const [targetBeneficiariesCount, setTargetBeneficiariesCount] = useState("");
   const [targetBeneficiaries, setTargetBeneficiaries] = useState("");
   const [proposedBudget, setProposedBudget] = useState("");
 
@@ -228,14 +229,26 @@ export function SubmitProposalPageView({
       return;
     }
 
-    if (!durationMonths || Number(durationMonths) <= 0) {
-      setErrorMessage("Estimasi durasi pelaksanaan harus lebih dari 0 bulan.");
+    if (!durationMonths || Number(durationMonths) <= 0 || Number(durationMonths) > 60 || !Number.isInteger(Number(durationMonths))) {
+      setErrorMessage("Estimasi durasi pelaksanaan harus bilangan bulat antara 1 hingga 60 bulan.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (!targetBeneficiariesCount.trim() || !/^\d+$/.test(targetBeneficiariesCount.trim())) {
+      setErrorMessage("Total target penerima manfaat wajib diisi dengan angka bilangan bulat nonnegatif.");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     if (!targetBeneficiaries.trim()) {
-      setErrorMessage("Target penerima manfaat wajib diisi.");
+      setErrorMessage("Rincian target penerima manfaat wajib diisi.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (targetBeneficiaries.trim().length > 255) {
+      setErrorMessage("Rincian target penerima manfaat maksimal 255 karakter.");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -267,6 +280,7 @@ export function SubmitProposalPageView({
         summary: summary.trim(),
         proposedBudget: numericBudget,
         durationMonths: durationMonths ? Number(durationMonths) : null,
+        targetBeneficiariesCount: Number(targetBeneficiariesCount),
         targetBeneficiaries: targetBeneficiaries.trim() || null,
         documentUrl: documentUrl.trim(),
       };
@@ -282,7 +296,11 @@ export function SubmitProposalPageView({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.message || "Gagal mengirimkan proposal.");
+        const detailMsg =
+          Array.isArray(json?.details) && json.details.length > 0
+            ? json.details.map((d: any) => d?.message).filter(Boolean).join("; ")
+            : null;
+        throw new Error(detailMsg || json.message || "Gagal mengirimkan proposal.");
       }
 
       onSuccess();
@@ -444,19 +462,35 @@ export function SubmitProposalPageView({
                   </div>
                 </div>
 
-                {/* Target Penerima Manfaat */}
+                {/* Total Target Penerima Manfaat */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-slate-800">
-                    Target Penerima Manfaat <span className="text-rose-500">*</span>
+                    Total Target Penerima Manfaat <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
-                    value={targetBeneficiaries}
-                    onChange={(e) => setTargetBeneficiaries(e.target.value)}
-                    placeholder="Contoh: 250 kepala keluarga / 50 guru"
+                    inputMode="numeric"
+                    value={targetBeneficiariesCount}
+                    onChange={(e) => setTargetBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))}
+                    placeholder="Contoh: 130"
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:border-[#181343] focus:ring-1 focus:ring-[#181343] focus:outline-hidden transition bg-white"
                   />
                 </div>
+              </div>
+
+              {/* Rincian Target Penerima Manfaat */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Rincian Target Penerima Manfaat <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  value={targetBeneficiaries}
+                  onChange={(e) => setTargetBeneficiaries(e.target.value)}
+                  placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:border-[#181343] focus:ring-1 focus:ring-[#181343] focus:outline-hidden transition bg-white"
+                />
               </div>
             </div>
           </div>
@@ -864,6 +898,12 @@ export function SubmitProposalPageView({
                 <span className="font-semibold text-slate-900">{durationMonths} Bulan</span>
               </div>
               <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Target Penerima Manfaat:</span>
+                <span className="font-semibold text-slate-900 text-right max-w-[240px]">
+                  {Number(targetBeneficiariesCount || 0).toLocaleString("id-ID")} orang
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Dokumen Lampiran:</span>
                 <span className="font-semibold text-slate-800 truncate max-w-[220px]">
                   {uploadedFile?.name || "Dokumen Formal Terlampir"}
@@ -907,7 +947,8 @@ export function SubmitProposalPageView({
           title,
           summary,
           proposedBudget: numericBudget,
-          durationMonths,
+          durationMonths: durationMonths ? Number(durationMonths) : undefined,
+          targetBeneficiariesCount: targetBeneficiariesCount ? Number(targetBeneficiariesCount) : null,
           targetBeneficiaries,
           documentUrl,
         }}

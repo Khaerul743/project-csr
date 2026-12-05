@@ -583,8 +583,11 @@ export function PartnerCollaborationDetailFullPageView({
                   <Users className="w-4 h-4 text-[#181343]" />
                   <span className="text-xs font-semibold text-slate-600">Penerima Manfaat</span>
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2">
-                  {collaboration.targetBeneficiaries || "Belum ditentukan"}
+                <div className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2" title={collaboration.targetBeneficiaries || undefined}>
+                  {collaboration.targetBeneficiariesCount !== null &&
+                  collaboration.targetBeneficiariesCount !== undefined
+                    ? `${collaboration.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${collaboration.targetBeneficiaries ? ` — ${collaboration.targetBeneficiaries}` : ""}`
+                    : collaboration.targetBeneficiaries || "Belum ditentukan"}
                 </div>
               </div>
 

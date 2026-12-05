@@ -7,7 +7,6 @@ import {
   Calendar,
   MapPin,
   Users,
-  Coins,
   FileCheck2,
   Trash2,
   Image as ImageIcon,
@@ -17,8 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ModalPortal } from "@/components/ui/modal";
-import { ProgramStageItem, cleanStageTitle } from "./types";
-import { formatCurrencyInput, parseCurrencyInput } from "../analytics/helpers";
+import { ProgramStageItem, ProgramActivityItem, cleanStageTitle } from "./types";
 
 interface AddActivityModalProps {
   isOpen: boolean;
@@ -27,6 +25,7 @@ interface AddActivityModalProps {
   programTitle: string;
   stages?: ProgramStageItem[];
   defaultStageId?: string;
+  initialActivity?: ProgramActivityItem | null;
   hasConfirmedDisbursement?: boolean;
   remainingPartnerBalance?: number;
   onSuccess: () => void;
@@ -39,6 +38,7 @@ export function AddActivityModal({
   programTitle,
   stages = [],
   defaultStageId = "",
+  initialActivity = null,
   hasConfirmedDisbursement = true,
   remainingPartnerBalance,
   onSuccess,
@@ -50,8 +50,8 @@ export function AddActivityModal({
     new Date().toISOString().slice(0, 10)
   );
   const [location, setLocation] = useState("");
+  const [beneficiariesReachedCount, setBeneficiariesReachedCount] = useState("");
   const [beneficiariesReached, setBeneficiariesReached] = useState("");
-  const [fundsSpent, setFundsSpent] = useState("");
   const [documentUrl, setDocumentUrl] = useState("");
 
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
@@ -60,14 +60,64 @@ export function AddActivityModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+    setErrorMessage(null);
+
+    if (initialActivity) {
+      setStageId(initialActivity.stageId || "");
+      setTitle(cleanStageTitle(initialActivity.title) || initialActivity.title || "");
+      setDescription(initialActivity.description || "");
+      const parsedDate = initialActivity.activityDate
+        ? new Date(initialActivity.activityDate)
+        : new Date();
+      setActivityDate(
+        !isNaN(parsedDate.getTime())
+          ? parsedDate.toISOString().slice(0, 10)
+          : new Date().toISOString().slice(0, 10)
+      );
+      setLocation(initialActivity.location || "");
+      setBeneficiariesReachedCount(
+        initialActivity.beneficiariesReachedCount !== null &&
+          initialActivity.beneficiariesReachedCount !== undefined
+          ? String(initialActivity.beneficiariesReachedCount)
+          : ""
+      );
+      setBeneficiariesReached(initialActivity.beneficiariesReached || "");
+      setDocumentUrl(initialActivity.documentUrl || "");
+
+      let parsedPhotos: string[] = [];
+      if (initialActivity.mediaUrls) {
+        try {
+          const arr = JSON.parse(initialActivity.mediaUrls);
+          if (Array.isArray(arr)) parsedPhotos = arr;
+        } catch {
+          if (typeof initialActivity.mediaUrls === "string" && initialActivity.mediaUrls.startsWith("http")) {
+            parsedPhotos = [initialActivity.mediaUrls];
+          }
+        }
+      }
+      setMediaUrls(parsedPhotos);
+      return;
+    }
+
+    setTitle("");
+    setDescription("");
+    setActivityDate(new Date().toISOString().slice(0, 10));
+    setLocation("");
+    setBeneficiariesReachedCount("");
+    setBeneficiariesReached("");
+    setDocumentUrl("");
+    setMediaUrls([]);
     if (defaultStageId) {
       setStageId(defaultStageId);
       const st = stages.find((s) => s.id === defaultStageId);
-      if (st && !title) {
+      if (st) {
         setTitle(cleanStageTitle(st.title));
       }
+    } else {
+      setStageId("");
     }
-  }, [defaultStageId, stages]);
+  }, [isOpen, initialActivity, defaultStageId, stages]);
 
   const handleStageChange = (newStageId: string) => {
     setStageId(newStageId);
@@ -131,6 +181,8 @@ export function AddActivityModal({
     setMediaUrls((prev) => prev.filter((_, idx) => idx !== index));
   };
 
+  const isEditMode = Boolean(initialActivity);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim() || !activityDate) {
@@ -138,18 +190,8 @@ export function AddActivityModal({
       return;
     }
 
-    if (!hasConfirmedDisbursement) {
+    if (!isEditMode && !hasConfirmedDisbursement) {
       setErrorMessage("Pencairan dana termin awal (Termin 1) diperlukan sebelum laporan kegiatan dapat disimpan.");
-      return;
-    }
-
-    if (
-      remainingPartnerBalance !== undefined &&
-      fundsSpent &&
-      parseCurrencyInput(fundsSpent) > remainingPartnerBalance
-    ) {
-      const formattedBalance = "Rp " + Math.round(remainingPartnerBalance).toLocaleString("id-ID");
-      setErrorMessage(`Nominal dana terpakai melebihi sisa kas mitra (${formattedBalance})`);
       return;
     }
 
@@ -166,14 +208,19 @@ export function AddActivityModal({
         description: description.trim(),
         activityDate,
         location: location.trim() || null,
+        beneficiariesReachedCount:
+          beneficiariesReachedCount.trim() !== "" ? Number(beneficiariesReachedCount) : null,
         beneficiariesReached: beneficiariesReached.trim() || null,
-        fundsSpent: fundsSpent ? parseCurrencyInput(fundsSpent) : null,
         mediaUrls: mediaUrls.length > 0 ? mediaUrls : null,
         documentUrl: documentUrl.trim() || null,
       };
 
-      const res = await fetch(`/api/programs/${programId}/activities`, {
-        method: "POST",
+      const endpoint = isEditMode
+        ? `/api/programs/${programId}/activities/${initialActivity!.id}`
+        : `/api/programs/${programId}/activities`;
+
+      const res = await fetch(endpoint, {
+        method: isEditMode ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -184,7 +231,7 @@ export function AddActivityModal({
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.message || "Gagal mengunggah laporan aktivitas");
+        throw new Error(json.message || "Gagal menyimpan laporan aktivitas");
       }
 
       onSuccess();
@@ -202,13 +249,13 @@ export function AddActivityModal({
       {/* Modal Container: Diperluas ke max-w-5xl dengan layout lega dan proporsional */}
       <div className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl my-4 sm:my-8 flex flex-col max-h-[94vh] overflow-hidden border border-slate-200/80">
         {/* Header */}
-        <div className="flex items-start justify-between p-6 sm:px-8 pb-5 border-b border-slate-100 shrink-0 bg-white">
+        <div className="flex items-start justify-between p-6 sm:px-8 pb-5 border-b border-[#DBEAFE]/90 shrink-0 bg-white">
           <div className="space-y-1">
-            <span className="text-xs font-bold text-[#181343] uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#10519B] uppercase tracking-wider block">
               Log Lapangan &amp; Bukti Kegiatan
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#181343] tracking-tight">
-              Tambah Laporan Progres Kegiatan
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A2558] tracking-tight">
+              {isEditMode ? "Edit Laporan Progres Kegiatan" : "Tambah Laporan Progres Kegiatan"}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 truncate max-w-2xl">
               Program: <span className="font-semibold text-slate-700">{programTitle}</span>
@@ -310,61 +357,38 @@ export function AddActivityModal({
                 </div>
               </div>
 
-              {/* Penerima Manfaat Sesi Ini */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-slate-700 flex items-center gap-1.5 text-xs sm:text-sm">
-                  <Users className="w-4 h-4 text-[#181343]" />
-                  Penerima Manfaat Sesi Ini
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: 150 Warga &amp; 30 Nelayan Pesisir"
-                  value={beneficiariesReached}
-                  onChange={(e) => setBeneficiariesReached(e.target.value)}
-                  className="w-full px-4 h-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 transition"
-                />
-              </div>
-
-              {/* Dana Terpakai di Sesi Ini (Dedicated Full-Width Row, Bebas Patah Kata & Tidak Terpotong) */}
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                  <label className="font-bold text-slate-800 flex items-center gap-2 text-xs sm:text-sm">
-                    <Coins className="w-4 h-4 text-[#181343] shrink-0" />
-                    <span>Dana Terpakai di Sesi Ini</span>
-                    <span className="text-slate-400 font-normal text-xs">(Opsional)</span>
+              {/* Total & Rincian Penerima Manfaat Sesi Ini */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-700 flex items-center gap-1.5 text-xs sm:text-sm">
+                    <Users className="w-4 h-4 text-[#181343]" />
+                    Total Penerima Manfaat Sesi Ini
                   </label>
-                  {remainingPartnerBalance !== undefined && (
-                    <div className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1 rounded-lg self-start sm:self-auto shrink-0">
-                      Sisa Kas Mitra: <strong className="text-slate-900">Rp {Math.round(remainingPartnerBalance).toLocaleString("id-ID")}</strong>
-                    </div>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 select-none">
-                    Rp
-                  </span>
                   <input
                     type="text"
                     inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="0"
-                    value={formatCurrencyInput(fundsSpent)}
-                    onChange={(e) => {
-                      const clean = e.target.value.replace(/[^\d]/g, "");
-                      setFundsSpent(clean);
-                    }}
-                    className="w-full pl-11 pr-4 h-11 sm:h-12 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] text-sm font-semibold text-slate-800 placeholder:text-slate-300 transition"
+                    placeholder="Contoh: 130"
+                    value={beneficiariesReachedCount}
+                    onChange={(e) =>
+                      setBeneficiariesReachedCount(e.target.value.replace(/[^\d]/g, ""))
+                    }
+                    className="w-full px-4 h-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] text-xs sm:text-sm font-bold text-slate-800 placeholder:text-slate-400 transition"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400">
-                  Kosongkan jika kegiatan ini tidak menggunakan anggaran kas mitra secara langsung.
-                </p>
-                {remainingPartnerBalance !== undefined && fundsSpent && parseCurrencyInput(fundsSpent) > remainingPartnerBalance && (
-                  <p className="text-xs font-semibold text-rose-600">
-                    Nominal melebihi sisa kas mitra saat ini (Rp {Math.round(remainingPartnerBalance).toLocaleString("id-ID")})
-                  </p>
-                )}
+
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-700 flex items-center gap-1.5 text-xs sm:text-sm">
+                    Rincian Penerima Manfaat
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                    value={beneficiariesReached}
+                    onChange={(e) => setBeneficiariesReached(e.target.value)}
+                    className="w-full px-4 h-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#181343]/15 focus:border-[#181343] text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 transition"
+                  />
+                </div>
               </div>
 
               {/* Deskripsi Kegiatan */}
@@ -504,13 +528,10 @@ export function AddActivityModal({
             }}
             disabled={
               isSubmitting ||
-              !hasConfirmedDisbursement ||
-              (remainingPartnerBalance !== undefined &&
-                !!fundsSpent &&
-                parseCurrencyInput(fundsSpent) > remainingPartnerBalance)
+              (!isEditMode && !hasConfirmedDisbursement)
             }
           >
-            Simpan Laporan Kegiatan
+            {isEditMode ? "Simpan Perubahan" : "Simpan Laporan Kegiatan"}
           </Button>
         </div>
       </div>

@@ -387,7 +387,10 @@ export function PartnerPerformanceEvaluationView({
         totalBudget += b;
         totalSpent += s;
 
-        const ben = parseBeneficiariesCount(prog.actualBeneficiaries || prog.targetBeneficiaries);
+        const ben = parseBeneficiariesCount(
+          prog.actualBeneficiaries || prog.targetBeneficiaries,
+          prog.actualBeneficiariesCount ?? prog.targetBeneficiariesCount
+        );
         totalBeneficiaries += ben;
 
         if (prog.status === "COMPLETED") completedProgs += 1;

@@ -104,6 +104,7 @@ export function CollaborationDetailModal({
   }, [collaboration?.opportunityFocusArea]);
 
   const [finalBudget, setFinalBudget] = useState("");
+  const [targetBeneficiariesCount, setTargetBeneficiariesCount] = useState("");
   const [targetBeneficiaries, setTargetBeneficiaries] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -141,6 +142,12 @@ export function CollaborationDetailModal({
   useEffect(() => {
     if (collaboration) {
       setFinalBudget(collaboration.finalBudget ? String(parseFloat(collaboration.finalBudget)) : "");
+      setTargetBeneficiariesCount(
+        collaboration.targetBeneficiariesCount !== null &&
+          collaboration.targetBeneficiariesCount !== undefined
+          ? String(collaboration.targetBeneficiariesCount)
+          : ""
+      );
       setTargetBeneficiaries(collaboration.targetBeneficiaries || "");
       setStartDate(collaboration.startDate ? collaboration.startDate.substring(0, 10) : "");
       setEndDate(collaboration.endDate ? collaboration.endDate.substring(0, 10) : "");
@@ -467,6 +474,8 @@ export function CollaborationDetailModal({
         },
         body: JSON.stringify({
           finalBudget: budgetNum,
+          targetBeneficiariesCount:
+            targetBeneficiariesCount.trim() !== "" ? Number(targetBeneficiariesCount) : null,
           targetBeneficiaries: targetBeneficiaries.trim() || null,
           startDate: startDate ? new Date(startDate).toISOString() : null,
           endDate: endDate ? new Date(endDate).toISOString() : null,
@@ -660,29 +669,58 @@ export function CollaborationDetailModal({
                     )}
                   </div>
 
-                  {/* Field 2: Target Penerima Manfaat */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Target Penerima Manfaat
-                    </label>
-                    {isAgreed || isCancelled ? (
-                      <div className="p-3 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] min-h-[46px] flex items-center">
-                        <div className="text-xs font-semibold text-[#181343]">
-                          {targetBeneficiaries || "-"}
+                  {/* Field 2: Total & Rincian Target Penerima Manfaat */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Total Target Penerima Manfaat
+                      </label>
+                      {isAgreed || isCancelled ? (
+                        <div className="p-3 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] min-h-[46px] flex items-center">
+                          <div className="text-xs font-bold text-[#181343]">
+                            {targetBeneficiariesCount
+                              ? `${Number(targetBeneficiariesCount).toLocaleString("id-ID")} penerima`
+                              : "-"}
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="relative">
-                        <Users className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                      ) : (
+                        <div className="relative">
+                          <Users className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={targetBeneficiariesCount}
+                            onChange={(e) =>
+                              setTargetBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))
+                            }
+                            placeholder="Contoh: 130"
+                            className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E8EA] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 text-[#181343] placeholder:text-slate-400"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Rincian Target Penerima Manfaat
+                      </label>
+                      {isAgreed || isCancelled ? (
+                        <div className="p-3 rounded-xl bg-[#F9F9FB] border border-[#E8E8EA] min-h-[46px] flex items-center">
+                          <div className="text-xs font-semibold text-[#181343]">
+                            {targetBeneficiaries || "-"}
+                          </div>
+                        </div>
+                      ) : (
                         <input
                           type="text"
+                          maxLength={255}
                           value={targetBeneficiaries}
                           onChange={(e) => setTargetBeneficiaries(e.target.value)}
-                          placeholder="Contoh: 150 KK Nelayan & 50 Pemuda Desa"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E8E8EA] text-xs focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 text-[#181343] placeholder:text-slate-400"
+                          placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EA] text-xs focus:outline-none focus:ring-2 focus:ring-[#181343]/10 focus:border-[#181343]/30 text-[#181343] placeholder:text-slate-400"
                         />
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   {/* Field 3: Tanggal Mulai Program */}

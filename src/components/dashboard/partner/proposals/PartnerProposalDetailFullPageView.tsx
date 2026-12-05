@@ -418,7 +418,10 @@ export function PartnerProposalDetailFullPageView({
               className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 min-h-[38px]"
               title={proposal.targetBeneficiaries || "Belum ditentukan"}
             >
-              {proposal.targetBeneficiaries || "Belum ditentukan"}
+              {proposal.targetBeneficiariesCount !== null &&
+              proposal.targetBeneficiariesCount !== undefined
+                ? `${proposal.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${proposal.targetBeneficiaries ? ` — ${proposal.targetBeneficiaries}` : ""}`
+                : proposal.targetBeneficiaries || "Belum ditentukan"}
             </p>
             <div className="pt-2 border-t border-white/15 text-[11px] text-blue-100/90">
               Penerima manfaat langsung

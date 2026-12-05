@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { proposalStatusEnum } from "@/db/schema/proposals";
+import { beneficiaryCountSchema } from "@/common/utils/beneficiaries";
 
 export const createProposalSchema = z.object({
   opportunityId: z.string().uuid("ID Opportunity tidak valid"),
@@ -25,7 +26,12 @@ export const createProposalSchema = z.object({
     .max(60, "Durasi maksimal 60 bulan")
     .optional()
     .nullable(),
-  targetBeneficiaries: z.string().max(255).optional().nullable(),
+  targetBeneficiariesCount: beneficiaryCountSchema,
+  targetBeneficiaries: z
+    .string()
+    .max(255, "Target penerima manfaat maksimal 255 karakter")
+    .optional()
+    .nullable(),
   documentUrl: z.string().optional().nullable().or(z.literal("")),
 });
 
@@ -55,7 +61,12 @@ export const updateProposalSchema = z.object({
     .max(60, "Durasi maksimal 60 bulan")
     .optional()
     .nullable(),
-  targetBeneficiaries: z.string().max(255).optional().nullable(),
+  targetBeneficiariesCount: beneficiaryCountSchema,
+  targetBeneficiaries: z
+    .string()
+    .max(255, "Target penerima manfaat maksimal 255 karakter")
+    .optional()
+    .nullable(),
   documentUrl: z.string().optional().nullable().or(z.literal("")),
 });
 
@@ -71,27 +82,31 @@ export const optimizeProposalSchema = z.object({
   proposalId: z.string().uuid("ID Proposal tidak valid").optional().nullable(),
   title: z
     .string()
-    .min(3, "Judul proposal minimal 3 karakter")
+    .min(1, "Judul proposal wajib diisi")
     .max(255, "Judul proposal maksimal 255 karakter"),
-  summary: z
-    .string()
-    .min(10, "Ringkasan teknis proposal minimal 10 karakter"),
+  summary: z.string().min(1, "Ringkasan teknis proposal wajib diisi"),
   proposedBudget: z
     .union([z.number(), z.string()])
+    .optional()
+    .nullable()
     .transform((val) => {
-      if (typeof val === "number") return val.toString();
+      if (val === undefined || val === null || val === "") return "0";
+      if (typeof val === "number") return isNaN(val) ? "0" : val.toString();
       const cleaned = val.replace(/[^\d.]/g, "");
       return cleaned || "0";
     })
-    .refine((val) => parseFloat(val) > 0, "Anggaran yang diajukan harus lebih dari 0"),
+    .refine((val) => parseFloat(val) >= 0, "Anggaran tidak boleh bernilai negatif"),
   durationMonths: z
-    .number()
-    .int("Durasi harus bilangan bulat bulan")
-    .min(1, "Durasi minimal 1 bulan")
-    .max(60, "Durasi maksimal 60 bulan")
+    .union([z.number(), z.string()])
     .optional()
-    .nullable(),
-  targetBeneficiaries: z.string().max(255).optional().nullable(),
+    .nullable()
+    .transform((val) => {
+      if (val === undefined || val === null || val === "") return null;
+      const num = typeof val === "number" ? val : parseInt(String(val), 10);
+      return isNaN(num) || num <= 0 ? null : Math.min(60, Math.round(num));
+    }),
+  targetBeneficiariesCount: beneficiaryCountSchema,
+  targetBeneficiaries: z.string().max(1000).optional().nullable(),
   documentUrl: z.string().optional().nullable().or(z.literal("")),
 });
 

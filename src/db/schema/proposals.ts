@@ -30,6 +30,7 @@ export const proposals = mysqlTable("proposals", {
   summary: text("summary").notNull(),
   proposedBudget: decimal("proposed_budget", { precision: 15, scale: 2 }).notNull(),
   durationMonths: int("duration_months"),
+  targetBeneficiariesCount: int("target_beneficiaries_count"),
   targetBeneficiaries: varchar("target_beneficiaries", { length: 255 }),
   documentUrl: text("document_url"),
   feedback: text("feedback"),

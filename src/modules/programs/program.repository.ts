@@ -49,7 +49,7 @@ export class ProgramRepository {
         const totalActivitiesCount = stages.length > 0 ? stages.length : activities.length;
         const completedActivitiesCount =
           stages.length > 0
-            ? stages.filter((s) => s.status === "COMPLETED").length
+            ? stages.filter((s) => s.status === "COMPLETED" || activities.some((a) => a.stageId === s.id && a.status === "VERIFIED")).length
             : activities.filter((a) => a.status === "VERIFIED").length;
 
         const pendingVerificationCount = activities.filter(
@@ -64,12 +64,7 @@ export class ProgramRepository {
           totalActivitiesCount - completedActivitiesCount
         );
 
-        const activityProgressPercent =
-          totalActivitiesCount > 0
-            ? Math.round((completedActivitiesCount / totalActivitiesCount) * 100)
-            : prog.status === "COMPLETED"
-            ? 100
-            : 0;
+        const activityProgressPercent = prog.status === "COMPLETED" ? 100 : (totalActivitiesCount > 0 ? Math.round((completedActivitiesCount / totalActivitiesCount) * 100) : 0);
 
         // Next activity & timeline
         const nextStage = stages.find((s) => s.status !== "COMPLETED");

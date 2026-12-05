@@ -178,16 +178,23 @@ export class FinanceService {
         );
       }
 
-      const spentOnTranche = await this.financeRepository.getDisbursementSpent(dto.disbursementId);
-      const trancheTotal = Number(disbursement.amount || 0);
-      const remainingTranche = Math.max(0, trancheTotal - spentOnTranche);
+      const { remaining: remainingTranche } =
+        await this.financeRepository.getDisbursementRolloverRemaining(programId, dto.disbursementId);
 
       if (amountNum > remainingTranche) {
         const formattedAmt = "Rp " + Math.round(amountNum).toLocaleString("id-ID");
         const formattedRemainingTranche = "Rp " + Math.round(remainingTranche).toLocaleString("id-ID");
         throw new BadRequestError(
-          `Nominal belanja (${formattedAmt}) melebihi sisa alokasi dana ${disbursement.trancheName} (${formattedRemainingTranche}). Silakan sesuaikan nominal nota.`
+          `Nominal belanja (${formattedAmt}) melebihi sisa alokasi dana ${disbursement.trancheName} termasuk sisa termin sebelumnya (${formattedRemainingTranche}). Silakan sesuaikan nominal nota.`
         );
+      }
+    }
+
+    // STRICT GUARDRAIL 3: Validasi Tahapan Pelaksanaan (jika tahapan dipilih)
+    if (dto.stageId) {
+      const stage = await this.financeRepository.findStageInProgram(dto.stageId, programId);
+      if (!stage) {
+        throw new NotFoundError("Data tahapan pelaksanaan tidak ditemukan pada program ini");
       }
     }
 

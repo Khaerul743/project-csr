@@ -51,6 +51,7 @@ export function ProgramDetailModal({
   const [activeTab, setActiveTab] = useState<"activities" | "finances" | "overview" | "reviews">("activities");
   const [status, setStatus] = useState<ProgramStatus>("PLANNED");
   const [spentBudget, setSpentBudget] = useState("");
+  const [actualBeneficiariesCount, setActualBeneficiariesCount] = useState("");
   const [actualBeneficiaries, setActualBeneficiaries] = useState("");
   const [description, setDescription] = useState("");
 
@@ -62,6 +63,11 @@ export function ProgramDetailModal({
       setActiveTab("activities");
       setStatus(program.status);
       setSpentBudget(program.spentBudget ? String(parseFloat(program.spentBudget)) : "0");
+      setActualBeneficiariesCount(
+        program.actualBeneficiariesCount !== null && program.actualBeneficiariesCount !== undefined
+          ? String(program.actualBeneficiariesCount)
+          : ""
+      );
       setActualBeneficiaries(program.actualBeneficiaries || "");
       setDescription(program.description || "");
       setErrorMsg(null);
@@ -102,6 +108,8 @@ export function ProgramDetailModal({
         body: JSON.stringify({
           status,
           spentBudget: parseCurrencyInput(spentBudget),
+          actualBeneficiariesCount:
+            actualBeneficiariesCount.trim() !== "" ? Number(actualBeneficiariesCount) : null,
           actualBeneficiaries: actualBeneficiaries.trim() || null,
           description: description.trim() || null,
         }),
@@ -321,9 +329,11 @@ export function ProgramDetailModal({
               <span className="text-[11px] font-semibold text-slate-400 block">
                 Target Manfaat
               </span>
-              <div className="text-xs font-bold text-slate-800 truncate flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-purple-600" />
-                {program.targetBeneficiaries || "-"}
+              <div className="text-xs font-bold text-slate-800 truncate flex items-center gap-1" title={program.targetBeneficiaries || undefined}>
+                <Users className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                {program.targetBeneficiariesCount !== null && program.targetBeneficiariesCount !== undefined
+                  ? `${program.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${program.targetBeneficiaries ? ` (${program.targetBeneficiaries})` : ""}`
+                  : program.targetBeneficiaries || "-"}
               </div>
             </div>
 
@@ -411,19 +421,40 @@ export function ProgramDetailModal({
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                  Realisasi Penerima Manfaat Aktual
+                  Total Realisasi Penerima Manfaat
                 </label>
                 <input
                   type="text"
-                  value={actualBeneficiaries}
-                  onChange={(e) => setActualBeneficiaries(e.target.value)}
-                  placeholder="Contoh: 120 KK Nelayan & 40 Anak Sekolah"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  inputMode="numeric"
+                  value={actualBeneficiariesCount}
+                  onChange={(e) =>
+                    setActualBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))
+                  }
+                  placeholder="Contoh: 130"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  Target awal: {program.targetBeneficiaries || "-"}
+                  Target awal:{" "}
+                  {program.targetBeneficiariesCount !== null &&
+                  program.targetBeneficiariesCount !== undefined
+                    ? `${program.targetBeneficiariesCount.toLocaleString("id-ID")} penerima`
+                    : program.targetBeneficiaries || "-"}
                 </span>
               </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                Rincian Penerima Manfaat Aktual
+              </label>
+              <input
+                type="text"
+                maxLength={255}
+                value={actualBeneficiaries}
+                onChange={(e) => setActualBeneficiaries(e.target.value)}
+                placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              />
             </div>
 
             {/* Progress Notes / Description */}

@@ -96,6 +96,9 @@ export class CollaborationService {
 
     const updatePayload: any = {};
     if (finalBudget !== undefined) updatePayload.finalBudget = finalBudget;
+    if (dto.targetBeneficiariesCount !== undefined) {
+      updatePayload.targetBeneficiariesCount = dto.targetBeneficiariesCount ?? null;
+    }
     if (dto.targetBeneficiaries !== undefined) updatePayload.targetBeneficiaries = dto.targetBeneficiaries;
     if (startDate !== undefined) updatePayload.startDate = startDate;
     if (endDate !== undefined) updatePayload.endDate = endDate;

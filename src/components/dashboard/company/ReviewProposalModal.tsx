@@ -345,8 +345,11 @@ export function ReviewProposalModal({
                 <Users className="w-3.5 h-3.5 text-[#181343]" />
                 <span>Target Penerima Manfaat</span>
               </div>
-              <p className="text-sm font-extrabold text-slate-900 truncate">
-                {proposal.targetBeneficiaries || "Masyarakat Umum"}
+              <p className="text-sm font-extrabold text-slate-900 truncate" title={proposal.targetBeneficiaries || undefined}>
+                {proposal.targetBeneficiariesCount !== null &&
+                proposal.targetBeneficiariesCount !== undefined
+                  ? `${proposal.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${proposal.targetBeneficiaries ? ` (${proposal.targetBeneficiaries})` : ""}`
+                  : proposal.targetBeneficiaries || "Masyarakat Umum"}
               </p>
             </div>
           </div>

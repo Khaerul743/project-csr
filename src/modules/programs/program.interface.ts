@@ -34,7 +34,9 @@ export interface UpdateProgramDTO {
   focusArea?: CsrFocusArea;
   budget?: string | number;
   spentBudget?: string | number;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
+  actualBeneficiariesCount?: number | null;
   actualBeneficiaries?: string | null;
   targetCity?: string | null;
   targetProvince?: string | null;

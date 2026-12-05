@@ -2550,7 +2550,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         {paginatedPrograms.map((prog) => {
                           const categoryConfig = getProgramCategoryVisual(prog.focusArea);
                           const CategoryIcon = categoryConfig.icon;
-                          const activityProgress = Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
+                          const activityProgress =
+                            prog.status === "COMPLETED"
+                              ? 100
+                              : Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
                           const pendingVerif = prog.pendingVerificationCount ?? 0;
                           const budgetNum = parseFloat(prog.budget || "0");
                           const spentNum = parseFloat(prog.spentBudget || "0");

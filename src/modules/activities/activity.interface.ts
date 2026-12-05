@@ -15,6 +15,7 @@ export interface CreateActivityDTO {
   description: string;
   activityDate: string | Date;
   location?: string | null;
+  beneficiariesReachedCount?: number | null;
   beneficiariesReached?: string | null;
   fundsSpent?: string | number | null;
   mediaUrls?: string[] | string | null;
@@ -33,6 +34,7 @@ export interface UpdateActivityDTO {
   description?: string;
   activityDate?: string | Date;
   location?: string | null;
+  beneficiariesReachedCount?: number | null;
   beneficiariesReached?: string | null;
   fundsSpent?: string | number | null;
   mediaUrls?: string[] | string | null;

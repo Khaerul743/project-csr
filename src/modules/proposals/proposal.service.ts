@@ -82,6 +82,7 @@ export class ProposalService {
       summary: dto.summary.trim(),
       proposedBudget,
       durationMonths: dto.durationMonths || null,
+      targetBeneficiariesCount: dto.targetBeneficiariesCount ?? null,
       targetBeneficiaries: dto.targetBeneficiaries?.trim() || null,
       documentUrl: dto.documentUrl || null,
       status: "SUBMITTED",
@@ -225,6 +226,9 @@ export class ProposalService {
       updatePayload.proposedBudget = cleaned;
     }
     if (dto.durationMonths !== undefined) updatePayload.durationMonths = dto.durationMonths;
+    if (dto.targetBeneficiariesCount !== undefined) {
+      updatePayload.targetBeneficiariesCount = dto.targetBeneficiariesCount ?? null;
+    }
     if (dto.targetBeneficiaries !== undefined) {
       updatePayload.targetBeneficiaries = dto.targetBeneficiaries?.trim() || null;
     }

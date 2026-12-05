@@ -103,7 +103,10 @@ export function CompanyFinancialOversightView({
       totalBudget += budgetNum;
       totalSpent += spentNum;
 
-      const benCount = parseBeneficiariesCount(prog.actualBeneficiaries || prog.targetBeneficiaries);
+      const benCount = parseBeneficiariesCount(
+        prog.actualBeneficiaries || prog.targetBeneficiaries,
+        prog.actualBeneficiariesCount ?? prog.targetBeneficiariesCount
+      );
       totalBeneficiaries += benCount;
     });
 
@@ -264,7 +267,10 @@ export function CompanyFinancialOversightView({
       const spent = parseFloat(p.spentBudget || "0") || 0;
       const unspent = Math.max(0, budget - spent);
       const rate = budget > 0 ? ((spent / budget) * 100).toFixed(2) : "0.00";
-      const benCount = parseBeneficiariesCount(p.actualBeneficiaries || p.targetBeneficiaries);
+      const benCount = parseBeneficiariesCount(
+        p.actualBeneficiaries || p.targetBeneficiaries,
+        p.actualBeneficiariesCount ?? p.targetBeneficiariesCount
+      );
 
       return [
         `"${p.title.replace(/"/g, '""')}"`,

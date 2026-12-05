@@ -5,6 +5,7 @@ import {
   NewProgramStage,
 } from "@/db/schema/program-stages";
 import { programActivities } from "@/db/schema/program-activities";
+import { programExpenses } from "@/db/schema/program-expenses";
 import { programs } from "@/db/schema/programs";
 import { collaborations } from "@/db/schema/collaborations";
 import { proposals } from "@/db/schema/proposals";
@@ -13,6 +14,9 @@ import { eq, asc, count } from "drizzle-orm";
 
 export interface ProgramStageWithCount extends ProgramStage {
   activityCount: number;
+  realizedBudget: number;
+  verifiedBudget: number;
+  expenseCount: number;
 }
 
 export interface ProgramProposalContext {
@@ -44,32 +48,69 @@ export interface ProgramProposalContext {
 
 export class ProgramStageRepository {
   async findByProgramId(programId: string): Promise<ProgramStageWithCount[]> {
-    const rows = await db
-      .select({
-        id: programStages.id,
-        programId: programStages.programId,
-        orderIndex: programStages.orderIndex,
-        title: programStages.title,
-        description: programStages.description,
-        targetTimeline: programStages.targetTimeline,
-        expectedEvidence: programStages.expectedEvidence,
-        suggestedKpi: programStages.suggestedKpi,
-        status: programStages.status,
-        source: programStages.source,
-        createdAt: programStages.createdAt,
-        updatedAt: programStages.updatedAt,
-        activityCount: count(programActivities.id),
-      })
-      .from(programStages)
-      .leftJoin(programActivities, eq(programStages.id, programActivities.stageId))
-      .where(eq(programStages.programId, programId))
-      .groupBy(programStages.id)
-      .orderBy(asc(programStages.orderIndex));
+    const [rows, stageExpenses] = await Promise.all([
+      db
+        .select({
+          id: programStages.id,
+          programId: programStages.programId,
+          orderIndex: programStages.orderIndex,
+          title: programStages.title,
+          description: programStages.description,
+          targetTimeline: programStages.targetTimeline,
+          expectedEvidence: programStages.expectedEvidence,
+          suggestedKpi: programStages.suggestedKpi,
+          status: programStages.status,
+          source: programStages.source,
+          createdAt: programStages.createdAt,
+          updatedAt: programStages.updatedAt,
+          activityCount: count(programActivities.id),
+        })
+        .from(programStages)
+        .leftJoin(programActivities, eq(programStages.id, programActivities.stageId))
+        .where(eq(programStages.programId, programId))
+        .groupBy(programStages.id)
+        .orderBy(asc(programStages.orderIndex)),
+      db
+        .select({
+          stageId: programExpenses.stageId,
+          amount: programExpenses.amount,
+          verificationStatus: programExpenses.verificationStatus,
+        })
+        .from(programExpenses)
+        .where(eq(programExpenses.programId, programId)),
+    ]);
 
-    return rows.map((r) => ({
-      ...r,
-      activityCount: Number(r.activityCount || 0),
-    }));
+    const expenseMap = new Map<
+      string,
+      { realizedBudget: number; verifiedBudget: number; expenseCount: number }
+    >();
+
+    for (const exp of stageExpenses) {
+      if (!exp.stageId) continue;
+      const amt = Number(exp.amount || 0);
+      const curr = expenseMap.get(exp.stageId) || {
+        realizedBudget: 0,
+        verifiedBudget: 0,
+        expenseCount: 0,
+      };
+      curr.realizedBudget += amt;
+      if (exp.verificationStatus === "VERIFIED") {
+        curr.verifiedBudget += amt;
+      }
+      curr.expenseCount += 1;
+      expenseMap.set(exp.stageId, curr);
+    }
+
+    return rows.map((r) => {
+      const expStats = expenseMap.get(r.id);
+      return {
+        ...r,
+        activityCount: Number(r.activityCount || 0),
+        realizedBudget: expStats?.realizedBudget ?? 0,
+        verifiedBudget: expStats?.verifiedBudget ?? 0,
+        expenseCount: expStats?.expenseCount ?? 0,
+      };
+    });
   }
 
   async findById(id: string): Promise<ProgramStage | null> {

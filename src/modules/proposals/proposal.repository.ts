@@ -309,6 +309,7 @@ export class ProposalRepository {
         companyId: proposal.companyId!,
         partnerId: proposal.partnerId,
         finalBudget: proposal.proposedBudget,
+        targetBeneficiariesCount: proposal.targetBeneficiariesCount ?? null,
         targetBeneficiaries: proposal.targetBeneficiaries,
         status: "NEGOTIATION",
       });

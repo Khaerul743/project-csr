@@ -124,8 +124,8 @@ export function TestimonialsSection() {
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-all duration-200 cursor-pointer ${activeIndex === idx
-                      ? "bg-[#181343] text-white shadow-sm"
-                      : "text-slate-600 hover:text-[#181343] hover:bg-white/60"
+                    ? "bg-[#181343] text-white shadow-sm"
+                    : "text-slate-600 hover:text-[#181343] hover:bg-white/60"
                     }`}
                 >
                   {t.categoryLabel}
@@ -259,8 +259,8 @@ export function TestimonialsSection() {
               key={t.id}
               onClick={() => setActiveIndex(idx)}
               className={`rounded-2xl p-6 transition-all duration-200 cursor-pointer border h-full ${activeIndex === idx
-                  ? "bg-white border-[#181343] shadow-md ring-1 ring-[#181343]"
-                  : "bg-[#F9F9FB] border-[#E5E7EB] hover:bg-white hover:border-slate-400"
+                ? "bg-white border-[#181343] shadow-md ring-1 ring-[#181343]"
+                : "bg-[#F9F9FB] border-[#E5E7EB] hover:bg-white hover:border-slate-400"
                 }`}
             >
               <div className="flex items-center justify-between mb-3">

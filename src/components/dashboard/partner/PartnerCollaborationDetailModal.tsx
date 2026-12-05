@@ -430,8 +430,11 @@ export function PartnerCollaborationDetailModal({
                 <Users className="w-3.5 h-3.5 text-[#181343]" />
                 <span className="text-[11px] font-semibold text-slate-500">Penerima Manfaat</span>
               </div>
-              <div className="text-xs font-bold text-slate-800 truncate">
-                {collaboration.targetBeneficiaries || "-"}
+              <div className="text-xs font-bold text-slate-800 truncate" title={collaboration.targetBeneficiaries || undefined}>
+                {collaboration.targetBeneficiariesCount !== null &&
+                collaboration.targetBeneficiariesCount !== undefined
+                  ? `${collaboration.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${collaboration.targetBeneficiaries ? ` (${collaboration.targetBeneficiaries})` : ""}`
+                  : collaboration.targetBeneficiaries || "-"}
               </div>
             </div>
 

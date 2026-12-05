@@ -18,7 +18,9 @@ import {
   EXPENSE_CATEGORY_CONFIG,
   ProgramDisbursementItem,
   ProgramExpenseItem,
+  computeTrancheAllocations,
 } from "./types";
+import { ProgramStageItem, cleanStageTitle } from "../activities/types";
 import { formatRupiah, formatCurrencyInput, parseCurrencyInput } from "../company/helpers";
 
 interface AddExpenseModalProps {
@@ -27,6 +29,7 @@ interface AddExpenseModalProps {
   programId: string;
   disbursements: ProgramDisbursementItem[];
   expenses?: ProgramExpenseItem[];
+  stages?: ProgramStageItem[];
   partnerBalance: number;
   onSuccess: () => void;
 }
@@ -37,6 +40,7 @@ export function AddExpenseModal({
   programId,
   disbursements,
   expenses = [],
+  stages = [],
   partnerBalance,
   onSuccess,
 }: AddExpenseModalProps) {
@@ -48,6 +52,7 @@ export function AddExpenseModal({
     new Date().toISOString().slice(0, 10)
   );
   const [disbursementId, setDisbursementId] = useState<string>("");
+  const [stageId, setStageId] = useState<string>("");
   const [receiptUrl, setReceiptUrl] = useState("");
 
   const [isUploading, setIsUploading] = useState(false);
@@ -56,19 +61,8 @@ export function AddExpenseModal({
 
   const confirmedDisbursements = disbursements.filter((d) => d.status === "CONFIRMED");
 
-  // Hitung akumulasi belanja dan sisa alokasi tiap termin terkonfirmasi
-  const trancheAllocations = confirmedDisbursements.map((d) => {
-    const spent = (expenses || [])
-      .filter((e) => e.disbursementId === d.id)
-      .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
-    const trancheTotal = Number(d.amount || 0);
-    const remaining = Math.max(0, trancheTotal - spent);
-    return {
-      ...d,
-      spent,
-      remaining,
-    };
-  });
+  // Hitung akumulasi belanja dan sisa alokasi tiap termin terkonfirmasi secara berantai (rollover)
+  const trancheAllocations = computeTrancheAllocations(disbursements, expenses);
 
   const selectedTranche = trancheAllocations.find((t) => t.id === disbursementId);
 
@@ -166,6 +160,7 @@ export function AddExpenseModal({
         },
         body: JSON.stringify({
           disbursementId: disbursementId || null,
+          stageId: stageId || null,
           category,
           title,
           description: description || null,
@@ -308,19 +303,6 @@ export function AddExpenseModal({
                 />
               </div>
 
-              {/* Over-budget warnings */}
-              {isOverGeneralBalance && currentAmtNum > 0 && partnerBalance > 0 && (
-                <p className="text-[11px] text-rose-600 font-bold mt-1.5 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Melebihi sisa kas mitra ({formatRupiah(partnerBalance)})
-                </p>
-              )}
-              {isOverTranche && currentAmtNum > 0 && selectedTranche && (
-                <p className="text-[11px] text-rose-600 font-bold mt-1.5 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Melebihi alokasi {selectedTranche.trancheName} ({formatRupiah(selectedTranche.remaining)})
-                </p>
-              )}
             </div>
 
             <div>
@@ -338,6 +320,23 @@ export function AddExpenseModal({
                 />
               </div>
             </div>
+
+            {/* Full-width single over-budget warning banner */}
+            {currentAmtNum > 0 && ((isOverGeneralBalance && partnerBalance > 0) || (isOverTranche && selectedTranche)) && (
+              <div className="sm:col-span-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>
+                  {isOverGeneralBalance && partnerBalance > 0
+                    ? `Nominal melebihi sisa kas mitra (${formatRupiah(partnerBalance)}).`
+                    : `Nominal melebihi sisa alokasi ${selectedTranche?.trancheName} (${formatRupiah(selectedTranche?.remaining || 0)}).`}
+                  {isOverGeneralBalance &&
+                    isOverTranche &&
+                    selectedTranche &&
+                    selectedTranche.remaining !== partnerBalance &&
+                    ` Batas termin dipilih: ${formatRupiah(selectedTranche.remaining)}.`}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Tranche Link (Optional) */}
@@ -349,22 +348,50 @@ export function AddExpenseModal({
               <select
                 value={disbursementId}
                 onChange={(e) => setDisbursementId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all bg-white"
               >
                 <option value="">-- Umum / Gabungan Termin --</option>
                 {trancheAllocations.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.trancheName} - Sisa: {formatRupiah(t.remaining)} (Pagu: {formatRupiah(t.amount)})
+                    {t.trancheName} — Sisa {formatRupiah(t.remaining)}
                   </option>
                 ))}
               </select>
 
               {selectedTranche && (
-                <div className="mt-1.5 p-2 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-between text-[11px]">
-                  <span className="text-teal-700 font-medium">Sisa Alokasi {selectedTranche.trancheName}:</span>
-                  <span className="font-bold text-teal-900">{formatRupiah(selectedTranche.remaining)}</span>
+                <div className="mt-2 p-2.5 rounded-xl bg-teal-50 border border-teal-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-teal-800 font-medium">
+                    Pagu Termin: <strong className="text-teal-950">{formatRupiah(selectedTranche.amount)}</strong>
+                    {selectedTranche.rolloverIn > 0 && (
+                      <> + Sisa Termin Sblm: <strong className="text-teal-950">{formatRupiah(selectedTranche.rolloverIn)}</strong></>
+                    )}
+                  </span>
+                  <span className="font-bold text-teal-900 shrink-0">
+                    Total Sisa: {formatRupiah(selectedTranche.remaining)}
+                  </span>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Stage Link (Optional) */}
+          {stages.length > 0 && (
+            <div>
+              <label className="text-xs font-bold text-slate-700 block mb-1">
+                Tahapan Pelaksanaan Terkait (Opsional)
+              </label>
+              <select
+                value={stageId}
+                onChange={(e) => setStageId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B] transition-all bg-white"
+              >
+                <option value="">-- Umum / Lintas Tahapan --</option>
+                {stages.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    Tahap {st.orderIndex}: {cleanStageTitle(st.title) || st.title}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 

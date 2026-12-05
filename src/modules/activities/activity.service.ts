@@ -8,6 +8,9 @@ import {
   ActivityWithDetails,
 } from "./activity.interface";
 import { ProgramActivity } from "@/db/schema/program-activities";
+import { programStages } from "@/db/schema/program-stages";
+import { db } from "@/db";
+import { and, eq } from "drizzle-orm";
 import {
   NotFoundError,
   ForBiddenError,
@@ -70,10 +73,6 @@ export class ActivityService {
       }
     }
 
-    // Format funds spent
-    const fundsSpentNum = input.fundsSpent ? parseFloat(String(input.fundsSpent)) : 0;
-    const safeFundsSpent = isNaN(fundsSpentNum) ? "0" : fundsSpentNum.toFixed(2);
-
     const activityDate = input.activityDate instanceof Date
       ? input.activityDate
       : new Date(input.activityDate);
@@ -90,15 +89,6 @@ export class ActivityService {
           "Pelaksanaan tahapan dan pelaporan kegiatan lapangan belum dapat dimulai karena perusahaan belum mencairkan dana termin awal (Termin 1) atau dana belum dikonfirmasi masuk ke rekening kas mitra. Pastikan pencairan dana termin telah diproses terlebih dahulu."
         );
       }
-
-      // Validasi: Dana terpakai per sesi kegiatan tidak boleh melampaui sisa saldo kas aktif yang dikelola mitra
-      if (fundsSpentNum > 0 && fundsSpentNum > summary.remainingPartnerBalance) {
-        const formattedSpent = "Rp " + Math.round(fundsSpentNum).toLocaleString("id-ID");
-        const formattedBalance = "Rp " + Math.round(summary.remainingPartnerBalance).toLocaleString("id-ID");
-        throw new BadRequestError(
-          `Nominal dana terpakai pada sesi ini (${formattedSpent}) melebihi sisa saldo kas yang dikelola mitra (${formattedBalance}). Silakan sesuaikan nominal penggunaan dana atau tunggu pencairan termin berikutnya.`
-        );
-      }
     }
 
     const created = await this.activityRepository.create({
@@ -109,8 +99,9 @@ export class ActivityService {
       description: input.description.trim(),
       activityDate,
       location: input.location?.trim() || null,
+      beneficiariesReachedCount: input.beneficiariesReachedCount ?? null,
       beneficiariesReached: input.beneficiariesReached?.trim() || null,
-      fundsSpent: safeFundsSpent,
+      fundsSpent: "0",
       mediaUrls: mediaUrlsStr,
       documentUrl: input.documentUrl?.trim() || null,
       status: "SUBMITTED",
@@ -123,13 +114,12 @@ export class ActivityService {
       });
     }
 
-    // If funds were reported in this activity, accumulate spentBudget if greater
-    if (fundsSpentNum > 0) {
-      const currentSpent = program.spentBudget ? parseFloat(program.spentBudget) : 0;
-      const newTotalSpent = currentSpent + fundsSpentNum;
-      await this.programRepository.update(programId, {
-        spentBudget: newTotalSpent.toFixed(2),
-      });
+    // Automatically move linked stage from PENDING -> IN_PROGRESS when activity is submitted
+    if (input.stageId) {
+      await db
+        .update(programStages)
+        .set({ status: "IN_PROGRESS" })
+        .where(and(eq(programStages.id, input.stageId), eq(programStages.status, "PENDING")));
     }
 
     return created;
@@ -166,6 +156,93 @@ export class ActivityService {
     }
     if (input.stageId !== undefined) {
       updateData.stageId = input.stageId || null;
+    }
+
+    const updated = await this.activityRepository.update(activityId, updateData);
+
+    const resolvedStageId = input.stageId !== undefined ? input.stageId : activity.stageId;
+    if (input.status === "VERIFIED" && resolvedStageId) {
+      await db
+        .update(programStages)
+        .set({ status: "COMPLETED" })
+        .where(eq(programStages.id, resolvedStageId));
+    }
+
+    return updated;
+  }
+
+  async updateActivity(
+    activityId: string,
+    input: UpdateActivityDTO,
+    authUser: JwtUserPayload
+  ): Promise<ProgramActivity> {
+    const activity = await this.activityRepository.findById(activityId);
+    if (!activity) {
+      throw new NotFoundError("Aktivitas tidak ditemukan");
+    }
+
+    const program = await this.programRepository.findById(activity.programId);
+    if (!program) {
+      throw new NotFoundError("Program pelaksanaan tidak ditemukan");
+    }
+
+    if (authUser.role !== "PARTNER_ADMIN" || authUser.partnerId !== program.partnerId) {
+      throw new ForBiddenError(
+        "Hanya mitra pelaksana program yang dapat mengubah laporan aktivitas"
+      );
+    }
+
+    if (activity.status === "VERIFIED") {
+      throw new BadRequestError(
+        "Laporan aktivitas yang sudah diverifikasi perusahaan tidak dapat diubah"
+      );
+    }
+
+    const updateData: Partial<ProgramActivity> = {};
+
+    if (input.stageId !== undefined) {
+      updateData.stageId = input.stageId || null;
+    }
+    if (input.title !== undefined) {
+      updateData.title = input.title.trim();
+    }
+    if (input.description !== undefined) {
+      updateData.description = input.description.trim();
+    }
+    if (input.activityDate !== undefined) {
+      const parsedDate =
+        input.activityDate instanceof Date
+          ? input.activityDate
+          : new Date(input.activityDate);
+      if (isNaN(parsedDate.getTime())) {
+        throw new BadRequestError("Format tanggal kegiatan tidak valid");
+      }
+      updateData.activityDate = parsedDate;
+    }
+    if (input.location !== undefined) {
+      updateData.location = input.location?.trim() || null;
+    }
+    if (input.beneficiariesReachedCount !== undefined) {
+      updateData.beneficiariesReachedCount = input.beneficiariesReachedCount ?? null;
+    }
+    if (input.beneficiariesReached !== undefined) {
+      updateData.beneficiariesReached = input.beneficiariesReached?.trim() || null;
+    }
+    if (input.documentUrl !== undefined) {
+      updateData.documentUrl = input.documentUrl?.trim() || null;
+    }
+    if (input.mediaUrls !== undefined) {
+      if (Array.isArray(input.mediaUrls)) {
+        updateData.mediaUrls = input.mediaUrls.length > 0 ? JSON.stringify(input.mediaUrls) : null;
+      } else if (typeof input.mediaUrls === "string") {
+        updateData.mediaUrls = input.mediaUrls || null;
+      } else {
+        updateData.mediaUrls = null;
+      }
+    }
+
+    if (activity.status === "REVISION_REQUESTED") {
+      updateData.status = "SUBMITTED";
     }
 
     return this.activityRepository.update(activityId, updateData);

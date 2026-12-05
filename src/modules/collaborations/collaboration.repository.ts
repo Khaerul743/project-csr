@@ -330,6 +330,10 @@ export class CollaborationRepository {
           focusArea: (collabDetails.opportunityFocusArea as any) || "LAINNYA",
           budget: finalBudget,
           spentBudget: "0",
+          targetBeneficiariesCount:
+            data.targetBeneficiariesCount !== undefined
+              ? data.targetBeneficiariesCount
+              : (collabDetails.targetBeneficiariesCount ?? null),
           targetBeneficiaries: data.targetBeneficiaries || collabDetails.targetBeneficiaries || null,
           targetCity: collabDetails.opportunityTargetCity || null,
           startDate: data.startDate || null,

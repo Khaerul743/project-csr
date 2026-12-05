@@ -40,6 +40,7 @@ export function SubmitProposalModal({
   const [summary, setSummary] = useState("");
   const [proposedBudget, setProposedBudget] = useState("");
   const [durationMonths, setDurationMonths] = useState<number | "">(3);
+  const [targetBeneficiariesCount, setTargetBeneficiariesCount] = useState("");
   const [targetBeneficiaries, setTargetBeneficiaries] = useState("");
   const [documentUrl, setDocumentUrl] = useState("");
 
@@ -184,6 +185,7 @@ export function SubmitProposalModal({
           summary: summary.trim(),
           proposedBudget: budgetNum,
           durationMonths: durationMonths ? Number(durationMonths) : null,
+          targetBeneficiariesCount: targetBeneficiariesCount.trim() !== "" ? Number(targetBeneficiariesCount) : null,
           targetBeneficiaries: targetBeneficiaries.trim() || null,
           documentUrl: documentUrl.trim() || null,
         }),
@@ -349,21 +351,38 @@ export function SubmitProposalModal({
             </div>
           </div>
 
-          {/* Target Penerima Manfaat */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Target Penerima Manfaat
-            </label>
-            <div className="relative">
-              <Users className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+          {/* Total & Rincian Target Penerima Manfaat */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Total Target Penerima Manfaat
+              </label>
+              <div className="relative">
+                <Users className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                value={targetBeneficiaries}
-                onChange={(e) => setTargetBeneficiaries(e.target.value)}
-                placeholder="Contoh: 120 KK Nelayan Pesisir & 50 Pemuda Karang Taruna"
+                inputMode="numeric"
+                value={targetBeneficiariesCount}
+                onChange={(e) => setTargetBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))}
+                placeholder="Contoh: 130"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Rincian Target Penerima Manfaat
+            </label>
+            <input
+              type="text"
+              maxLength={255}
+              value={targetBeneficiaries}
+              onChange={(e) => setTargetBeneficiaries(e.target.value)}
+              placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+            />
+          </div>
           </div>
 
           {/* Dokumen Proposal / TOR */}

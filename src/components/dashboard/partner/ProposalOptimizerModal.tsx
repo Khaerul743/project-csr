@@ -37,6 +37,7 @@ export interface ProposalOptimizerModalProps {
     summary: string;
     proposedBudget: string | number;
     durationMonths?: number | "";
+    targetBeneficiariesCount?: number | null;
     targetBeneficiaries?: string;
     documentUrl?: string;
   };
@@ -69,6 +70,7 @@ export function ProposalOptimizerModal({
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Sesi login telah berakhir. Harap login kembali.");
 
+      const parsedDuration = Number(proposalData.durationMonths);
       const payload = {
         opportunityId,
         proposalId: proposalId || null,
@@ -76,9 +78,10 @@ export function ProposalOptimizerModal({
         summary: proposalData.summary.trim() || "Ringkasan teknis usulan program.",
         proposedBudget: proposalData.proposedBudget || 0,
         durationMonths:
-          typeof proposalData.durationMonths === "number" && proposalData.durationMonths > 0
-            ? proposalData.durationMonths
+          !isNaN(parsedDuration) && parsedDuration > 0
+            ? Math.min(60, Math.round(parsedDuration))
             : null,
+        targetBeneficiariesCount: proposalData.targetBeneficiariesCount ?? null,
         targetBeneficiaries: proposalData.targetBeneficiaries?.trim() || null,
         documentUrl: proposalData.documentUrl?.trim() || null,
       };
@@ -94,7 +97,11 @@ export function ProposalOptimizerModal({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.message || "Gagal mengoptimalkan proposal.");
+        const detailMsg =
+          Array.isArray(json?.details) && json.details.length > 0
+            ? json.details.map((d: any) => d?.message).filter(Boolean).join("; ")
+            : null;
+        throw new Error(detailMsg || json.message || "Gagal mengoptimalkan proposal.");
       }
 
       setResult(json.data);

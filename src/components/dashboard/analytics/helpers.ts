@@ -1,4 +1,5 @@
 import { CsrFocusArea, csrFocusAreaEnum } from "@/db/schema/csr-focus-areas";
+import { resolveBeneficiariesTotal } from "@/common/utils/beneficiaries";
 import {
   ProgramAnalyticsData,
   OverallEsgMetrics,
@@ -543,11 +544,11 @@ export function formatDate(val: string | null | undefined): string {
 /**
  * Extract numeric beneficiaries from string.
  */
-export function parseBeneficiariesCount(text: string | null | undefined): number {
-  if (!text) return 0;
-  const cleaned = text.replace(/[^0-9]/g, "");
-  const num = parseInt(cleaned, 10);
-  return isNaN(num) ? 0 : num;
+export function parseBeneficiariesCount(
+  text: string | null | undefined,
+  explicitCount?: number | null
+): number {
+  return resolveBeneficiariesTotal(explicitCount, text);
 }
 
 /**
@@ -688,7 +689,10 @@ export function computeEsgAnalytics(programs: ProgramAnalyticsData[]): {
   programs.forEach((prog) => {
     const b = prog.budget ? parseFloat(prog.budget) : 0;
     const s = prog.spentBudget ? parseFloat(prog.spentBudget) : 0;
-    const ben = parseBeneficiariesCount(prog.actualBeneficiaries || prog.targetBeneficiaries);
+    const ben = parseBeneficiariesCount(
+      prog.actualBeneficiaries || prog.targetBeneficiaries,
+      prog.actualBeneficiariesCount ?? prog.targetBeneficiariesCount
+    );
     totalAllocatedBudget += isNaN(b) ? 0 : b;
     totalSpentBudget += isNaN(s) ? 0 : s;
     totalBeneficiaries += ben;

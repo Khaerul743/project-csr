@@ -13,7 +13,7 @@ import {
 } from "./template.validation";
 
 export class TemplateController {
-  constructor(private readonly templateService: TemplateService) {}
+  constructor(private readonly templateService: TemplateService) { }
 
   async list(request: Request): Promise<NextResponse> {
     try {

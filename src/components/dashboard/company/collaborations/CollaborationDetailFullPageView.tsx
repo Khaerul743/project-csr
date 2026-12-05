@@ -97,6 +97,7 @@ export function CollaborationDetailFullPageView({
 
   // Form States
   const [finalBudget, setFinalBudget] = useState("");
+  const [targetBeneficiariesCount, setTargetBeneficiariesCount] = useState("");
   const [targetBeneficiaries, setTargetBeneficiaries] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -144,6 +145,12 @@ export function CollaborationDetailFullPageView({
           : collaboration.proposedBudget
             ? String(collaboration.proposedBudget)
             : ""
+      );
+      setTargetBeneficiariesCount(
+        collaboration.targetBeneficiariesCount !== null &&
+          collaboration.targetBeneficiariesCount !== undefined
+          ? String(collaboration.targetBeneficiariesCount)
+          : ""
       );
       setTargetBeneficiaries(collaboration.targetBeneficiaries || "");
       setStartDate(
@@ -518,6 +525,8 @@ export function CollaborationDetailFullPageView({
         },
         body: JSON.stringify({
           finalBudget: budgetNum,
+          targetBeneficiariesCount:
+            targetBeneficiariesCount.trim() !== "" ? Number(targetBeneficiariesCount) : null,
           targetBeneficiaries: targetBeneficiaries.trim() || null,
           startDate: startDate ? new Date(startDate).toISOString() : null,
           endDate: endDate ? new Date(endDate).toISOString() : null,
@@ -857,25 +866,41 @@ export function CollaborationDetailFullPageView({
                 </div>
               </div>
 
-              {/* Field 2: Target Sasaran & Penerima Manfaat */}
+              {/* Field 2: Total Target Penerima Manfaat */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-[13px] font-semibold text-[#0A2558] block">
-                  Target Sasaran &amp; Penerima Manfaat
+                  Total Target Penerima Manfaat
                 </label>
                 <div className="relative">
                   <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
+                    inputMode="numeric"
                     disabled={isAgreed || isCancelled}
-                    value={targetBeneficiaries}
-                    onChange={(e) => setTargetBeneficiaries(e.target.value)}
-                    placeholder="Contoh: 30 orang penerima manfaat langsung..."
-                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                    value={targetBeneficiariesCount}
+                    onChange={(e) =>
+                      setTargetBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))
+                    }
+                    placeholder="Contoh: 130"
+                    className="w-full h-11 pl-10 pr-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-bold disabled:opacity-75 disabled:cursor-not-allowed"
                   />
                 </div>
-                <span className="text-[11px] text-[#64748B]">
-                  Kelompok masyarakat sasaran utama yang menerima dampak langsung program.
-                </span>
+              </div>
+
+              {/* Field 2b: Rincian Target Penerima Manfaat (Full Width) */}
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <label className="text-[13px] font-semibold text-[#0A2558] block">
+                  Rincian Target Penerima Manfaat
+                </label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  disabled={isAgreed || isCancelled}
+                  value={targetBeneficiaries}
+                  onChange={(e) => setTargetBeneficiaries(e.target.value)}
+                  placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                  className="w-full h-11 px-4 bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#93C5FD] rounded-xl text-[14px] text-[#0A2558] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:bg-white focus-visible:border-[#1765F5] focus-visible:ring-2 focus-visible:ring-[#1765F5]/15 transition-all font-medium disabled:opacity-75 disabled:cursor-not-allowed"
+                />
               </div>
 
               {/* Field 3: Tanggal Mulai Pelaksanaan */}
@@ -1501,109 +1526,109 @@ export function CollaborationDetailFullPageView({
         <ModalPortal>
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
             <div className="bg-white w-full max-w-lg rounded-2xl border border-[#DBEAFE] shadow-xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#DBEAFE] pb-3">
-              <h3 className="text-sm font-bold text-[#0A2558]">
-                {editingMilestoneId ? "Edit Tahapan Milestone" : "Tambah Tahapan Milestone Baru"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsMilestoneModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-[#0A2558] hover:bg-slate-100 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveMilestone} className="space-y-3.5">
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-[#0A2558]">
-                  Judul Tahapan Kegiatan <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Contoh: Seleksi Peserta & Sosialisasi Lapangan"
-                  value={milestoneFormTitle}
-                  onChange={(e) => setMilestoneFormTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-[#0A2558]">
-                  Target Waktu Pelaksanaan
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Bulan 1 (Minggu 1-2)"
-                  value={milestoneFormTimeline}
-                  onChange={(e) => setMilestoneFormTimeline(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-semibold text-[#0A2558]">
-                  Deskripsi Kegiatan
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Uraian singkat rincian kegiatan pada tahapan ini..."
-                  value={milestoneFormDesc}
-                  onChange={(e) => setMilestoneFormDesc(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-[#0A2558]">
-                    Target Output / KPI
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: 60 peserta terpilih"
-                    value={milestoneFormKpi}
-                    onChange={(e) => setMilestoneFormKpi(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-semibold text-[#0A2558]">
-                    Bukti Pelaksanaan
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: Berita Acara & Daftar Hadir"
-                    value={milestoneFormEvidence}
-                    onChange={(e) => setMilestoneFormEvidence(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#DBEAFE]">
-                <Button
+              <div className="flex items-center justify-between border-b border-[#DBEAFE] pb-3">
+                <h3 className="text-sm font-bold text-[#0A2558]">
+                  {editingMilestoneId ? "Edit Tahapan Milestone" : "Tambah Tahapan Milestone Baru"}
+                </h3>
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={() => setIsMilestoneModalOpen(false)}
-                  className="text-xs rounded-xl border-[#DBEAFE] text-[#0A2558] hover:bg-[#EDF6FF]"
+                  className="p-1 rounded-lg text-slate-400 hover:text-[#0A2558] hover:bg-slate-100 transition"
                 >
-                  Batal
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  className="text-xs font-bold rounded-xl px-4 shadow-sm shadow-[#10519B]/20"
-                >
-                  Simpan Tahapan
-                </Button>
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-            </form>
-          </div>
+
+              <form onSubmit={handleSaveMilestone} className="space-y-3.5">
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#0A2558]">
+                    Judul Tahapan Kegiatan <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: Seleksi Peserta & Sosialisasi Lapangan"
+                    value={milestoneFormTitle}
+                    onChange={(e) => setMilestoneFormTitle(e.target.value)}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#0A2558]">
+                    Target Waktu Pelaksanaan
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Contoh: Bulan 1 (Minggu 1-2)"
+                    value={milestoneFormTimeline}
+                    onChange={(e) => setMilestoneFormTimeline(e.target.value)}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-[#0A2558]">
+                    Deskripsi Kegiatan
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Uraian singkat rincian kegiatan pada tahapan ini..."
+                    value={milestoneFormDesc}
+                    onChange={(e) => setMilestoneFormDesc(e.target.value)}
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-[#0A2558]">
+                      Target Output / KPI
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: 60 peserta terpilih"
+                      value={milestoneFormKpi}
+                      onChange={(e) => setMilestoneFormKpi(e.target.value)}
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-[#0A2558]">
+                      Bukti Pelaksanaan
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: Berita Acara & Daftar Hadir"
+                      value={milestoneFormEvidence}
+                      onChange={(e) => setMilestoneFormEvidence(e.target.value)}
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-[#1765F5]/15 focus:border-[#1765F5] text-[#0A2558]"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#DBEAFE]">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsMilestoneModalOpen(false)}
+                    className="text-xs rounded-xl border-[#DBEAFE] text-[#0A2558] hover:bg-[#EDF6FF]"
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    className="text-xs font-bold rounded-xl px-4 shadow-sm shadow-[#10519B]/20"
+                  >
+                    Simpan Tahapan
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </ModalPortal>
       )}

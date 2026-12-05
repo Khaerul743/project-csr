@@ -252,8 +252,8 @@ export function IndonesiaBeneficiaryMap({
       if (p.targetCity) item.cities.add(p.targetCity);
       if (p.partnerName) item.partners.add(p.partnerName);
 
-      const targetNum = parseBeneficiariesCount(p.targetBeneficiaries);
-      const actualNum = parseBeneficiariesCount(p.actualBeneficiaries);
+      const targetNum = parseBeneficiariesCount(p.targetBeneficiaries, p.targetBeneficiariesCount);
+      const actualNum = parseBeneficiariesCount(p.actualBeneficiaries, p.actualBeneficiariesCount);
 
       item.targetBeneficiaries += targetNum;
       if (actualNum > 0) {

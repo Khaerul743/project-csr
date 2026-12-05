@@ -3,7 +3,7 @@ import { ApiResponse } from "@/common/utils/api-response";
 import { ErrorHandler } from "@/common/utils/error-handler";
 import { AuthGuard } from "@/common/guards/auth.guard";
 import { ActivityService } from "./activity.service";
-import { createActivitySchema, reviewActivitySchema } from "./activity.validation";
+import { createActivitySchema, reviewActivitySchema, updateActivitySchema } from "./activity.validation";
 
 export class ActivityController {
   constructor(private readonly activityService: ActivityService) {}
@@ -55,6 +55,26 @@ export class ActivityController {
       );
 
       return ApiResponse.success(updated, "Status verifikasi aktivitas berhasil diperbarui");
+    } catch (error) {
+      return ErrorHandler.handle(error);
+    }
+  }
+
+  async update(request: Request, activityId: string): Promise<NextResponse> {
+    try {
+      const authUser = AuthGuard.authenticate(request);
+      AuthGuard.authorize(authUser, ["PARTNER_ADMIN"]);
+
+      const body = await request.json();
+      const validatedInput = updateActivitySchema.parse(body);
+
+      const updated = await this.activityService.updateActivity(
+        activityId,
+        validatedInput,
+        authUser
+      );
+
+      return ApiResponse.success(updated, "Laporan aktivitas berhasil diperbarui");
     } catch (error) {
       return ErrorHandler.handle(error);
     }
