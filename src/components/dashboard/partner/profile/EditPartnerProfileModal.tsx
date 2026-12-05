@@ -21,6 +21,7 @@ import {
   Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { RegionSelectGroup } from "@/components/ui/region-select-group";
 import { INDONESIAN_REGIONS } from "../../company/opportunities/indonesian-regions";
 import { Badge } from "@/components/ui/badge";
@@ -312,7 +313,8 @@ export function EditPartnerProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95">
         {/* Header */}
         <div className="p-6 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/50">
@@ -1035,6 +1037,7 @@ export function EditPartnerProfileModal({
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

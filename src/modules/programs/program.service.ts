@@ -11,6 +11,7 @@ import {
   ProgramWithDetails,
 } from "./program.interface";
 import { Program } from "@/db/schema/programs";
+import { resolveBeneficiariesTotal } from "@/common/utils/beneficiaries";
 import { db } from "@/db";
 import { programStages } from "@/db/schema/program-stages";
 import { programActivities } from "@/db/schema/program-activities";
@@ -107,7 +108,9 @@ export class ProgramService {
     if (dto.focusArea) updatePayload.focusArea = dto.focusArea;
     if (budget !== undefined) updatePayload.budget = budget;
     if (spentBudget !== undefined) updatePayload.spentBudget = spentBudget;
+    if (dto.targetBeneficiariesCount !== undefined) updatePayload.targetBeneficiariesCount = dto.targetBeneficiariesCount ?? null;
     if (dto.targetBeneficiaries !== undefined) updatePayload.targetBeneficiaries = dto.targetBeneficiaries;
+    if (dto.actualBeneficiariesCount !== undefined) updatePayload.actualBeneficiariesCount = dto.actualBeneficiariesCount ?? null;
     if (dto.actualBeneficiaries !== undefined) updatePayload.actualBeneficiaries = dto.actualBeneficiaries;
     if (dto.targetCity !== undefined) updatePayload.targetCity = dto.targetCity;
     if (dto.targetProvince !== undefined) updatePayload.targetProvince = dto.targetProvince;
@@ -189,7 +192,9 @@ export class ProgramService {
       partnerName: program.partnerName || "Mitra Pelaksana",
       budget: program.budget,
       spentBudget: program.spentBudget || "0",
+      targetBeneficiariesCount: program.targetBeneficiariesCount,
       targetBeneficiaries: program.targetBeneficiaries,
+      actualBeneficiariesCount: program.actualBeneficiariesCount,
       actualBeneficiaries: program.actualBeneficiaries,
       verifiedExpensesCount: verifiedExpenses.length,
       stages: stages.map((s) => ({
@@ -201,9 +206,10 @@ export class ProgramService {
       activities: activities.map((a) => ({
         title: a.title,
         activityDate: a.activityDate,
-        beneficiariesCount: a.beneficiariesReached
-          ? parseInt(String(a.beneficiariesReached).replace(/[^\d]/g, ""), 10) || null
-          : null,
+        beneficiariesCount: resolveBeneficiariesTotal(
+          a.beneficiariesReachedCount,
+          a.beneficiariesReached
+        ) || null,
         status: a.status,
         location: a.location,
         description: a.description,

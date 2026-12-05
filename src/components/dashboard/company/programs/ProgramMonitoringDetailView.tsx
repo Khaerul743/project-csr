@@ -42,6 +42,7 @@ import {
   formatCurrencyInput,
   parseCurrencyInput,
 } from "../helpers";
+import { parseBeneficiariesCount } from "../../analytics/helpers";
 import { CsrFocusArea } from "@/db/schema/csr-focus-areas";
 import { ProgramStatus } from "@/db/schema/programs";
 import { ActivityTimeline } from "../../activities/ActivityTimeline";
@@ -139,6 +140,11 @@ export function ProgramMonitoringDetailView({
   const [spentBudget, setSpentBudget] = useState(
     initialProgram.spentBudget ? String(parseFloat(initialProgram.spentBudget)) : "0"
   );
+  const [actualBeneficiariesCount, setActualBeneficiariesCount] = useState(
+    initialProgram.actualBeneficiariesCount !== null && initialProgram.actualBeneficiariesCount !== undefined
+      ? String(initialProgram.actualBeneficiariesCount)
+      : ""
+  );
   const [actualBeneficiaries, setActualBeneficiaries] = useState(initialProgram.actualBeneficiaries || "");
   const [description, setDescription] = useState(initialProgram.description || "");
 
@@ -151,6 +157,11 @@ export function ProgramMonitoringDetailView({
     setCurrentProgram(initialProgram);
     setStatus(initialProgram.status);
     setSpentBudget(initialProgram.spentBudget ? String(parseFloat(initialProgram.spentBudget)) : "0");
+    setActualBeneficiariesCount(
+      initialProgram.actualBeneficiariesCount !== null && initialProgram.actualBeneficiariesCount !== undefined
+        ? String(initialProgram.actualBeneficiariesCount)
+        : ""
+    );
     setActualBeneficiaries(initialProgram.actualBeneficiaries || "");
     setDescription(initialProgram.description || "");
     setPartnerLogoError(false);
@@ -158,6 +169,30 @@ export function ProgramMonitoringDetailView({
     setErrorMsg(null);
     setSuccessMsg(null);
   }, [initialProgram]);
+
+  const syncVerifiedSpentBudget = async () => {
+    if (!initialProgram.id) return;
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) return;
+      const res = await fetch(`/api/programs/${initialProgram.id}/finances`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const verified = json?.data?.summary?.totalExpensesVerified;
+        if (typeof verified === "number") {
+          setSpentBudget(String(verified));
+        }
+      }
+    } catch {
+      // Ignore network errors
+    }
+  };
+
+  useEffect(() => {
+    syncVerifiedSpentBudget();
+  }, [initialProgram.id]);
 
   const program = currentProgram;
 
@@ -197,6 +232,8 @@ export function ProgramMonitoringDetailView({
         body: JSON.stringify({
           status,
           spentBudget: parseCurrencyInput(spentBudget),
+          actualBeneficiariesCount:
+            actualBeneficiariesCount.trim() !== "" ? Number(actualBeneficiariesCount) : null,
           actualBeneficiaries: actualBeneficiaries.trim() || null,
           description: description.trim() || null,
         }),
@@ -214,6 +251,8 @@ export function ProgramMonitoringDetailView({
         ...prev,
         status,
         spentBudget: String(spentBudget),
+        actualBeneficiariesCount:
+          actualBeneficiariesCount.trim() !== "" ? Number(actualBeneficiariesCount) : null,
         actualBeneficiaries: actualBeneficiaries.trim() || null,
         description: description.trim() || null,
         updatedAt: new Date().toISOString(),
@@ -512,34 +551,61 @@ export function ProgramMonitoringDetailView({
             </div>
           </div>
           <div className="space-y-1">
-            {program.actualBeneficiaries ? (
-              <div
-                className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight line-clamp-1 drop-shadow-2xs"
-                title={program.actualBeneficiaries}
-              >
-                {program.actualBeneficiaries}
-              </div>
-            ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-[28px] font-black text-white/70 tracking-tight leading-none">
-                  0
-                </span>
-                <span className="text-xs font-medium text-white/90 bg-white/15 border border-white/20 px-2 py-0.5 rounded-md">
-                  Belum dilaporkan
-                </span>
-              </div>
-            )}
-            <div className="pt-2">
-              <div className="pt-1.5 border-t border-white/15 flex items-center justify-between text-xs gap-1.5 text-blue-100/90">
-                <span className="shrink-0">Target:</span>
-                <span
-                  className="font-bold text-white truncate text-right"
-                  title={program.targetBeneficiaries || "-"}
-                >
-                  {program.targetBeneficiaries || "-"}
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const actualTotal = parseBeneficiariesCount(
+                program.actualBeneficiaries,
+                program.actualBeneficiariesCount
+              );
+              const targetTotal = parseBeneficiariesCount(
+                program.targetBeneficiaries,
+                program.targetBeneficiariesCount
+              );
+              const targetLabel =
+                targetTotal > 0
+                  ? `${targetTotal.toLocaleString("id-ID")} penerima${program.targetBeneficiaries ? ` (${program.targetBeneficiaries})` : ""}`
+                  : program.targetBeneficiaries || "-";
+              return (
+                <>
+                  {actualTotal > 0 || program.actualBeneficiaries ? (
+                    <div
+                      className="flex items-baseline gap-2"
+                      title={program.actualBeneficiaries || `${actualTotal} penerima`}
+                    >
+                      <span className="text-2xl sm:text-[28px] font-black text-white tabular-nums tracking-tight leading-none drop-shadow-2xs">
+                        {actualTotal > 0
+                          ? actualTotal.toLocaleString("id-ID")
+                          : program.actualBeneficiaries}
+                      </span>
+                      {actualTotal > 0 && (
+                        <span className="text-xs font-medium text-blue-100/90 truncate">
+                          penerima
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl sm:text-[28px] font-black text-white/70 tracking-tight leading-none">
+                        0
+                      </span>
+                      <span className="text-xs font-medium text-white/90 bg-white/15 border border-white/20 px-2 py-0.5 rounded-md">
+                        Belum dilaporkan
+                      </span>
+                    </div>
+                  )}
+                  <div className="pt-2">
+                    <div className="pt-1.5 border-t border-white/15 flex items-center justify-between text-xs gap-1.5 text-blue-100/90">
+                      <span className="shrink-0">Target:</span>
+                      <span
+                        className="font-bold text-white truncate text-right"
+                        title={targetLabel}
+                      >
+                        {targetLabel}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       </div>
@@ -630,7 +696,10 @@ export function ProgramMonitoringDetailView({
               agreedBudget={program.budget || "0"}
               role="COMPANY"
               isManagement={isManagement}
-              onFinancesUpdated={onProgramUpdated}
+              onFinancesUpdated={() => {
+                syncVerifiedSpentBudget();
+                if (onProgramUpdated) onProgramUpdated();
+              }}
             />
           )}
 
@@ -741,19 +810,53 @@ export function ProgramMonitoringDetailView({
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[#0A2558] block">
-                      Realisasi Penerima Manfaat Riil
+                      Total Realisasi Penerima Manfaat
                     </label>
                     <input
                       type="text"
-                      value={actualBeneficiaries}
-                      onChange={(e) => setActualBeneficiaries(e.target.value)}
-                      placeholder="Contoh: 150 KK Petani & 40 Anak Sekolah Dasar"
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#D9E8F9] text-xs text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/10 focus:border-[#10519B] transition-all"
+                      inputMode="numeric"
+                      value={actualBeneficiariesCount}
+                      onChange={(e) =>
+                        setActualBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))
+                      }
+                      placeholder="Contoh: 130"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#D9E8F9] text-xs font-bold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/10 focus:border-[#10519B] transition-all"
                     />
                     <span className="text-[11px] text-slate-500 block">
-                      Target kesepakatan: <strong>{program.targetBeneficiaries || "-"}</strong>
+                      Target kesepakatan:{" "}
+                      <strong>
+                        {parseBeneficiariesCount(
+                          program.targetBeneficiaries,
+                          program.targetBeneficiariesCount
+                        ) > 0
+                          ? `${parseBeneficiariesCount(
+                              program.targetBeneficiaries,
+                              program.targetBeneficiariesCount
+                            ).toLocaleString("id-ID")} penerima`
+                          : "-"}
+                      </strong>
                     </span>
                   </div>
+                </div>
+
+                {/* Rincian Penerima Manfaat Riil */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#0A2558] block">
+                    Rincian Penerima Manfaat Riil
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={255}
+                    value={actualBeneficiaries}
+                    onChange={(e) => setActualBeneficiaries(e.target.value)}
+                    placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#D9E8F9] text-xs text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/10 focus:border-[#10519B] transition-all"
+                  />
+                  {program.targetBeneficiaries && (
+                    <span className="text-[11px] text-slate-500 block">
+                      Rincian target: <strong>{program.targetBeneficiaries}</strong>
+                    </span>
+                  )}
                 </div>
 
                 {/* Description & Evaluation Notes */}

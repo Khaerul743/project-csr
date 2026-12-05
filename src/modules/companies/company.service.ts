@@ -3,6 +3,7 @@ import { AppLogger } from "@/common/logger/app-logger";
 import { JwtService } from "@/common/jwt/jwt.service";
 import { AuthRepository } from "@/modules/auth/auth.repository";
 import { CompanyRepository } from "./company.repository";
+import { resolveBeneficiariesTotal } from "@/common/utils/beneficiaries";
 import {
   CreateCompanyDTO,
   UpdateCompanyDTO,
@@ -204,16 +205,29 @@ export class CompanyService {
     // Helper for beneficiary parsing
     const parseBeneficiaries = (text: string | null | undefined): number => {
       if (!text) return 0;
-      const cleaned = text.replace(/[^0-9]/g, "");
-      const num = parseInt(cleaned, 10);
-      return isNaN(num) ? 0 : num;
+      const matches = text.match(/\d+(?:[.,]\d{3})*/g);
+      if (!matches) return 0;
+      return matches.reduce((sum, token) => {
+        const normalized = token.replace(/[.,]/g, "");
+        const num = parseInt(normalized, 10);
+        return sum + (isNaN(num) ? 0 : num);
+      }, 0);
     };
 
     for (const row of companyPrograms) {
       const p = row.program;
       const budgetNum = parseFloat(p.budget || "0") || 0;
-      const spentNum = parseFloat(p.spentBudget || "0") || 0;
-      const benCount = parseBeneficiaries(p.actualBeneficiaries || p.targetBeneficiaries);
+      const progDisbursements = disbursements.filter((d) => d.programId === p.id);
+      const progExpenses = expenses.filter((e) => e.programId === p.id);
+      const verifiedSpentNum = progExpenses
+        .filter((e) => e.verificationStatus === "VERIFIED")
+        .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+      const spentNum =
+        progExpenses.length > 0 ? verifiedSpentNum : parseFloat(p.spentBudget || "0") || 0;
+      const benCount = resolveBeneficiariesTotal(
+        p.actualBeneficiariesCount ?? p.targetBeneficiariesCount,
+        p.actualBeneficiaries || p.targetBeneficiaries
+      );
       const absorptionRate = budgetNum > 0 ? (spentNum / budgetNum) * 100 : 0;
       const costPerBen = benCount > 0 && spentNum > 0 ? Math.round(spentNum / benCount) : 0;
 
@@ -232,10 +246,9 @@ export class CompanyService {
       existingSector.programsCount += 1;
       sectorMap.set(focus, existingSector);
 
-      // Program tranches & expenses
-      const progDisbursements = disbursements.filter((d) => d.programId === p.id);
-      const progExpenses = expenses.filter((e) => e.programId === p.id);
-      const totalDisbursed = progDisbursements.reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+      const totalDisbursed = progDisbursements
+        .filter((d) => d.status !== "REJECTED")
+        .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
       const verifiedExpensesCount = progExpenses.filter((e) => e.verificationStatus === "VERIFIED").length;
       const pendingExpensesCount = progExpenses.filter((e) => e.verificationStatus === "PENDING").length;
 
@@ -353,9 +366,13 @@ export class CompanyService {
 
     const parseBeneficiaries = (text: string | null | undefined): number => {
       if (!text) return 0;
-      const cleaned = text.replace(/[^0-9]/g, "");
-      const num = parseInt(cleaned, 10);
-      return isNaN(num) ? 0 : num;
+      const matches = text.match(/\d+(?:[.,]\d{3})*/g);
+      if (!matches) return 0;
+      return matches.reduce((sum, token) => {
+        const normalized = token.replace(/[.,]/g, "");
+        const num = parseInt(normalized, 10);
+        return sum + (isNaN(num) ? 0 : num);
+      }, 0);
     };
 
     const evaluations: PartnerEvaluationItem[] = [];
@@ -376,7 +393,10 @@ export class CompanyService {
         const p = cp.program;
         totalBudget += parseFloat(p.budget || "0") || 0;
         totalSpent += parseFloat(p.spentBudget || "0") || 0;
-        totalBeneficiaries += parseBeneficiaries(p.actualBeneficiaries || p.targetBeneficiaries);
+        totalBeneficiaries += resolveBeneficiariesTotal(
+          p.actualBeneficiariesCount ?? p.targetBeneficiariesCount,
+          p.actualBeneficiaries || p.targetBeneficiaries
+        );
         if (p.status === "COMPLETED") completedProgramsCount += 1;
         if (p.status === "IN_PROGRESS") inProgressProgramsCount += 1;
       }

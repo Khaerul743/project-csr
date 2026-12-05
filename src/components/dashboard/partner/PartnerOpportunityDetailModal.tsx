@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { OpportunityItem } from "./types";
 import { FOCUS_AREA_CONFIG, STATUS_CONFIG, formatRupiah, formatDate } from "./helpers";
 
@@ -49,7 +50,8 @@ export function PartnerOpportunityDetailModal({
   const canApply = opportunity.status === "OPEN" || opportunity.status === "IN_REVIEW";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Banner Thumbnail (if available) */}
         {opportunity.bannerUrl && !bannerFailed && (
@@ -227,6 +229,7 @@ export function PartnerOpportunityDetailModal({
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

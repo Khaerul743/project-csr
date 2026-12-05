@@ -263,11 +263,11 @@ export class EmailService {
           customBodyText && customBodyText.trim()
             ? this.generateCustomOverdueHtml(customBodyText.trim())
             : this.generatePartnerOverdueHtml({
-                partnerName,
-                companyName,
-                programName,
-                responseDeadlineText,
-              }),
+              partnerName,
+              companyName,
+              programName,
+              responseDeadlineText,
+            }),
       });
 
       this.logger.info(

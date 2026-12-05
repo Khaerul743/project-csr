@@ -1,4 +1,4 @@
-import { mysqlTable, varchar, text, mysqlEnum, timestamp, decimal } from "drizzle-orm/mysql-core";
+import { mysqlTable, varchar, text, mysqlEnum, timestamp, decimal, int } from "drizzle-orm/mysql-core";
 import { opportunities } from "./opportunities";
 import { proposals } from "./proposals";
 import { companies } from "./companies";
@@ -28,6 +28,7 @@ export const collaborations = mysqlTable("collaborations", {
     .notNull()
     .references(() => partners.id),
   finalBudget: decimal("final_budget", { precision: 15, scale: 2 }),
+  targetBeneficiariesCount: int("target_beneficiaries_count"),
   targetBeneficiaries: varchar("target_beneficiaries", { length: 255 }),
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),

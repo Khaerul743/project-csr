@@ -210,7 +210,16 @@ export class EsgReportService {
     }
 
     // Hitung metrik estimasi
-    const benCount = this.parseNumeric(input.actualBeneficiaries) || this.parseNumeric(input.targetBeneficiaries) || 150;
+    const benCount =
+      (typeof input.actualBeneficiariesCount === "number" && input.actualBeneficiariesCount > 0
+        ? input.actualBeneficiariesCount
+        : null) ??
+      (typeof input.targetBeneficiariesCount === "number" && input.targetBeneficiariesCount > 0
+        ? input.targetBeneficiariesCount
+        : null) ??
+      (this.parseNumeric(input.actualBeneficiaries) ||
+        this.parseNumeric(input.targetBeneficiaries) ||
+        150);
     const costPerBen = benCount > 0 ? Math.round(budgetNum / benCount) : 0;
     const avgRating =
       input.reviews && input.reviews.length > 0

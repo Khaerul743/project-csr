@@ -38,6 +38,11 @@ export const invitePartnerSchema = z.object({
   responseDeadline: z.string().optional().nullable(),
 });
 
+export const updateInvitationSchema = z.object({
+  message: z.string().max(3000, "Pesan undangan maksimal 3000 karakter").optional().nullable(),
+  responseDeadline: z.string().optional().nullable(),
+});
+
 export const needPrioritizationRequestSchema = z.object({
   targetProvince: z
     .string()
@@ -76,4 +81,5 @@ export const needPrioritizationRequestSchema = z.object({
 export type CreateOpportunityInput = z.infer<typeof createOpportunitySchema>;
 export type UpdateOpportunityInput = z.infer<typeof updateOpportunitySchema>;
 export type InvitePartnerInput = z.infer<typeof invitePartnerSchema>;
+export type UpdateInvitationInput = z.infer<typeof updateInvitationSchema>;
 export type NeedPrioritizationRequestInput = z.infer<typeof needPrioritizationRequestSchema>;

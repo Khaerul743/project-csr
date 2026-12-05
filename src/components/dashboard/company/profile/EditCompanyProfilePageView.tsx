@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { ModalPortal } from "@/components/ui/modal";
 import {
   Building2,
   Palette,
@@ -34,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { INDONESIAN_REGIONS } from "../opportunities/indonesian-regions";
 import { CsrLeaderItem, CompanyDetailedProfile } from "@/modules/companies/company.interface";
+import { ImageCropperModal } from "@/components/dashboard/common/ImageCropperModal";
 
 export type ProfileCategoryTab = "info" | "branding" | "csr" | "legal";
 
@@ -151,6 +153,9 @@ export function EditCompanyProfilePageView({
   const [linkedinUrl, setLinkedinUrl] = useState(company?.linkedinUrl || "");
   const [logoUrl, setLogoUrl] = useState(company?.logoUrl || "");
   const [coverUrl, setCoverUrl] = useState(company?.coverUrl || "");
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
+  const [cropState, setCropState] = useState<{ file: File; mode: "logo" | "cover" } | null>(null);
   const [nibNumber, setNibNumber] = useState(company?.nibNumber || "");
   const [npwpNumber, setNpwpNumber] = useState(company?.npwpNumber || "");
   const [sustainabilityReportUrl, setSustainabilityReportUrl] = useState(company?.sustainabilityReportUrl || "");
@@ -276,26 +281,19 @@ export function EditCompanyProfilePageView({
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage("Ukuran logo maksimal 2MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage("Ukuran logo maksimal 5MB.");
       return;
     }
 
-    setIsUploadingLogo(true);
+    if (logoInputRef.current) logoInputRef.current.value = "";
     setErrorMessage(null);
-    try {
-      const url = await uploadFile(file, "logos");
-      setLogoUrl(url);
-    } catch (err: any) {
-      setErrorMessage(err.message || "Gagal mengunggah logo.");
-    } finally {
-      setIsUploadingLogo(false);
-      if (logoInputRef.current) logoInputRef.current.value = "";
-    }
+    setCropState({ file, mode: "logo" });
   };
 
-  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoverFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (coverInputRef.current) coverInputRef.current.value = "";
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -308,16 +306,56 @@ export function EditCompanyProfilePageView({
       return;
     }
 
+    setErrorMessage(null);
+    setCropState({ file, mode: "cover" });
+  };
+
+  const handleConfirmCroppedImage = async (croppedFile: File) => {
+    const mode = cropState?.mode;
+    setCropState(null);
+    if (!mode) return;
+
+    const objectUrl = URL.createObjectURL(croppedFile);
+
+    if (mode === "logo") {
+      setLogoPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return objectUrl;
+      });
+      setIsUploadingLogo(true);
+      setErrorMessage(null);
+      try {
+        const url = await uploadFile(croppedFile, "logos");
+        setLogoUrl(url);
+      } catch (err: any) {
+        setLogoPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return null;
+        });
+        setErrorMessage(err.message || "Gagal mengunggah logo.");
+      } finally {
+        setIsUploadingLogo(false);
+      }
+      return;
+    }
+
+    setCoverPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return objectUrl;
+    });
     setIsUploadingCover(true);
     setErrorMessage(null);
     try {
-      const url = await uploadFile(file, "covers");
+      const url = await uploadFile(croppedFile, "covers");
       setCoverUrl(url);
     } catch (err: any) {
+      setCoverPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setErrorMessage(err.message || "Gagal mengunggah foto sampul.");
     } finally {
       setIsUploadingCover(false);
-      if (coverInputRef.current) coverInputRef.current.value = "";
     }
   };
 
@@ -378,6 +416,18 @@ export function EditCompanyProfilePageView({
     if (!name.trim()) {
       setErrorMessage("Nama resmi perusahaan wajib diisi.");
       setActiveCategory("info");
+      return;
+    }
+
+    if (nibNumber.trim() && !/^\d+$/.test(nibNumber.trim())) {
+      setErrorMessage("Nomor Induk Berusaha (NIB) hanya boleh berisi angka.");
+      setActiveCategory("legal");
+      return;
+    }
+
+    if (npwpNumber.trim() && !/^\d+$/.test(npwpNumber.trim())) {
+      setErrorMessage("NPWP Badan Usaha hanya boleh berisi angka.");
+      setActiveCategory("legal");
       return;
     }
 
@@ -865,9 +915,10 @@ export function EditCompanyProfilePageView({
               {/* Logo Preview (Circular) */}
               <div className="relative group shrink-0">
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white bg-blue-50 flex items-center justify-center overflow-hidden p-2 shadow-xs">
-                  {logoUrl ? (
+                  {logoPreviewUrl || logoUrl ? (
                     <img
-                      src={logoUrl}
+                      key={logoPreviewUrl || logoUrl}
+                      src={logoPreviewUrl || logoUrl}
                       alt="Logo Perusahaan"
                       className="w-full h-full object-contain rounded-full"
                     />
@@ -909,10 +960,16 @@ export function EditCompanyProfilePageView({
                     {logoUrl ? "Ganti Logo" : "Unggah Logo"}
                   </Button>
 
-                  {logoUrl && (
+                  {(logoPreviewUrl || logoUrl) && (
                     <button
                       type="button"
-                      onClick={() => setLogoUrl("")}
+                      onClick={() => {
+                        setLogoUrl("");
+                        setLogoPreviewUrl((prev) => {
+                          if (prev) URL.revokeObjectURL(prev);
+                          return null;
+                        });
+                      }}
                       className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -945,8 +1002,8 @@ export function EditCompanyProfilePageView({
               className="hidden"
             />
 
-            {/* Cover Preview Box (16:5 ratio) */}
-            <div className="relative w-full h-44 sm:h-56 rounded-2xl border border-[#D9E8F9] overflow-hidden bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex items-center justify-center">
+            {/* Cover Preview Box (1920 x 480 / 4:1 ratio) */}
+            <div className="relative w-full aspect-[4/1] rounded-2xl border border-[#D9E8F9] overflow-hidden bg-gradient-to-r from-[#1067A9] via-[#0E60A1] to-[#0D5B99] flex items-center justify-center">
               {/* Subtle watermark grid */}
               <div
                 aria-hidden="true"
@@ -957,11 +1014,12 @@ export function EditCompanyProfilePageView({
                 }}
               />
 
-              {coverUrl ? (
+              {coverPreviewUrl || coverUrl ? (
                 <img
-                  src={coverUrl}
+                  key={coverPreviewUrl || coverUrl}
+                  src={coverPreviewUrl || coverUrl}
                   alt="Cover Banner"
-                  className="w-full h-full object-cover opacity-90 relative z-10"
+                  className="w-full h-full object-cover object-center relative z-10"
                 />
               ) : (
                 <div className="text-center text-blue-100 p-6 relative z-10">
@@ -991,13 +1049,19 @@ export function EditCompanyProfilePageView({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-[#0A2558] backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-[#D9E8F9]"
                 >
                   <Camera className="w-3.5 h-3.5 text-[#1067A9]" />
-                  <span>{coverUrl ? "Ganti Foto Sampul" : "Unggah Sampul"}</span>
+                  <span>{coverPreviewUrl || coverUrl ? "Ganti Foto Sampul" : "Unggah Sampul"}</span>
                 </button>
 
-                {coverUrl && (
+                {(coverPreviewUrl || coverUrl) && (
                   <button
                     type="button"
-                    onClick={() => setCoverUrl("")}
+                    onClick={() => {
+                      setCoverUrl("");
+                      setCoverPreviewUrl((prev) => {
+                        if (prev) URL.revokeObjectURL(prev);
+                        return null;
+                      });
+                    }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/95 hover:bg-white text-rose-600 backdrop-blur-md text-xs font-bold shadow-md transition-all cursor-pointer border border-rose-200"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1249,8 +1313,11 @@ export function EditCompanyProfilePageView({
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={13}
                   value={nibNumber}
-                  onChange={(e) => setNibNumber(e.target.value)}
+                  onChange={(e) => setNibNumber(e.target.value.replace(/\D/g, ""))}
                   placeholder="Contoh: 9120304859201"
                   className={INPUT_BASE_CLASS}
                 />
@@ -1260,13 +1327,16 @@ export function EditCompanyProfilePageView({
               <div>
                 <label className="text-[13px] font-semibold text-[#0A2558] block mb-1.5 flex items-center justify-between">
                   <span>NPWP Badan Usaha</span>
-                  <span className="text-[11px] font-normal text-slate-500">Nomor Pokok Wajib Pajak</span>
+                  <span className="text-[11px] font-normal text-slate-500">Nomor Pokok Wajib Pajak (hanya angka)</span>
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={16}
                   value={npwpNumber}
-                  onChange={(e) => setNpwpNumber(e.target.value)}
-                  placeholder="Contoh: 01.234.567.8-012.000"
+                  onChange={(e) => setNpwpNumber(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Contoh: 012345678012000"
                   className={INPUT_BASE_CLASS}
                 />
               </div>
@@ -1419,8 +1489,9 @@ export function EditCompanyProfilePageView({
       {/* CONFIRMATION MODAL (LEAVING WITH UNSAVED CHANGES) */}
       {/* ========================================================================= */}
       {isDiscardModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
@@ -1455,8 +1526,16 @@ export function EditCompanyProfilePageView({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
+      <ImageCropperModal
+        isOpen={Boolean(cropState)}
+        file={cropState?.file ?? null}
+        mode={cropState?.mode ?? "cover"}
+        onClose={() => setCropState(null)}
+        onConfirm={handleConfirmCroppedImage}
+      />
     </div>
   );
 }

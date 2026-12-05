@@ -9,6 +9,7 @@ export interface CreateProposalDTO {
   summary: string;
   proposedBudget: number | string;
   durationMonths?: number | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   documentUrl?: string | null;
 }
@@ -18,6 +19,7 @@ export interface UpdateProposalDTO {
   summary?: string;
   proposedBudget?: number | string;
   durationMonths?: number | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   documentUrl?: string | null;
 }
@@ -57,6 +59,7 @@ export interface OptimizeProposalDTO {
   summary: string;
   proposedBudget: number | string;
   durationMonths?: number | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   documentUrl?: string | null;
 }

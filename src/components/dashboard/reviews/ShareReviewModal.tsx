@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 
 interface ShareReviewModalProps {
   isOpen: boolean;
@@ -76,8 +77,9 @@ export function ShareReviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+        <div className="bg-white rounded-3xl border border-[#D9E8F9] shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95">
         {/* Header */}
         <div className="p-6 border-b border-[#D9E8F9] flex items-start justify-between gap-4 bg-[#F8FAFD]">
           <div className="flex items-center gap-3">
@@ -188,6 +190,7 @@ export function ShareReviewModal({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

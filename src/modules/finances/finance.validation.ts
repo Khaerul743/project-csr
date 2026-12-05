@@ -22,6 +22,7 @@ export const confirmDisbursementSchema = z.object({
 
 export const createExpenseSchema = z.object({
   disbursementId: z.string().uuid("ID pencairan tidak valid").optional().nullable().or(z.literal("")),
+  stageId: z.string().uuid("ID tahapan tidak valid").optional().nullable().or(z.literal("")),
   category: z.enum(expenseCategoryEnum),
   title: z.string().min(2, "Judul pengeluaran minimal 2 karakter").max(255),
   description: z.string().max(2000).optional().nullable().or(z.literal("")),

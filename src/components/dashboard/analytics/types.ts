@@ -7,7 +7,9 @@ export interface ProgramAnalyticsData {
   focusArea: string;
   budget: string;
   spentBudget?: string | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
+  actualBeneficiariesCount?: number | null;
   actualBeneficiaries?: string | null;
   targetCity?: string | null;
   targetProvince?: string | null;

@@ -372,7 +372,13 @@ export function ReviewProposalPageView({
 
           <div className="flex items-center gap-1.5 text-slate-500">
             <Users className="w-3.5 h-3.5 text-slate-400" />
-            <span>Sasaran: {proposal.targetBeneficiaries || "Masyarakat Umum"}</span>
+            <span>
+              Sasaran:{" "}
+              {proposal.targetBeneficiariesCount !== null &&
+              proposal.targetBeneficiariesCount !== undefined
+                ? `${proposal.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${proposal.targetBeneficiaries ? ` (${proposal.targetBeneficiaries})` : ""}`
+                : proposal.targetBeneficiaries || "Masyarakat Umum"}
+            </span>
           </div>
         </div>
       </div>

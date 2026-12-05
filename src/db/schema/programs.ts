@@ -1,4 +1,4 @@
-import { mysqlTable, varchar, text, mysqlEnum, timestamp, decimal } from "drizzle-orm/mysql-core";
+import { mysqlTable, varchar, text, mysqlEnum, timestamp, decimal, int } from "drizzle-orm/mysql-core";
 import { collaborations } from "./collaborations";
 import { opportunities } from "./opportunities";
 import { companies } from "./companies";
@@ -35,7 +35,9 @@ export const programs = mysqlTable("programs", {
   focusArea: mysqlEnum("focus_area", csrFocusAreaEnum).notNull(),
   budget: decimal("budget", { precision: 15, scale: 2 }).notNull(),
   spentBudget: decimal("spent_budget", { precision: 15, scale: 2 }).$defaultFn(() => "0"),
+  targetBeneficiariesCount: int("target_beneficiaries_count"),
   targetBeneficiaries: varchar("target_beneficiaries", { length: 255 }),
+  actualBeneficiariesCount: int("actual_beneficiaries_count"),
   actualBeneficiaries: varchar("actual_beneficiaries", { length: 255 }),
   targetCity: varchar("target_city", { length: 100 }),
   targetProvince: varchar("target_province", { length: 100 }),

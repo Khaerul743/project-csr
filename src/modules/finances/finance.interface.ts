@@ -26,6 +26,7 @@ export interface ConfirmDisbursementDTO {
 
 export interface CreateExpenseDTO {
   disbursementId?: string | null;
+  stageId?: string | null;
   category: ExpenseCategory;
   title: string;
   description?: string | null;
@@ -54,5 +55,9 @@ export interface ProgramFinancialSummary {
 export interface ProgramFinancesResponse {
   summary: ProgramFinancialSummary;
   disbursements: (ProgramDisbursement & { confirmedByName?: string | null })[];
-  expenses: (ProgramExpense & { verifiedByName?: string | null })[];
+  expenses: (ProgramExpense & {
+    verifiedByName?: string | null;
+    stageTitle?: string | null;
+    stageOrderIndex?: number | null;
+  })[];
 }

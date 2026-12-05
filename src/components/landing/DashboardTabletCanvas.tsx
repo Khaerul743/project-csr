@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { FilledKpiIcon } from "@/components/dashboard/common/FilledKpiIcons";
 import {
   LayoutDashboard,
   Target,
@@ -247,85 +248,91 @@ export function DashboardTabletCanvas() {
           </div>
         </div>
 
-        {/* 4 KPI Cards (Persis seperti di Halaman Dashboard dengan border-l 3.5px) */}
+        {/* 4 KPI Cards (Gradasi Biru SIPENA Seragam dengan Dashboard) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           {/* KPI 1: Total Pagu CSR */}
-          <div className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-2xs flex flex-col justify-between space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-slate-600">Total Pagu CSR</span>
-              <div className="w-6 h-6 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs">
-                <TrendingUp className="w-3 h-3" />
+          <div className="p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs flex flex-col justify-between space-y-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold text-blue-50/95">Total Pagu CSR</span>
+              <div className="w-6 h-6 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <FilledKpiIcon icon={TrendingUp} className="w-3 h-3 text-emerald-300" />
               </div>
             </div>
             <div className="space-y-0.5">
-              <div className="text-base sm:text-lg font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+              <div className="text-base sm:text-lg font-black text-white tabular-nums tracking-tight leading-none">
                 Rp 95 Jt
               </div>
-              <p className="text-[9px] text-slate-400 truncate">
+              <p className="text-[9px] text-blue-100/90 truncate">
                 Alokasi resmi dari 2 program
               </p>
             </div>
           </div>
 
           {/* KPI 2: Realisasi Anggaran */}
-          <div className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-2xs flex flex-col justify-between space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-slate-600">Realisasi Anggaran</span>
-              <div className="w-6 h-6 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs">
-                <Activity className="w-3 h-3" />
+          <div className="p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs flex flex-col justify-between space-y-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold text-blue-50/95">Realisasi Anggaran</span>
+              <div className="w-6 h-6 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <FilledKpiIcon icon={Activity} className="w-3 h-3 text-amber-300" />
               </div>
             </div>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <div className="flex items-baseline justify-between gap-1 leading-none">
-                <span className="text-base sm:text-lg font-black text-[#065F46] tabular-nums tracking-tight">
+                <span className="text-base sm:text-lg font-black text-white tabular-nums tracking-tight">
                   Rp 14 Jt
                 </span>
-                <span className="text-[8px] font-extrabold text-[#065F46] bg-emerald-100/90 border border-emerald-200/80 px-1.5 py-0.5 rounded-full tabular-nums">
+                <span className="text-[8px] font-bold text-white bg-white/20 border border-white/30 px-1.5 py-0.5 rounded-full tabular-nums">
                   15.3%
                 </span>
               </div>
-              <p className="text-[9px] text-slate-400 truncate">
+              <div className="w-full h-1 rounded-full bg-black/15 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-sky-200 via-white to-sky-100"
+                  style={{ width: "15.3%" }}
+                />
+              </div>
+              <p className="text-[9px] text-blue-100/90 truncate">
                 Serapan terverifikasi terhadap pagu
               </p>
             </div>
           </div>
 
           {/* KPI 3: Program Berjalan */}
-          <div className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#D9E8F9] border-l-[3.5px] border-l-[#2563EB] shadow-2xs flex flex-col justify-between space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-slate-600">Program Berjalan</span>
-              <div className="w-6 h-6 rounded-full bg-blue-50/90 border border-blue-200/60 text-[#2563EB] flex items-center justify-center shrink-0 shadow-2xs">
-                <Target className="w-3 h-3" />
+          <div className="p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs flex flex-col justify-between space-y-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold text-blue-50/95">Program Berjalan</span>
+              <div className="w-6 h-6 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <FilledKpiIcon icon={Target} className="w-3 h-3 text-sky-200" />
               </div>
             </div>
             <div className="space-y-0.5">
               <div className="flex items-baseline gap-1 leading-none">
-                <span className="text-base sm:text-lg font-black text-[#0A2558] tabular-nums tracking-tight">
+                <span className="text-base sm:text-lg font-black text-white tabular-nums tracking-tight">
                   0
                 </span>
-                <span className="text-[10px] font-semibold text-slate-400">
+                <span className="text-[10px] font-semibold text-blue-100/80">
                   / 2 program
                 </span>
               </div>
-              <p className="text-[9px] text-slate-400 truncate">
+              <p className="text-[9px] text-blue-100/90 truncate">
                 1 program telah selesai
               </p>
             </div>
           </div>
 
           {/* KPI 4: Mitra Berkontrak */}
-          <div className="p-2.5 sm:p-3 rounded-xl bg-white border border-[#D1F4E4] border-l-[3.5px] border-l-[#059669] shadow-2xs flex flex-col justify-between space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-slate-600">Mitra Berkontrak</span>
-              <div className="w-6 h-6 rounded-full bg-emerald-50/90 border border-emerald-200/60 text-[#059669] flex items-center justify-center shrink-0 shadow-2xs">
-                <HeartHandshake className="w-3 h-3" />
+          <div className="p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-[#2B80DF] via-[#1B66BE] to-[#104E96] text-white border border-blue-300/35 shadow-xs flex flex-col justify-between space-y-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[10px] font-semibold text-blue-50/95">Mitra Berkontrak</span>
+              <div className="w-6 h-6 rounded-full bg-white/20 border border-white/30 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <FilledKpiIcon icon={HeartHandshake} className="w-3 h-3 text-rose-300" />
               </div>
             </div>
             <div className="space-y-0.5">
-              <div className="text-base sm:text-lg font-black text-[#0A2558] tabular-nums tracking-tight leading-none">
+              <div className="text-base sm:text-lg font-black text-white tabular-nums tracking-tight leading-none">
                 2
               </div>
-              <p className="text-[9px] text-slate-400 truncate">
+              <p className="text-[9px] text-blue-100/90 truncate">
                 Lembaga pelaksana program aktif
               </p>
             </div>

@@ -9,6 +9,7 @@ import {
   ProgramExpense,
   NewProgramExpense,
 } from "@/db/schema/program-expenses";
+import { programStages } from "@/db/schema/program-stages";
 import { programs } from "@/db/schema/programs";
 import { users } from "@/db/schema/users";
 import { eq, desc, asc, and, count } from "drizzle-orm";
@@ -116,16 +117,30 @@ export class FinanceRepository {
       .select({
         expense: programExpenses,
         verifiedByName: users.name,
+        stageTitle: programStages.title,
+        stageOrderIndex: programStages.orderIndex,
       })
       .from(programExpenses)
       .leftJoin(users, eq(programExpenses.verifiedBy, users.id))
+      .leftJoin(programStages, eq(programExpenses.stageId, programStages.id))
       .where(eq(programExpenses.programId, programId))
       .orderBy(desc(programExpenses.expenseDate), desc(programExpenses.createdAt));
 
     return rows.map((r) => ({
       ...r.expense,
       verifiedByName: r.verifiedByName ?? null,
+      stageTitle: r.stageTitle ?? null,
+      stageOrderIndex: r.stageOrderIndex ?? null,
     }));
+  }
+
+  async findStageInProgram(stageId: string, programId: string) {
+    const [stage] = await db
+      .select({ id: programStages.id })
+      .from(programStages)
+      .where(and(eq(programStages.id, stageId), eq(programStages.programId, programId)))
+      .limit(1);
+    return stage ?? null;
   }
 
   async findExpenseById(id: string) {
@@ -137,13 +152,50 @@ export class FinanceRepository {
     return row ?? null;
   }
 
-  async getDisbursementSpent(disbursementId: string): Promise<number> {
-    const rows = await db
-      .select({ amount: programExpenses.amount })
-      .from(programExpenses)
-      .where(eq(programExpenses.disbursementId, disbursementId));
+  async getDisbursementRolloverRemaining(
+    programId: string,
+    targetDisbursementId: string
+  ): Promise<{ effectivePool: number; spent: number; rolloverIn: number; remaining: number }> {
+    const confirmedDisbursements = await db
+      .select({
+        id: programDisbursements.id,
+        amount: programDisbursements.amount,
+        trancheNumber: programDisbursements.trancheNumber,
+        createdAt: programDisbursements.createdAt,
+      })
+      .from(programDisbursements)
+      .where(
+        and(
+          eq(programDisbursements.programId, programId),
+          eq(programDisbursements.status, "CONFIRMED")
+        )
+      )
+      .orderBy(asc(programDisbursements.trancheNumber), asc(programDisbursements.createdAt));
 
-    return rows.reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+    const expenses = await db
+      .select({
+        disbursementId: programExpenses.disbursementId,
+        amount: programExpenses.amount,
+      })
+      .from(programExpenses)
+      .where(eq(programExpenses.programId, programId));
+
+    let carryOver = 0;
+    for (const d of confirmedDisbursements) {
+      const amt = Number(d.amount || 0);
+      const spent = expenses
+        .filter((e) => e.disbursementId === d.id)
+        .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+      const rolloverIn = carryOver;
+      const effectivePool = rolloverIn + amt;
+      const remaining = Math.max(0, effectivePool - spent);
+      if (d.id === targetDisbursementId) {
+        return { effectivePool, spent, rolloverIn, remaining };
+      }
+      carryOver = remaining;
+    }
+
+    return { effectivePool: 0, spent: 0, rolloverIn: 0, remaining: 0 };
   }
 
   async createExpense(programId: string, dto: CreateExpenseDTO): Promise<ProgramExpense> {
@@ -153,6 +205,7 @@ export class FinanceRepository {
       id,
       programId,
       disbursementId: dto.disbursementId || null,
+      stageId: dto.stageId || null,
       category: dto.category,
       title: dto.title,
       description: dto.description || null,
@@ -204,16 +257,24 @@ export class FinanceRepository {
   }
 
   private async syncProgramSpentBudget(programId: string) {
-    const expenses = await db
+    const verifiedExpenses = await db
       .select({ amount: programExpenses.amount })
       .from(programExpenses)
-      .where(eq(programExpenses.programId, programId));
+      .where(
+        and(
+          eq(programExpenses.programId, programId),
+          eq(programExpenses.verificationStatus, "VERIFIED")
+        )
+      );
 
-    const totalSpent = expenses.reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+    const totalVerifiedSpent = verifiedExpenses.reduce(
+      (acc, curr) => acc + Number(curr.amount || 0),
+      0
+    );
 
     await db
       .update(programs)
-      .set({ spentBudget: String(totalSpent) })
+      .set({ spentBudget: String(totalVerifiedSpent) })
       .where(eq(programs.id, programId));
   }
 
@@ -266,7 +327,8 @@ export class FinanceRepository {
 
     const remainingPartnerBalance = Math.max(0, totalConfirmedReceived - totalExpensesReported);
     const unreleasedBudget = Math.max(0, agreedBudget - totalDisbursed);
-    const absorptionRate = agreedBudget > 0 ? Number(((totalExpensesReported / agreedBudget) * 100).toFixed(1)) : 0;
+    const absorptionRate =
+      agreedBudget > 0 ? Number(((totalExpensesVerified / agreedBudget) * 100).toFixed(1)) : 0;
 
     return {
       agreedBudget,

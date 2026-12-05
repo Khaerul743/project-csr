@@ -22,6 +22,8 @@ export type ProgramDisbursementItem = ProgramDisbursement & {
 
 export type ProgramExpenseItem = ProgramExpense & {
   verifiedByName?: string | null;
+  stageTitle?: string | null;
+  stageOrderIndex?: number | null;
 };
 
 export interface ProgramFinancesData {
@@ -70,5 +72,49 @@ export function formatFinanceDate(val: Date | string | null | undefined): string
     month: "short",
     year: "numeric",
   }).format(dateObj);
+}
+
+export type TrancheAllocation = ProgramDisbursementItem & {
+  spent: number;
+  rolloverIn: number;
+  effectivePool: number;
+  remaining: number;
+};
+
+/**
+ * Menghitung alokasi & sisa dana per termin terkonfirmasi secara berantai (rollover).
+ * Sisa dana dari Termin sebelumnya otomatis digabungkan ke Termin berikutnya.
+ */
+export function computeTrancheAllocations(
+  disbursements: ProgramDisbursementItem[],
+  expenses: ProgramExpenseItem[]
+): TrancheAllocation[] {
+  const confirmedSorted = [...disbursements]
+    .filter((d) => d.status === "CONFIRMED")
+    .sort((a, b) => {
+      const numDiff = (a.trancheNumber || 0) - (b.trancheNumber || 0);
+      if (numDiff !== 0) return numDiff;
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    });
+
+  let carryOver = 0;
+  return confirmedSorted.map((d) => {
+    const trancheTotal = Number(d.amount || 0);
+    const spent = (expenses || [])
+      .filter((e) => e.disbursementId === d.id)
+      .reduce((acc, curr) => acc + Number(curr.amount || 0), 0);
+    const rolloverIn = carryOver;
+    const effectivePool = rolloverIn + trancheTotal;
+    const remaining = Math.max(0, effectivePool - spent);
+    carryOver = remaining;
+
+    return {
+      ...d,
+      spent,
+      rolloverIn,
+      effectivePool,
+      remaining,
+    };
+  });
 }
 

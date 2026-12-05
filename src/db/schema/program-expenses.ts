@@ -1,6 +1,7 @@
 import { mysqlTable, varchar, text, mysqlEnum, timestamp, decimal } from "drizzle-orm/mysql-core";
 import { programs } from "./programs";
 import { programDisbursements } from "./program-disbursements";
+import { programStages } from "./program-stages";
 import { users } from "./users";
 
 export const expenseCategoryEnum = [
@@ -26,6 +27,8 @@ export const programExpenses = mysqlTable("program_expenses", {
     .references(() => programs.id, { onDelete: "cascade" }),
   disbursementId: varchar("disbursement_id", { length: 36 })
     .references(() => programDisbursements.id, { onDelete: "set null" }),
+  stageId: varchar("stage_id", { length: 36 })
+    .references(() => programStages.id, { onDelete: "set null" }),
   category: mysqlEnum("category", expenseCategoryEnum).notNull().default("OPERASIONAL_LAINNYA"),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),

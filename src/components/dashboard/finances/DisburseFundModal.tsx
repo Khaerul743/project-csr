@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { formatRupiah, formatCurrencyInput, parseCurrencyInput } from "../company/helpers";
 
 interface DisburseFundModalProps {
@@ -172,7 +173,8 @@ export function DisburseFundModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95">
         {/* Header */}
         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-white">
@@ -462,6 +464,7 @@ export function DisburseFundModal({
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

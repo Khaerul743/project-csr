@@ -352,6 +352,40 @@ export class OpportunityRepository {
     return updated;
   }
 
+  async updateInvitationDetails(
+    id: string,
+    data: {
+      message: string | null;
+      responseDeadline: Date | null;
+    }
+  ): Promise<OpportunityInvitation> {
+    await db
+      .update(opportunityInvitations)
+      .set({
+        message: data.message,
+        responseDeadline: data.responseDeadline,
+        updatedAt: new Date(),
+      })
+      .where(eq(opportunityInvitations.id, id));
+
+    const [updated] = await db
+      .select()
+      .from(opportunityInvitations)
+      .where(eq(opportunityInvitations.id, id))
+      .limit(1);
+
+    if (!updated) {
+      throw new Error("Gagal memperbarui data undangan");
+    }
+    return updated;
+  }
+
+  async deleteInvitation(id: string): Promise<void> {
+    await db
+      .delete(opportunityInvitations)
+      .where(eq(opportunityInvitations.id, id));
+  }
+
   async markOverdueInvitations(filter: {
     companyId?: string;
     partnerId?: string;

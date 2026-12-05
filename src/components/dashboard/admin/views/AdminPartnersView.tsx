@@ -141,10 +141,10 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#D9E8F9] w-full">
         <div>
           <h1
-            className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Mitra Pelaksana (NGO &amp; Yayasan)
@@ -154,7 +154,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
           </p>
         </div>
         {data && (
-          <div className="px-3.5 py-2 rounded-xl bg-white border border-[#E5E7EB] text-xs font-semibold text-[#181343] self-start sm:self-auto shrink-0 shadow-2xs">
+          <div className="px-3.5 py-2 rounded-xl bg-white border border-[#D9E8F9] text-xs font-semibold text-[#0A2558] self-start sm:self-auto shrink-0 shadow-2xs">
             Total {data.total} Mitra NGO
           </div>
         )}
@@ -183,7 +183,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
           subtitle="Antrean tinjauan legalitas"
           icon={Clock}
           iconColor="amber"
-          valueColor={partnerStats.unverified > 0 ? "text-amber-600" : "text-[#181343]"}
+          valueColor={partnerStats.unverified > 0 ? "text-amber-600" : "text-[#0A2558]"}
         />
         <AdminKpiCard
           label="Mitra aktif"
@@ -195,7 +195,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-4 shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5 relative">
             <label htmlFor="admin-partner-search" className="sr-only">
@@ -214,7 +214,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                 setPage(1);
               }}
               placeholder="Cari nama yayasan, kota, tipe lembaga, atau email..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs text-[#181343] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs text-[#0A2558] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             />
           </div>
 
@@ -229,7 +229,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                 setFocusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Bidang Fokus</option>
               {csrFocusAreaEnum.map((fa: CsrFocusArea) => (
@@ -251,7 +251,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Status</option>
               <option value="ACTIVE">Aktif</option>
@@ -271,7 +271,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                 setVerifiedFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#181343] focus:outline-none focus:ring-2 focus:ring-[#181343]"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9E8F9] bg-white text-xs font-semibold text-[#0A2558] focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
             >
               <option value="ALL">Semua Verifikasi</option>
               <option value="true">Terverifikasi</option>
@@ -304,7 +304,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#D9E8F9] overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#A8CEF6] bg-[#BFE0FC] text-[11px] font-bold uppercase tracking-wider text-[#0A2558]">
@@ -316,14 +316,14 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                   <th className="py-3.5 px-5 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-xs">
+              <tbody className="divide-y divide-[#D9E8F9]/60 text-xs">
                 {data.data.map((partner) => {
                   const st = ENTITY_STATUS_CONFIG[partner.status] || {
                     label: partner.status,
                     variant: "slate" as const,
                   };
                   return (
-                    <tr key={partner.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={partner.id} className="hover:bg-[#F8FAFD] transition-colors">
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center font-bold text-emerald-800 text-xs shrink-0 overflow-hidden">
@@ -340,7 +340,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-[#181343] block truncate">
+                            <span className="font-bold text-[#0A2558] block truncate">
                               {partner.name}
                             </span>
                             <span className="text-[11px] text-slate-600 block truncate">
@@ -351,7 +351,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                         </div>
                       </td>
                       <td className="py-4 px-4 text-slate-700 space-y-0.5">
-                        <div className="font-semibold text-[#181343]">
+                        <div className="font-semibold text-[#0A2558]">
                           {getFocusAreaLabel(partner.focusArea)}
                         </div>
                         <div className="text-[11px] text-slate-600">
@@ -379,7 +379,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(partner.id)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                            className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Detail</span>
@@ -387,7 +387,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                           <button
                             type="button"
                             onClick={() => setModeratingPartner(partner)}
-                            className="px-3.5 py-1.5 rounded-lg bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                            className="px-3.5 py-1.5 rounded-lg bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Kelola</span>
@@ -411,7 +411,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
               return (
                 <div
                   key={partner.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                  className="bg-white rounded-2xl border border-[#D9E8F9] p-4 space-y-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center font-bold text-emerald-800 text-xs shrink-0 overflow-hidden">
@@ -428,7 +428,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-[#181343] truncate">
+                      <h3 className="text-sm font-bold text-[#0A2558] truncate">
                         {partner.name}
                       </h3>
                       <p className="text-xs text-slate-600 truncate">
@@ -457,7 +457,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                     <button
                       type="button"
                       onClick={() => handleOpenDetail(partner.id)}
-                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                      className="flex-1 px-3 py-2 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                     >
                       <Eye className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                       <span>Inspeksi</span>
@@ -465,7 +465,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                     <button
                       type="button"
                       onClick={() => setModeratingPartner(partner)}
-                      className="flex-1 px-3 py-2 rounded-xl bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181343]"
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#10519B] hover:bg-[#0D427D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10519B]"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Verifikasi</span>
@@ -509,7 +509,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
         ) : selectedDetail ? (
           <div className="space-y-6 text-xs">
             {/* Action Bar Inside Dossier (Anti-AI Slop, Seragam dengan Halaman Perusahaan Sponsor) */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge
                   variant={selectedDetail.isVerified ? "emerald" : "amber"}
@@ -559,7 +559,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                   setSelectedDetail(null);
                   setModeratingPartner(partnerToModerate);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181343] hover:bg-[#26224C] text-white font-semibold text-xs transition-colors self-start sm:self-auto cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10519B] hover:bg-[#0D427D] text-white font-semibold text-xs transition-colors self-start sm:self-auto cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Ubah Status &amp; Verifikasi</span>
@@ -568,32 +568,32 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
 
             {/* Section 1: Kelengkapan Dokumen Legalitas & Kontak Resmi */}
             <div className="space-y-2.5">
-              <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                 Kelengkapan Dokumen Legalitas &amp; Kontak Resmi
               </h3>
-              <div className="p-4 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-[#D9E8F9] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="text-slate-500 font-medium block">Nomor Legalitas (SK Kemenkumham / Dinsos)</span>
-                  <span className="font-mono font-bold text-[#181343] text-sm mt-0.5 block">
+                  <span className="font-mono font-bold text-[#0A2558] text-sm mt-0.5 block">
                     {selectedDetail.legalNumber || "Belum diisi"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">NPWP Lembaga</span>
-                  <span className="font-mono font-bold text-[#181343] text-sm mt-0.5 block">
+                  <span className="font-mono font-bold text-[#0A2558] text-sm mt-0.5 block">
                     {selectedDetail.npwpNumber || "Belum diisi"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">Kontak Email Resmi</span>
-                  <span className="font-semibold text-[#181343] flex items-center gap-1.5 mt-0.5">
+                  <span className="font-semibold text-[#0A2558] flex items-center gap-1.5 mt-0.5">
                     <Mail className="w-3.5 h-3.5 text-slate-400" />
                     {selectedDetail.email || "-"}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium block">Telepon Kantor / PIC</span>
-                  <span className="font-semibold text-[#181343] flex items-center gap-1.5 mt-0.5">
+                  <span className="font-semibold text-[#0A2558] flex items-center gap-1.5 mt-0.5">
                     <Phone className="w-3.5 h-3.5 text-slate-400" />
                     {selectedDetail.phone || "-"}
                   </span>
@@ -662,16 +662,16 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
             {/* Section 2: Pengurus & Pengguna Terdaftar Lembaga */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Pengurus &amp; Pengguna Terdaftar ({selectedDetail.members.length})
                 </h3>
               </div>
               {selectedDetail.members.length === 0 ? (
-                <p className="text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-slate-500 p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                   Belum ada akun tim yang terdaftar di bawah entitas mitra ini.
                 </p>
               ) : (
-                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60 overflow-hidden">
                   {selectedDetail.members.map((m) => {
                     const roleCfg = USER_ROLE_CONFIG[m.role] || {
                       label: m.role,
@@ -680,7 +680,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                     return (
                       <div key={m.id} className="p-3 bg-white flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-bold text-[#181343] truncate">{m.name}</div>
+                          <div className="font-bold text-[#0A2558] truncate">{m.name}</div>
                           <div className="text-[11px] text-slate-500 truncate mt-0.5">
                             {m.email} {m.position ? `• ${m.position}` : ""}
                           </div>
@@ -700,16 +700,16 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
             {/* Section 3: Riwayat Pengajuan Proposal */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Riwayat Pengajuan Proposal ({selectedDetail.proposals.length})
                 </h3>
               </div>
               {selectedDetail.proposals.length === 0 ? (
-                <p className="text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-slate-500 p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                   Mitra ini belum mengajukan proposal kemitraan CSR ke platform.
                 </p>
               ) : (
-                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60 overflow-hidden">
                   {selectedDetail.proposals.map((prop) => {
                     const st = PROPOSAL_STATUS_LABELS[prop.status] || {
                       label: prop.status,
@@ -718,14 +718,14 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                     return (
                       <div key={prop.id} className="p-3 bg-white flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-bold text-[#181343] truncate">{prop.title}</div>
+                          <div className="font-bold text-[#0A2558] truncate">{prop.title}</div>
                           <div className="text-[11px] text-slate-500 truncate mt-0.5">
                             Tujuan: {prop.companyName || "Perusahaan"} • {prop.opportunityTitle || "Inisiatif CSR"} • {formatDate(prop.createdAt)}
                           </div>
                         </div>
                         <div className="text-right shrink-0 flex items-center gap-2">
                           <div>
-                            <span className="font-bold text-[#181343] block">
+                            <span className="font-bold text-[#0A2558] block">
                               {formatCompactRupiah(prop.proposedBudget)}
                             </span>
                             {prop.aiScore !== null && prop.aiScore !== undefined && (
@@ -748,16 +748,16 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
             {/* Section 4: Inisiatif Program CSR Dijalankan */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-[#181343] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-[#0A2558] uppercase tracking-wider">
                   Inisiatif Program CSR Dijalankan ({selectedDetail.programs.length})
                 </h3>
               </div>
               {selectedDetail.programs.length === 0 ? (
-                <p className="text-slate-500 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p className="text-slate-500 p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                   Belum ada program pelaksanaan yang sedang dijalankan oleh mitra ini.
                 </p>
               ) : (
-                <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+                <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60 overflow-hidden">
                   {selectedDetail.programs.map((prog) => {
                     const progSt = PROGRAM_STATUS_LABELS[prog.status] || {
                       label: prog.status,
@@ -766,7 +766,7 @@ export function AdminPartnersView({ onMutated }: AdminPartnersViewProps) {
                     return (
                       <div key={prog.id} className="p-3 bg-white flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-bold text-[#181343] truncate">{prog.title}</div>
+                          <div className="font-bold text-[#0A2558] truncate">{prog.title}</div>
                           <div className="text-[11px] text-slate-500 mt-0.5">
                             Sponsor: {prog.companyName || "Perusahaan Sponsor"} • Terdaftar {formatDate(prog.createdAt)}
                           </div>

@@ -352,9 +352,17 @@ export function PartnerPerformanceEvaluationView({
     }
   };
 
-  // Komputasi Data Evaluasi Mitra dari Data Riil Program
+  // Komputasi Data Evaluasi Mitra dari Data Riil Program (Hanya mitra yang berkolaborasi)
   const clientEvaluations: PartnerEvaluationData[] = useMemo(() => {
-    return partners.map((partner) => {
+    return partners
+      .filter((partner) =>
+        programs.some(
+          (p) =>
+            p.partnerId === partner.id ||
+            (p.partnerName && p.partnerName.toLowerCase() === partner.name.toLowerCase())
+        )
+      )
+      .map((partner) => {
       const partnerProgs = programs.filter(
         (p) =>
           p.partnerId === partner.id ||
@@ -379,7 +387,10 @@ export function PartnerPerformanceEvaluationView({
         totalBudget += b;
         totalSpent += s;
 
-        const ben = parseBeneficiariesCount(prog.actualBeneficiaries || prog.targetBeneficiaries);
+        const ben = parseBeneficiariesCount(
+          prog.actualBeneficiaries || prog.targetBeneficiaries,
+          prog.actualBeneficiariesCount ?? prog.targetBeneficiariesCount
+        );
         totalBeneficiaries += ben;
 
         if (prog.status === "COMPLETED") completedProgs += 1;
@@ -496,7 +507,7 @@ export function PartnerPerformanceEvaluationView({
 
   // Evaluasi terkombinasi dengan server data jika tersedia
   const evaluations: PartnerEvaluationData[] = useMemo(() => {
-    if (serverData && serverData.evaluations && serverData.evaluations.length > 0) {
+    if (serverData && Array.isArray(serverData.evaluations)) {
       return serverData.evaluations.map((item) => {
         const partnerProgs = programs.filter(
           (p) =>
@@ -1042,7 +1053,7 @@ export function PartnerPerformanceEvaluationView({
         ) : evaluations.length === 0 ? (
           <div className="py-16 px-6 rounded-2xl bg-white border border-dashed border-[#D9E8F9] text-center space-y-3 shadow-xs">
             <HeartHandshake className="w-8 h-8 text-[#10519B]/60 mx-auto" />
-            <h3 className="text-sm font-bold text-[#0A2558]">Belum Ada Mitra Terdaftar</h3>
+            <h3 className="text-sm font-bold text-[#0A2558]">Belum Ada Mitra Berkolaborasi</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
               Data evaluasi akan otomatis ditampilkan setelah mitra bergabung dan menjalankan program CSR bersama perusahaan.
             </p>
@@ -1574,7 +1585,7 @@ export function PartnerPerformanceEvaluationView({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[9999] bg-[#0A2558]/70 backdrop-blur-sm flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="company-partner-note-title"

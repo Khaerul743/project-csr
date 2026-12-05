@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { csrFocusAreaEnum, CsrFocusArea } from "@/db/schema/csr-focus-areas";
 import { OpportunityStatus } from "@/db/schema/opportunities";
 import { FOCUS_AREA_CONFIG, STATUS_CONFIG, formatRupiah } from "../helpers";
@@ -1647,34 +1648,39 @@ export function OpportunityFormPageView({
               )}
 
               {bannerUrl && !imageError ? (
-                <div className="relative rounded-2xl overflow-hidden border border-[#DBEAFE] h-48 sm:h-56 bg-[#EDF6FF] group">
-                  <img
-                    src={bannerUrl}
-                    alt="Pratinjau Sampul"
-                    onError={() => setImageError(true)}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-[#0A2558]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                    <label className="px-4 py-2 rounded-full bg-white text-[#0A2558] text-xs font-bold cursor-pointer shadow-sm transition flex items-center gap-1.5 hover:bg-[#EDF6FF]">
-                      <Upload className="w-3.5 h-3.5 text-[#1765F5]" />
-                      <span>Ganti Gambar</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                        disabled={isUploadingImage}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setBannerUrl("")}
-                      className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Hapus</span>
-                    </button>
+                <div className="space-y-1.5">
+                  <div className="relative rounded-2xl overflow-hidden border border-[#DBEAFE] aspect-video w-full bg-[#EDF6FF] group">
+                    <img
+                      src={bannerUrl}
+                      alt="Pratinjau Sampul"
+                      onError={() => setImageError(true)}
+                      className="w-full h-full object-cover object-center"
+                    />
+                    <div className="absolute inset-0 bg-[#0A2558]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <label className="px-4 py-2 rounded-full bg-white text-[#0A2558] text-xs font-bold cursor-pointer shadow-sm transition flex items-center gap-1.5 hover:bg-[#EDF6FF]">
+                        <Upload className="w-3.5 h-3.5 text-[#1765F5]" />
+                        <span>Ganti Gambar</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                          className="hidden"
+                          disabled={isUploadingImage}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setBannerUrl("")}
+                        className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
                   </div>
+                  <p className="text-[11px] text-slate-500">
+                    Resolusi ideal: <strong>1280 × 720 piksel</strong> (rasio 16:9) • Maksimal 5MB.
+                  </p>
                 </div>
               ) : (
                 <label className="border-2 border-dashed border-[#CBE7FD] hover:border-[#1765F5] rounded-2xl p-6 text-center cursor-pointer transition bg-[#F8FBFF] hover:bg-[#EDF6FF]/60 flex flex-col items-center justify-center gap-2 group">
@@ -1704,7 +1710,7 @@ export function OpportunityFormPageView({
                             : "Pilih Gambar Sampul dari Komputer"}
                         </span>
                         <span className="text-[11px] text-slate-600 block mt-0.5">
-                          Format PNG, JPG, atau WEBP - Maksimal 5MB
+                          Format PNG, JPG, atau WEBP • Ukuran ideal: 1280 × 720 piksel (rasio 16:9) • Maksimal 5MB
                         </span>
                       </div>
                     </>
@@ -1872,8 +1878,9 @@ export function OpportunityFormPageView({
 
       {/* Discard Confirmation Modal */}
       {isDiscardModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-[#DBEAFE] shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-3xl border border-[#DBEAFE] shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
@@ -1908,7 +1915,8 @@ export function OpportunityFormPageView({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

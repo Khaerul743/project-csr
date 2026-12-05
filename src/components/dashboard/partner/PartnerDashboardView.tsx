@@ -69,6 +69,7 @@ import { CompanyFullProfileView } from "../company/profile/CompanyFullProfileVie
 import { ChatbotView } from "../chat/ChatbotView";
 import { UserProfileModal, UserProfileData } from "../UserProfileModal";
 import { FilledKpiIcon } from "../common/FilledKpiIcons";
+import { FOCUS_THEMES } from "../company/partners/PartnerCurationView";
 import {
   PartnerNavMenu,
   PartnerProfile,
@@ -308,20 +309,18 @@ function OpportunityCard({
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
-          ) : (
-            <div
-              className={`w-full h-full bg-gradient-to-br ${getFocusAreaGradient(
-                opp.focusArea
-              )} flex flex-col items-center justify-center relative`}
-            >
-              <div className="w-12 h-12 rounded-2xl bg-white/90 shadow-2xs border border-white/80 flex items-center justify-center transition-transform group-hover:scale-110 duration-200">
-                {getFocusAreaIcon(opp.focusArea)}
+          ) : (() => {
+            const theme = FOCUS_THEMES[opp.focusArea] || FOCUS_THEMES.LAINNYA;
+            const ThemeIcon = theme.icon;
+            return (
+              <div
+                className={`w-full h-full bg-gradient-to-br ${theme.gradient} relative overflow-hidden flex items-center justify-end pr-5 select-none`}
+              >
+                <ThemeIcon className="w-28 h-28 text-white/15 absolute -right-3 -bottom-3 pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_70%)] pointer-events-none" />
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 mt-2">
-                Inisiatif CSR
-              </span>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 2. Badge Bidang Fokus */}
           <div className="absolute top-3 left-3 z-10">
@@ -424,9 +423,9 @@ function OpportunityCard({
             type="button"
             variant="outline"
             size="sm"
-            className="flex-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer"
+            className={`${existingProposal ? "shrink-0 px-3.5" : "flex-1"} text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer`}
             onClick={() => onSelectDetail(opp)}
-            leftIcon={<Eye className="w-3.5 h-3.5" />}
+            leftIcon={<Eye className="w-3.5 h-3.5 shrink-0" />}
           >
             Detail
           </Button>
@@ -437,12 +436,14 @@ function OpportunityCard({
               type="button"
               variant="outline"
               size="sm"
-              className="flex-1 text-xs font-semibold border-[#DBEAFE] bg-[#EDF6FF] text-[#10519B] hover:bg-blue-100/70 rounded-xl cursor-pointer truncate"
+              className="flex-1 min-w-0 text-xs font-semibold border-[#DBEAFE] bg-[#EDF6FF] text-[#10519B] hover:bg-blue-100/70 rounded-xl cursor-pointer"
               onClick={() => onSelectExistingProposal(existingProposal)}
               leftIcon={<FileCheck2 className="w-3.5 h-3.5 text-[#10519B] shrink-0" />}
-              title="Proposal telah diajukan. Klik untuk melihat detail proposal Anda."
+              title={`Proposal Diajukan (${PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status}). Klik untuk melihat detail proposal Anda.`}
             >
-              Proposal Diajukan ({PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status})
+              <span className="truncate">
+                Diajukan ({PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status})
+              </span>
             </Button>
           ) : isClosed ? (
             <Button
@@ -578,6 +579,52 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
   // Proposal Edit Modal
   const [proposalForEdit, setProposalForEdit] = useState<ProposalItem | null>(null);
   const [isEditProposalModalOpen, setIsEditProposalModalOpen] = useState(false);
+
+  const handleOpenOpportunityDetailFromInvitation = async (
+    inv: PartnerOpportunityInvitationItem
+  ) => {
+    const oppMatch = opportunities.find((o) => o.id === inv.opportunityId);
+    if (oppMatch) {
+      setSelectedOppForProposal(null);
+      setSelectedOppForDetail(oppMatch);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("accessToken");
+      const res = await fetch(`/api/opportunities/${inv.opportunityId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.data) {
+          setSelectedOppForProposal(null);
+          setSelectedOppForDetail(json.data);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to data already present on the invitation item
+    }
+
+    setSelectedOppForProposal(null);
+    setSelectedOppForDetail({
+      id: inv.opportunityId,
+      companyId: inv.companyId,
+      title: inv.opportunityTitle || "Peluang CSR",
+      description: inv.opportunityDescription || "",
+      focusArea: (inv.opportunityFocusArea as any) || "LAINNYA",
+      targetCity: inv.opportunityTargetLocation || null,
+      estimatedBudget: inv.opportunityBudget || null,
+      deadline: inv.opportunityDeadline || null,
+      bannerUrl: inv.opportunityBanner || null,
+      status: (inv.opportunityStatus as any) || "OPEN",
+      companyName: inv.companyName || "Perusahaan Sponsor",
+      companyLogo: inv.companyLogo || null,
+      companyCity: inv.companyCity || null,
+      createdAt: inv.createdAt,
+    });
+  };
 
   const handleViewCompanyDetail = async (companyId: string) => {
     setIsLoadingCompanyDetail(true);
@@ -2021,11 +2068,11 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                 </h3>
                               </div>
 
-                              {/* 3. Pesan Undangan dari Perusahaan */}
+                              {/* 3. Pesan Undangan dari Perusahaan (Pratinjau Ringkas) */}
                               {inv.message && (
-                                <div className="relative pl-3.5 border-l-2 border-[#10519B]/40 py-2 bg-slate-50/70 rounded-r-xl pr-3">
-                                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-normal whitespace-pre-line">
-                                    {inv.message}
+                                <div className="relative pl-3.5 border-l-2 border-[#10519B]/40 py-2.5 bg-slate-50/70 rounded-r-xl pr-3.5">
+                                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed font-normal whitespace-pre-line line-clamp-3">
+                                    {inv.message.replace(/\n{2,}/g, "\n")}
                                   </p>
                                 </div>
                               )}
@@ -2049,8 +2096,8 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                               )}
 
                               {/* 5. Bar Metrik & Tombol Aksi Respons */}
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-100">
-                                <div className="flex flex-wrap items-center gap-4 text-xs">
+                              <div className="pt-3 border-t border-slate-100 space-y-3">
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
                                   <div className="flex items-center gap-1.5 text-slate-600">
                                     <Wallet className="w-3.5 h-3.5 text-[#10519B] shrink-0" />
                                     <span className="text-slate-500">Alokasi Pagu:</span>
@@ -2078,20 +2125,34 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                   )}
                                 </div>
 
-                                {/* Tombol Aksi */}
-                                <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer"
-                                    onClick={() => {
-                                      setSelectedInvitationForDetail(inv);
-                                      setIsInvitationDetailModalOpen(true);
-                                    }}
-                                    leftIcon={<Eye className="w-3.5 h-3.5" />}
-                                  >
-                                    Detail Penawaran
-                                  </Button>
+                                {/* Baris Tombol Informasi (Kiri) & Tombol Aksi (Kanan) */}
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100/80">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer"
+                                      onClick={() => {
+                                        setSelectedInvitationForDetail(inv);
+                                        setIsInvitationDetailModalOpen(true);
+                                      }}
+                                      leftIcon={<Eye className="w-3.5 h-3.5" />}
+                                    >
+                                      Detail Penawaran
+                                    </Button>
+
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="text-xs font-semibold text-[#10519B] hover:bg-[#EDF6FF] border-[#CBE7FD] rounded-xl cursor-pointer"
+                                      onClick={() => handleOpenOpportunityDetailFromInvitation(inv)}
+                                      leftIcon={<FileText className="w-3.5 h-3.5 text-[#10519B]" />}
+                                    >
+                                      Detail Peluang
+                                    </Button>
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
 
                                   {isPending ? (
                                     <>
@@ -2156,6 +2217,7 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                       Buat / Buka Proposal
                                     </Button>
                                   )}
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -3077,7 +3139,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                             {paginatedPrograms.map((prog) => {
                               const categoryConfig = getProgramCategoryVisual(prog.focusArea);
                               const CategoryIcon = categoryConfig.icon;
-                              const activityProgress = Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
+                              const activityProgress =
+                                prog.status === "COMPLETED"
+                                  ? 100
+                                  : Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
                               const pendingVerif = prog.pendingVerificationCount ?? 0;
                               const budgetNum = parseFloat(prog.budget || "0");
                               const spentNum = parseFloat(prog.spentBudget || "0");
@@ -3378,6 +3443,7 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
             setActiveMenu("explore");
           }
         }}
+        onViewOpportunity={handleOpenOpportunityDetailFromInvitation}
         onViewCompany={(companyId) => {
           handleViewCompanyDetail(companyId);
         }}

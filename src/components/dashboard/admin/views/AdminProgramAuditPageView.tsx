@@ -79,7 +79,7 @@ export function AdminProgramAuditPageView({
         <button
           type="button"
           onClick={onBack}
-          className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+          className="px-3.5 py-1.5 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Daftar Program</span>
@@ -95,7 +95,7 @@ export function AdminProgramAuditPageView({
         <button
           type="button"
           onClick={onBack}
-          className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+          className="px-3.5 py-1.5 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Daftar Program</span>
@@ -127,18 +127,18 @@ export function AdminProgramAuditPageView({
   return (
     <div className="space-y-6">
       {/* Top Action Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D9E8F9]">
         <button
           type="button"
           onClick={onBack}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer self-start sm:self-auto"
+          className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer self-start sm:self-auto"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali ke Daftar Program</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-[#181343] inline-flex items-center gap-1.5">
+          <span className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 border border-[#D9E8F9] text-xs font-bold text-[#0A2558] inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
             <span>Mode Audit Read-Only</span>
           </span>
@@ -148,7 +148,7 @@ export function AdminProgramAuditPageView({
               href={program.collaborationMouUrl}
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#181343] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl border border-[#D9E8F9] bg-white hover:bg-[#F0F6FE] text-xs font-semibold text-[#0A2558] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <FileCheck2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
               <span>Dokumen MoU</span>
@@ -163,7 +163,7 @@ export function AdminProgramAuditPageView({
       </div>
 
       {/* Program Identity Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Badge variant="navy" size="sm">
             {getFocusAreaLabel(program.focusArea)}
@@ -174,7 +174,7 @@ export function AdminProgramAuditPageView({
             {program.targetProvince ? `, ${program.targetProvince}` : ""}
           </span>
           <span className="text-slate-600 inline-flex items-center gap-1 font-medium">
-            <Calendar className="w-3.5 h-3.5 text-[#181343]" aria-hidden="true" />
+            <Calendar className="w-3.5 h-3.5 text-[#0A2558]" aria-hidden="true" />
             {program.startDate && program.endDate
               ? `${formatDate(program.startDate)} s/d ${formatDate(program.endDate)}`
               : "Periode belum ditentukan"}
@@ -182,27 +182,27 @@ export function AdminProgramAuditPageView({
         </div>
 
         <h1
-          className="text-2xl sm:text-3xl font-extrabold text-[#181343] tracking-tight"
+          className="text-2xl sm:text-3xl font-extrabold text-[#0A2558] tracking-tight"
           style={{ fontFamily: "var(--font-display)" }}
         >
           {program.title}
         </h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-            <Building2 className="w-5 h-5 text-[#181343] shrink-0" aria-hidden="true" />
+          <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex items-center gap-3">
+            <Building2 className="w-5 h-5 text-[#0A2558] shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <span className="text-slate-600 block">Perusahaan Sponsor</span>
-              <span className="font-bold text-[#181343] truncate block">
+              <span className="font-bold text-[#0A2558] truncate block">
                 {program.companyName || "-"}
               </span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+          <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] flex items-center gap-3">
             <HeartHandshake className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <span className="text-slate-600 block">Mitra Pelaksana NGO</span>
-              <span className="font-bold text-[#181343] truncate block">
+              <span className="font-bold text-[#0A2558] truncate block">
                 {program.partnerName || "-"}
               </span>
             </div>
@@ -240,16 +240,16 @@ export function AdminProgramAuditPageView({
           subtitle={`Dari ${reviewStats.totalReviews} ulasan masyarakat`}
           icon={Star}
           iconColor="amber"
-          valueColor={reviewStats.totalReviews > 0 ? "text-amber-600" : "text-[#181343]"}
+          valueColor={reviewStats.totalReviews > 0 ? "text-amber-600" : "text-[#0A2558]"}
         />
       </div>
 
       {/* Tabs Navigation */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#D9E8F9] shadow-xs overflow-hidden">
         <div
           role="tablist"
           aria-label="Bagian audit program"
-          className="px-4 sm:px-6 border-b border-slate-200/80 bg-slate-50/70 flex items-center gap-4 sm:gap-7 overflow-x-auto scrollbar-none"
+          className="px-4 sm:px-6 border-b border-[#D9E8F9] bg-[#F8FAFD] flex items-center gap-4 sm:gap-7 overflow-x-auto scrollbar-none"
         >
           {[
             { id: "activities" as const, label: "Tahapan & Bukti Lapangan" },
@@ -266,11 +266,10 @@ export function AdminProgramAuditPageView({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[48px] py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#181343] ${
-                  selected
-                    ? "border-[#181343] text-[#181343] font-extrabold"
-                    : "border-transparent text-slate-500 hover:text-[#181343]"
-                }`}
+                className={`min-h-[48px] py-4 text-xs font-bold border-b-2 transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#10519B] ${selected
+                  ? "border-[#10519B] text-[#10519B] font-extrabold"
+                  : "border-transparent text-slate-500 hover:text-[#10519B]"
+                  }`}
               >
                 <span>{tab.label}</span>
               </button>
@@ -283,20 +282,20 @@ export function AdminProgramAuditPageView({
           {activeTab === "activities" && (
             <div className="space-y-6 text-xs">
               <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#181343]">
+                <h2 className="text-sm font-bold text-[#0A2558]">
                   Rencana Tahapan Proposal ({stages.length})
                 </h2>
                 {stages.length === 0 ? (
                   <p className="text-slate-600">Belum ada tahapan terstruktur yang tercatat.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+                  <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60">
                     {stages.map((s) => (
                       <div
                         key={s.id}
                         className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="font-bold text-[#181343]">
+                          <div className="font-bold text-[#0A2558]">
                             {s.orderIndex}. {cleanStageTitle(s.title)}
                           </div>
                           {s.description && (
@@ -312,8 +311,8 @@ export function AdminProgramAuditPageView({
                               s.status === "COMPLETED"
                                 ? "emerald"
                                 : s.status === "IN_PROGRESS"
-                                ? "amber"
-                                : "slate"
+                                  ? "amber"
+                                  : "slate"
                             }
                             size="sm"
                           >
@@ -327,7 +326,7 @@ export function AdminProgramAuditPageView({
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#181343]">
+                <h2 className="text-sm font-bold text-[#0A2558]">
                   Log Laporan Bukti Lapangan ({activities.length})
                 </h2>
                 {activities.length === 0 ? (
@@ -349,17 +348,17 @@ export function AdminProgramAuditPageView({
                       return (
                         <div
                           key={act.id}
-                          className="p-4 rounded-xl border border-slate-200 space-y-2.5"
+                          className="p-4 rounded-xl border border-[#D9E8F9] space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-bold text-sm text-[#181343]">{act.title}</span>
+                            <span className="font-bold text-sm text-[#0A2558]">{act.title}</span>
                             <Badge
                               variant={
                                 act.status === "VERIFIED"
                                   ? "emerald"
                                   : act.status === "REVISION_REQUESTED"
-                                  ? "rose"
-                                  : "amber"
+                                    ? "rose"
+                                    : "amber"
                               }
                               size="sm"
                             >
@@ -375,7 +374,7 @@ export function AdminProgramAuditPageView({
                             {act.verifierName && <span>Diverifikasi oleh: {act.verifierName}</span>}
                           </div>
                           {act.companyFeedback && (
-                            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+                            <div className="p-2.5 rounded-lg bg-[#F8FAFD] border border-[#D9E8F9] text-[11px] text-slate-700">
                               Catatan Verifikator: {act.companyFeedback}
                             </div>
                           )}
@@ -387,7 +386,7 @@ export function AdminProgramAuditPageView({
                                   href={url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#181343] hover:bg-slate-50 inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg border border-[#D9E8F9] text-xs font-semibold text-[#0A2558] hover:bg-[#F0F6FE] inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
                                 >
                                   <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                                   <span>Foto #{idx + 1}</span>
@@ -418,10 +417,10 @@ export function AdminProgramAuditPageView({
           {/* TAB 2: FINANCES */}
           {activeTab === "finances" && (
             <div className="space-y-6 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                 <div>
                   <span className="text-slate-600 block">Pagu MoU Disepakati</span>
-                  <span className="font-bold text-[#181343] text-sm">
+                  <span className="font-bold text-[#0A2558] text-sm">
                     {formatRupiah(financialSummary.agreedBudget)}
                   </span>
                 </div>
@@ -433,33 +432,33 @@ export function AdminProgramAuditPageView({
                 </div>
                 <div>
                   <span className="text-slate-600 block">Total Belanja Dilaporkan</span>
-                  <span className="font-bold text-[#181343] text-sm">
+                  <span className="font-bold text-[#0A2558] text-sm">
                     {formatRupiah(financialSummary.totalExpensesReported)}
                   </span>
                 </div>
                 <div>
                   <span className="text-slate-600 block">Sisa Kas di Mitra</span>
-                  <span className="font-bold text-[#181343] text-sm">
+                  <span className="font-bold text-[#0A2558] text-sm">
                     {formatRupiah(financialSummary.remainingPartnerBalance)}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#181343]">
+                <h2 className="text-sm font-bold text-[#0A2558]">
                   Riwayat Pencairan Termin ({disbursements.length})
                 </h2>
                 {disbursements.length === 0 ? (
                   <p className="text-slate-600">Belum ada catatan pencairan termin dana.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+                  <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60">
                     {disbursements.map((d) => (
                       <div
                         key={d.id}
                         className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div>
-                          <div className="font-bold text-[#181343]">
+                          <div className="font-bold text-[#0A2558]">
                             Termin {d.trancheNumber}: {d.trancheName}
                           </div>
                           <div className="text-[11px] text-slate-600">
@@ -468,14 +467,14 @@ export function AdminProgramAuditPageView({
                           </div>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-bold text-[#181343]">{formatRupiah(d.amount)}</span>
+                          <span className="font-bold text-[#0A2558]">{formatRupiah(d.amount)}</span>
                           <Badge
                             variant={
                               d.status === "CONFIRMED"
                                 ? "emerald"
                                 : d.status === "REJECTED"
-                                ? "rose"
-                                : "amber"
+                                  ? "rose"
+                                  : "amber"
                             }
                             size="sm"
                           >
@@ -499,20 +498,20 @@ export function AdminProgramAuditPageView({
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-sm font-bold text-[#181343]">
+                <h2 className="text-sm font-bold text-[#0A2558]">
                   Daftar Nota Pengeluaran Lapangan ({expenses.length})
                 </h2>
                 {expenses.length === 0 ? (
                   <p className="text-slate-600">Belum ada nota pengeluaran yang dilaporkan mitra.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl divide-y divide-slate-200">
+                  <div className="border border-[#D9E8F9] rounded-xl divide-y divide-[#D9E8F9]/60">
                     {expenses.map((ex) => (
                       <div
                         key={ex.id}
                         className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                       >
                         <div>
-                          <div className="font-bold text-[#181343]">{ex.title}</div>
+                          <div className="font-bold text-[#0A2558]">{ex.title}</div>
                           <div className="text-[11px] text-slate-600">
                             {EXPENSE_CATEGORY_LABELS[ex.category] || ex.category} |{" "}
                             {formatDate(ex.expenseDate)}
@@ -520,7 +519,7 @@ export function AdminProgramAuditPageView({
                           </div>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-bold text-[#181343]">
+                          <span className="font-bold text-[#0A2558]">
                             {formatRupiah(ex.amount)}
                           </span>
                           <Badge
@@ -528,8 +527,8 @@ export function AdminProgramAuditPageView({
                               ex.verificationStatus === "VERIFIED"
                                 ? "emerald"
                                 : ex.verificationStatus === "REJECTED"
-                                ? "rose"
-                                : "amber"
+                                  ? "rose"
+                                  : "amber"
                             }
                             size="sm"
                           >
@@ -557,26 +556,38 @@ export function AdminProgramAuditPageView({
           {/* TAB 3: REVIEWS */}
           {activeTab === "reviews" && (
             <div className="space-y-4 text-xs">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap gap-6">
-                <div>
-                  <span className="text-slate-600 block">Total Ulasan</span>
-                  <span className="text-lg font-extrabold text-[#181343]">
-                    {reviewStats.totalReviews}
-                  </span>
+              <div className="rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D9E8F9]">
+                <div className="p-4 sm:px-5">
+                  <span className="text-slate-600 block mb-1">Total Ulasan</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-lg font-extrabold text-[#0A2558]">
+                      {reviewStats.totalReviews}
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500">ulasan warga</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-600 block">Rata-Rata Rating</span>
-                  <span className="text-lg font-extrabold text-[#181343]">
-                    {reviewStats.averageRating} / 5
-                  </span>
+                <div className="p-4 sm:px-5">
+                  <span className="text-slate-600 block mb-1">Rata-Rata Rating</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-lg font-extrabold text-[#0A2558]">
+                      {reviewStats.averageRating} / 5
+                    </span>
+                    <span className="text-[11px] font-medium text-slate-500">skala kepuasan</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-600 block">Sentimen Positif / Netral / Negatif</span>
-                  <span className="text-sm font-bold text-[#181343]">
-                    {reviewStats.sentimentBreakdown.POSITIVE} /{" "}
-                    {reviewStats.sentimentBreakdown.NEUTRAL} /{" "}
-                    {reviewStats.sentimentBreakdown.NEGATIVE}
-                  </span>
+                <div className="p-4 sm:px-5">
+                  <span className="text-slate-600 block mb-1">Sentimen Positif / Netral / Negatif</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Positif {reviewStats.sentimentBreakdown.POSITIVE}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      Netral {reviewStats.sentimentBreakdown.NEUTRAL}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                      Negatif {reviewStats.sentimentBreakdown.NEGATIVE}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -589,11 +600,11 @@ export function AdminProgramAuditPageView({
                   {reviews.map((rv) => (
                     <div
                       key={rv.id}
-                      className="p-4 rounded-xl border border-slate-200 space-y-1.5"
+                      className="p-4 rounded-xl bg-[#EAF3FE] border border-[#BFD9F8] space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-bold text-[#181343]">{rv.reviewerName}</span>{" "}
+                          <span className="font-bold text-[#0A2558]">{rv.reviewerName}</span>{" "}
                           <span className="text-slate-600">
                             ({rv.reviewerRole}
                             {rv.reviewerCity ? `, ${rv.reviewerCity}` : ""})
@@ -628,11 +639,11 @@ export function AdminProgramAuditPageView({
                 </p>
               ) : (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9]">
                     <div className="text-slate-600 mb-1">
                       Digenerate pada {formatDate(program.reportGeneratedAt)}
                     </div>
-                    <h3 className="text-sm font-bold text-[#181343] mb-1">
+                    <h3 className="text-sm font-bold text-[#0A2558] mb-1">
                       Ringkasan Eksekutif Laporan ESG
                     </h3>
                     <p className="text-slate-700 leading-relaxed">
@@ -648,21 +659,21 @@ export function AdminProgramAuditPageView({
           {activeTab === "params" && (
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
                   <span className="text-slate-600 block">Target Penerima Manfaat (MoU)</span>
-                  <span className="font-bold text-[#181343]">
+                  <span className="font-bold text-[#0A2558]">
                     {program.targetBeneficiaries || "-"}
                   </span>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="p-4 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] space-y-1">
                   <span className="text-slate-600 block">Realisasi Penerima Manfaat Aktual</span>
-                  <span className="font-bold text-[#181343]">
+                  <span className="font-bold text-[#0A2558]">
                     {program.actualBeneficiaries || "Belum dilaporkan"}
                   </span>
                 </div>
               </div>
-              <div className="p-4 rounded-xl border border-slate-200 space-y-1">
-                <span className="font-bold text-[#181343] block">Deskripsi &amp; Catatan Program</span>
+              <div className="p-4 rounded-xl border border-[#D9E8F9] space-y-1">
+                <span className="font-bold text-[#0A2558] block">Deskripsi &amp; Catatan Program</span>
                 <p className="text-slate-700 leading-relaxed whitespace-pre-line">
                   {program.description || "Tidak ada catatan evaluasi tambahan."}
                 </p>

@@ -8,6 +8,7 @@ import {
   createOpportunitySchema,
   updateOpportunitySchema,
   invitePartnerSchema,
+  updateInvitationSchema,
   needPrioritizationRequestSchema,
 } from "./opportunity.validation";
 import { sdgRecommendationRequestSchema } from "@/modules/ai";
@@ -157,6 +158,39 @@ export class OpportunityController {
       );
 
       return ApiResponse.success(result, "Daftar undangan perusahaan berhasil diambil");
+    } catch (error) {
+      return ErrorHandler.handle(error);
+    }
+  }
+
+  async updateCompanyInvitation(request: Request, id: string): Promise<NextResponse> {
+    try {
+      const authUser = AuthGuard.authenticate(request);
+      AuthGuard.authorize(authUser, ["CSR_ADMIN"]);
+
+      const body = await request.json();
+      const validatedInput = updateInvitationSchema.parse(body);
+
+      const result = await this.opportunityService.updateCompanyInvitation(
+        id,
+        authUser.companyId,
+        validatedInput
+      );
+
+      return ApiResponse.success(result, "Undangan kolaborasi berhasil diperbarui");
+    } catch (error) {
+      return ErrorHandler.handle(error);
+    }
+  }
+
+  async withdrawCompanyInvitation(request: Request, id: string): Promise<NextResponse> {
+    try {
+      const authUser = AuthGuard.authenticate(request);
+      AuthGuard.authorize(authUser, ["CSR_ADMIN"]);
+
+      await this.opportunityService.withdrawCompanyInvitation(id, authUser.companyId);
+
+      return ApiResponse.success(null, "Undangan kolaborasi berhasil ditarik");
     } catch (error) {
       return ErrorHandler.handle(error);
     }

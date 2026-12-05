@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { PartnerCollaborationItem } from "./types";
 import {
   COLLABORATION_STATUS_CONFIG,
@@ -251,7 +252,8 @@ export function PartnerCollaborationDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95">
         {/* Header Modal */}
         <div className="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/50">
@@ -428,8 +430,11 @@ export function PartnerCollaborationDetailModal({
                 <Users className="w-3.5 h-3.5 text-[#181343]" />
                 <span className="text-[11px] font-semibold text-slate-500">Penerima Manfaat</span>
               </div>
-              <div className="text-xs font-bold text-slate-800 truncate">
-                {collaboration.targetBeneficiaries || "-"}
+              <div className="text-xs font-bold text-slate-800 truncate" title={collaboration.targetBeneficiaries || undefined}>
+                {collaboration.targetBeneficiariesCount !== null &&
+                collaboration.targetBeneficiariesCount !== undefined
+                  ? `${collaboration.targetBeneficiariesCount.toLocaleString("id-ID")} penerima${collaboration.targetBeneficiaries ? ` (${collaboration.targetBeneficiaries})` : ""}`
+                  : collaboration.targetBeneficiaries || "-"}
               </div>
             </div>
 
@@ -763,6 +768,7 @@ export function PartnerCollaborationDetailModal({
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }

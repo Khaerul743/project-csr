@@ -2,6 +2,7 @@ import { Collaboration, CollaborationStatus } from "@/db/schema/collaborations";
 
 export interface UpdateCollaborationDTO {
   finalBudget?: number | string | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   startDate?: string | null;
   endDate?: string | null;

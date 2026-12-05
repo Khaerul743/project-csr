@@ -32,6 +32,7 @@ import {
   Coins,
   User,
   Info,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -96,6 +97,7 @@ export function ActivityTimeline({
 
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingActivity, setEditingActivity] = useState<ProgramActivityItem | null>(null);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [isDisburseModalOpen, setIsDisburseModalOpen] = useState(false);
   const [selectedActivityForVerify, setSelectedActivityForVerify] =
@@ -299,6 +301,7 @@ export function ActivityTimeline({
       if (res.ok) {
         fetchActivities();
         fetchStages();
+        fetchFinances();
         if (onActivityChanged) onActivityChanged();
       } else {
         const json = await res.json();
@@ -590,7 +593,11 @@ export function ActivityTimeline({
                   </option>
                   {stages.map((st) => (
                     <option key={st.id} value={st.id}>
-                      Tahap {st.orderIndex}: {cleanStageTitle(st.title)} ({st.activityCount || 0} Laporan)
+                      Tahap {st.orderIndex}: {cleanStageTitle(st.title)} ({st.activityCount || 0} Laporan
+                      {(st.realizedBudget || 0) > 0
+                        ? ` • ${formatCompactRupiah(st.realizedBudget || 0)}`
+                        : ""}
+                      )
                     </option>
                   ))}
                   {unassignedActivitiesCount > 0 && (
@@ -604,6 +611,50 @@ export function ActivityTimeline({
             </div>
           </div>
         )}
+
+        {/* Realisasi Dana per Tahapan (Otomatis dari Akumulasi Nota Pengeluaran) */}
+        {stages.length > 0 &&
+          (selectedStage || stages.some((st) => (st.realizedBudget || 0) > 0)) && (
+            <div className="p-3.5 rounded-2xl bg-[#F8FBFF] border border-[#DBEAFE] flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex items-center gap-2 text-[#0A2558] font-bold">
+                <Wallet className="w-4 h-4 text-[#10519B] shrink-0" />
+                <span>
+                  {selectedStage
+                    ? `Realisasi Dana Tahap ${selectedStage.orderIndex} (dari Nota Pengeluaran):`
+                    : "Realisasi Dana per Tahapan (Akumulasi Nota):"}
+                </span>
+              </div>
+              {selectedStage ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold text-[#10519B] tabular-nums">
+                    {formatRupiah(selectedStage.realizedBudget || 0)}
+                  </span>
+                  <span className="text-[11px] text-slate-600">
+                    ({formatRupiah(selectedStage.verifiedBudget || 0)} terverifikasi •{" "}
+                    {selectedStage.expenseCount || 0} nota)
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  {stages
+                    .filter((st) => (st.realizedBudget || 0) > 0)
+                    .map((st) => (
+                      <button
+                        key={`real-${st.id}`}
+                        type="button"
+                        onClick={() => setSelectedStageFilter(st.id)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#DBEAFE] hover:border-[#93C5FD] text-[11px] font-semibold text-[#0A2558] cursor-pointer transition"
+                      >
+                        <span>Tahap {st.orderIndex}:</span>
+                        <strong className="text-[#10519B] tabular-nums">
+                          {formatCompactRupiah(st.realizedBudget || 0)}
+                        </strong>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          )}
 
         {/* 3. Daftar Laporan Milestone Lapangan (Full Width & Bernafas) */}
         <div className="space-y-4">
@@ -745,14 +796,26 @@ export function ActivityTimeline({
                       )}
 
                       {role === "PARTNER" && act.status !== "VERIFIED" && (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteActivity(act.id, act.title)}
-                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                          title="Hapus Laporan Ini"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setEditingActivity(act)}
+                            leftIcon={<Pencil className="w-3.5 h-3.5 text-[#10519B]" />}
+                            className="text-xs font-bold text-[#10519B] bg-white hover:bg-[#EDF6FF] border-[#CBE7FD] rounded-xl px-3.5 py-2 cursor-pointer shadow-2xs"
+                          >
+                            Edit
+                          </Button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteActivity(act.id, act.title)}
+                            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            title="Hapus Laporan Ini"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -855,13 +918,20 @@ export function ActivityTimeline({
                   )}
 
                   {/* Baris Parameter & Micro-Stats (Bottom Bar: Rapi, Terstruktur & Terpadu) */}
-                  {(act.beneficiariesReached || numFunds > 0 || act.documentUrl) && (
+                  {(act.beneficiariesReachedCount != null || act.beneficiariesReached || numFunds > 0 || act.documentUrl) && (
                     <div className="pt-3 border-t border-[#D9E8F9]">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                        {act.beneficiariesReached && (
+                        {(act.beneficiariesReachedCount != null || act.beneficiariesReached) && (
                           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFD] border border-[#D9E8F9] text-slate-700">
                             <Users className="w-4 h-4 text-[#10519B] shrink-0" />
-                            <span>Penerima: <strong className="text-[#0A2558] font-bold">{act.beneficiariesReached}</strong></span>
+                            <span>
+                              Penerima:{" "}
+                              <strong className="text-[#0A2558] font-bold">
+                                {act.beneficiariesReachedCount != null
+                                  ? `${act.beneficiariesReachedCount.toLocaleString("id-ID")} orang${act.beneficiariesReached ? ` (${act.beneficiariesReached})` : ""}`
+                                  : act.beneficiariesReached}
+                              </strong>
+                            </span>
                           </div>
                         )}
                         {numFunds > 0 && (
@@ -1048,9 +1118,16 @@ export function ActivityTimeline({
                 <div className="space-y-1 min-w-0">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Penerima Manfaat Riil</span>
                   <div className="text-lg sm:text-xl font-black text-[#0A2558] leading-tight">
-                    {selectedActivityForDetail.beneficiariesReached || "-"}
+                    {selectedActivityForDetail.beneficiariesReachedCount != null
+                      ? `${selectedActivityForDetail.beneficiariesReachedCount.toLocaleString("id-ID")} orang`
+                      : selectedActivityForDetail.beneficiariesReached || "-"}
                   </div>
-                  <span className="text-xs text-slate-500 block">Warga terlayani pada tahap ini</span>
+                  <span className="text-xs text-slate-500 block">
+                    {selectedActivityForDetail.beneficiariesReachedCount != null &&
+                    selectedActivityForDetail.beneficiariesReached
+                      ? selectedActivityForDetail.beneficiariesReached
+                      : "Warga terlayani pada tahap ini"}
+                  </span>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-[#EAF2FC] border border-[#D9E8F9] text-[#10519B] flex items-center justify-center shrink-0 shadow-2xs">
                   <Users className="w-6 h-6" />
@@ -1193,17 +1270,19 @@ export function ActivityTimeline({
         </Modal>
       )}
 
-      {/* --- Modals Tambah, Verifikasi, Lightbox, AI, Penyaluran --- */}
+      {/* --- Modals Tambah/Edit, Verifikasi, Lightbox, AI, Penyaluran --- */}
       <AddActivityModal
-        isOpen={isAddModalOpen}
+        isOpen={isAddModalOpen || Boolean(editingActivity)}
         onClose={() => {
           setIsAddModalOpen(false);
+          setEditingActivity(null);
           setActiveStageForAdd(undefined);
         }}
         programId={programId}
         programTitle={programTitle}
         stages={stages}
         defaultStageId={activeStageForAdd}
+        initialActivity={editingActivity}
         hasConfirmedDisbursement={hasConfirmedDisbursement}
         remainingPartnerBalance={remainingPartnerBalance}
         onSuccess={() => {

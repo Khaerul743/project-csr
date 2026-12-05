@@ -62,6 +62,7 @@ export interface ProposalItem {
   summary: string;
   proposedBudget: string;
   durationMonths?: number | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   documentUrl?: string | null;
   status: ProposalStatus;
@@ -113,6 +114,7 @@ export interface PartnerCollaborationItem {
   companyId: string;
   partnerId: string;
   finalBudget?: string | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
   startDate?: string | null;
   endDate?: string | null;
@@ -130,6 +132,7 @@ export interface PartnerCollaborationItem {
   proposedBudget?: string | null;
   proposalDocumentUrl?: string | null;
   proposalDurationMonths?: number | null;
+  proposalTargetBeneficiariesCount?: number | null;
   proposalTargetBeneficiaries?: string | null;
   companyName?: string | null;
   companyLogo?: string | null;
@@ -165,7 +168,9 @@ export interface PartnerProgramItem {
   focusArea: string;
   budget: string;
   spentBudget?: string | null;
+  targetBeneficiariesCount?: number | null;
   targetBeneficiaries?: string | null;
+  actualBeneficiariesCount?: number | null;
   actualBeneficiaries?: string | null;
   targetCity?: string | null;
   targetProvince?: string | null;

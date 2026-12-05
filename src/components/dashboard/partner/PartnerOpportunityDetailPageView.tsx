@@ -153,12 +153,12 @@ export function PartnerOpportunityDetailPageView({
 
       {/* 2. Banner Visual Cover (Hanya jika URL gambar tersedia dan valid) */}
       {opportunity.bannerUrl && !hasImgError && (
-        <div className="w-full h-52 sm:h-64 lg:h-72 rounded-2xl overflow-hidden border border-[#E5E7EB] bg-slate-100 shadow-xs">
+        <div className="w-full aspect-video max-h-[440px] rounded-2xl overflow-hidden border border-[#E5E7EB] bg-slate-100 shadow-xs">
           <img
             src={opportunity.bannerUrl}
             alt={opportunity.title}
             onError={() => setHasImgError(true)}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
         </div>
       )}

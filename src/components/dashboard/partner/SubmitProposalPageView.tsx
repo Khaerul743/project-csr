@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModalPortal } from "@/components/ui/modal";
 import { OpportunityItem } from "./types";
 import { FOCUS_AREA_CONFIG, formatRupiah, formatDate, formatCurrencyInput } from "./helpers";
 import { ProposalOptimizerModal } from "./ProposalOptimizerModal";
@@ -81,6 +82,7 @@ export function SubmitProposalPageView({
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [durationMonths, setDurationMonths] = useState<number | "">(contextualData.defaultDuration);
+  const [targetBeneficiariesCount, setTargetBeneficiariesCount] = useState("");
   const [targetBeneficiaries, setTargetBeneficiaries] = useState("");
   const [proposedBudget, setProposedBudget] = useState("");
 
@@ -227,14 +229,26 @@ export function SubmitProposalPageView({
       return;
     }
 
-    if (!durationMonths || Number(durationMonths) <= 0) {
-      setErrorMessage("Estimasi durasi pelaksanaan harus lebih dari 0 bulan.");
+    if (!durationMonths || Number(durationMonths) <= 0 || Number(durationMonths) > 60 || !Number.isInteger(Number(durationMonths))) {
+      setErrorMessage("Estimasi durasi pelaksanaan harus bilangan bulat antara 1 hingga 60 bulan.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (!targetBeneficiariesCount.trim() || !/^\d+$/.test(targetBeneficiariesCount.trim())) {
+      setErrorMessage("Total target penerima manfaat wajib diisi dengan angka bilangan bulat nonnegatif.");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     if (!targetBeneficiaries.trim()) {
-      setErrorMessage("Target penerima manfaat wajib diisi.");
+      setErrorMessage("Rincian target penerima manfaat wajib diisi.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (targetBeneficiaries.trim().length > 255) {
+      setErrorMessage("Rincian target penerima manfaat maksimal 255 karakter.");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -266,6 +280,7 @@ export function SubmitProposalPageView({
         summary: summary.trim(),
         proposedBudget: numericBudget,
         durationMonths: durationMonths ? Number(durationMonths) : null,
+        targetBeneficiariesCount: Number(targetBeneficiariesCount),
         targetBeneficiaries: targetBeneficiaries.trim() || null,
         documentUrl: documentUrl.trim(),
       };
@@ -281,7 +296,11 @@ export function SubmitProposalPageView({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.message || "Gagal mengirimkan proposal.");
+        const detailMsg =
+          Array.isArray(json?.details) && json.details.length > 0
+            ? json.details.map((d: any) => d?.message).filter(Boolean).join("; ")
+            : null;
+        throw new Error(detailMsg || json.message || "Gagal mengirimkan proposal.");
       }
 
       onSuccess();
@@ -443,19 +462,35 @@ export function SubmitProposalPageView({
                   </div>
                 </div>
 
-                {/* Target Penerima Manfaat */}
+                {/* Total Target Penerima Manfaat */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-slate-800">
-                    Target Penerima Manfaat <span className="text-rose-500">*</span>
+                    Total Target Penerima Manfaat <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
-                    value={targetBeneficiaries}
-                    onChange={(e) => setTargetBeneficiaries(e.target.value)}
-                    placeholder="Contoh: 250 kepala keluarga / 50 guru"
+                    inputMode="numeric"
+                    value={targetBeneficiariesCount}
+                    onChange={(e) => setTargetBeneficiariesCount(e.target.value.replace(/[^\d]/g, ""))}
+                    placeholder="Contoh: 130"
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:border-[#181343] focus:ring-1 focus:ring-[#181343] focus:outline-hidden transition bg-white"
                   />
                 </div>
+              </div>
+
+              {/* Rincian Target Penerima Manfaat */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Rincian Target Penerima Manfaat <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  value={targetBeneficiaries}
+                  onChange={(e) => setTargetBeneficiaries(e.target.value)}
+                  placeholder="Contoh: 100 pelajar, 30 masyarakat pesisir"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E5E7EB] focus:border-[#181343] focus:ring-1 focus:ring-[#181343] focus:outline-hidden transition bg-white"
+                />
               </div>
             </div>
           </div>
@@ -555,8 +590,8 @@ export function SubmitProposalPageView({
                   onClick={() => setUploadMode("file")}
                   className={`text-xs px-3.5 py-2 rounded-xl font-semibold transition cursor-pointer ${
                     uploadMode === "file"
-                      ? "bg-[#181343] text-white shadow-2xs"
-                      : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-[#E5E7EB]"
+                      ? "bg-[#10519B] text-white shadow-xs"
+                      : "bg-[#F8FBFF] text-slate-600 hover:bg-[#EDF6FF] hover:text-[#0A2558] border border-[#DBEAFE]"
                   }`}
                 >
                   Unggah Berkas (PDF / DOCX / XLSX)
@@ -566,8 +601,8 @@ export function SubmitProposalPageView({
                   onClick={() => setUploadMode("url")}
                   className={`text-xs px-3.5 py-2 rounded-xl font-semibold transition cursor-pointer ${
                     uploadMode === "url"
-                      ? "bg-[#181343] text-white shadow-2xs"
-                      : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-[#E5E7EB]"
+                      ? "bg-[#10519B] text-white shadow-xs"
+                      : "bg-[#F8FBFF] text-slate-600 hover:bg-[#EDF6FF] hover:text-[#0A2558] border border-[#DBEAFE]"
                   }`}
                 >
                   Tautan Dokumen Cloud
@@ -812,7 +847,7 @@ export function SubmitProposalPageView({
             size="sm"
             onClick={handleOpenConfirmation}
             disabled={isSubmitting || isUploading}
-            className="w-full sm:w-auto bg-[#181343] hover:bg-[#26224C] text-white font-semibold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-xs cursor-pointer flex items-center justify-center gap-2 transition"
+            className="w-full sm:w-auto font-semibold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-xs cursor-pointer flex items-center justify-center gap-2 transition"
           >
             {isSubmitting ? (
               <>
@@ -831,16 +866,17 @@ export function SubmitProposalPageView({
 
       {/* Modal Konfirmasi Pengiriman Proposal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-[#E5E7EB] p-6 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-slate-50 text-[#181343] border border-slate-200/80 flex items-center justify-center">
-              <FileText className="w-5 h-5" />
-            </div>
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-[#E5E7EB] p-6 space-y-4">
+              <div className="w-10 h-10 rounded-xl bg-[#EDF6FF] text-[#10519B] border border-[#DBEAFE] flex items-center justify-center">
+                <FileText className="w-5 h-5" />
+              </div>
 
-            <div className="space-y-1">
-              <h3 className="text-base sm:text-lg font-bold text-[#181343]">
-                Konfirmasi Pengajuan Proposal CSR
-              </h3>
+              <div className="space-y-1">
+                <h3 className="text-base sm:text-lg font-bold text-[#0A2558]">
+                  Konfirmasi Pengajuan Proposal CSR
+                </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Proposal inisiatif Anda akan dikirimkan kepada tim CSR <strong>{opportunity.companyName || "Perusahaan"}</strong> untuk dievaluasi.
               </p>
@@ -860,6 +896,12 @@ export function SubmitProposalPageView({
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Durasi Pelaksanaan:</span>
                 <span className="font-semibold text-slate-900">{durationMonths} Bulan</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Target Penerima Manfaat:</span>
+                <span className="font-semibold text-slate-900 text-right max-w-[240px]">
+                  {Number(targetBeneficiariesCount || 0).toLocaleString("id-ID")} orang
+                </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">Dokumen Lampiran:</span>
@@ -885,13 +927,14 @@ export function SubmitProposalPageView({
                 size="sm"
                 onClick={handleConfirmSubmit}
                 disabled={isSubmitting}
-                className="bg-[#181343] hover:bg-[#26224C] text-white text-xs font-semibold rounded-xl px-5"
+                className="text-xs font-semibold rounded-xl px-5 cursor-pointer"
               >
                 {isSubmitting ? "Mengirim..." : "Ya, Kirim Proposal"}
               </Button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* Modal AI Proposal Optimizer */}
@@ -904,7 +947,8 @@ export function SubmitProposalPageView({
           title,
           summary,
           proposedBudget: numericBudget,
-          durationMonths,
+          durationMonths: durationMonths ? Number(durationMonths) : undefined,
+          targetBeneficiariesCount: targetBeneficiariesCount ? Number(targetBeneficiariesCount) : null,
           targetBeneficiaries,
           documentUrl,
         }}
@@ -915,8 +959,9 @@ export function SubmitProposalPageView({
 
       {/* Discard Confirmation Modal */}
       {isDiscardModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
+        <ModalPortal>
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
@@ -951,7 +996,8 @@ export function SubmitProposalPageView({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

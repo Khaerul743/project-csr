@@ -1409,7 +1409,12 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                     }
                     : undefined
                 }
-                onSelectOpportunityDetail={(opp) => setSelectedOppForDetail(opp)}
+                onSelectOpportunityDetail={(opp) => {
+                  setIsCreatingOpportunity(false);
+                  setSelectedOppForEdit(null);
+                  setSelectedOppForDetail(opp);
+                  setActiveMenu("opportunities");
+                }}
               />
             )}
 
@@ -1871,7 +1876,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   <div
                     role="tablist"
                     aria-label="Sub-menu Kolaborasi dan Undangan Mitra"
-                    className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
+                    className="flex flex-wrap items-center gap-2"
                   >
                     <button
                       type="button"
@@ -1879,14 +1884,14 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                       id="tab-collab-mou"
                       aria-selected={collabMainTab === "mou"}
                       onClick={() => setCollabMainTab("mou")}
-                      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "mou"
-                        ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-xs"
-                        : "bg-white border border-[#DBEAFE] text-[#0A2558] hover:bg-[#F8FBFF]"
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "mou"
+                        ? "bg-[#10519B] text-white font-bold shadow-xs"
+                        : "bg-[#F8FBFF] border border-[#DBEAFE] text-slate-600 hover:bg-[#EDF6FF] hover:text-[#0A2558]"
                         }`}
                     >
                       <span>Kesepakatan &amp; MoU</span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-xs font-bold ${collabMainTab === "mou"
+                        className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-bold tabular-nums inline-flex items-center justify-center ${collabMainTab === "mou"
                           ? "bg-white/20 text-white"
                           : "bg-[#EDF6FF] text-[#10519B]"
                           }`}
@@ -1904,14 +1909,14 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         setCollabMainTab("invitations");
                         fetchCompanyInvitations();
                       }}
-                      className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "invitations"
-                        ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white font-bold shadow-xs"
-                        : "bg-white border border-[#DBEAFE] text-[#0A2558] hover:bg-[#F8FBFF]"
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10519B] ${collabMainTab === "invitations"
+                        ? "bg-[#10519B] text-white font-bold shadow-xs"
+                        : "bg-[#F8FBFF] border border-[#DBEAFE] text-slate-600 hover:bg-[#EDF6FF] hover:text-[#0A2558]"
                         }`}
                     >
                       <span>Daftar Undangan Mitra</span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-xs font-bold ${collabMainTab === "invitations"
+                        className={`min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-bold tabular-nums inline-flex items-center justify-center ${collabMainTab === "invitations"
                           ? "bg-white/20 text-white"
                           : "bg-[#EDF6FF] text-[#10519B]"
                           }`}
@@ -1934,6 +1939,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         onRetry={fetchCompanyInvitations}
                         onNavigateToPartners={() => setActiveMenu("partners")}
                         onNavigateToProposals={() => setActiveMenu("proposals")}
+                        canManage={!isManagement}
                         onReinvitePartner={(inv) => {
                           const existingPartner = partners.find(
                             (p) => p.id === inv.partnerId
@@ -2068,7 +2074,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                 type="button"
                                 onClick={() => setCollabStatusFilter(st.id)}
                                 className={`px-3.5 py-1.5 rounded-xl font-semibold transition shrink-0 cursor-pointer text-xs ${isSelected
-                                  ? "bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] text-white shadow-xs font-bold"
+                                  ? "bg-[#10519B] text-white shadow-xs font-bold"
                                   : "bg-[#F8FBFF] border border-[#DBEAFE] hover:bg-[#EDF6FF] text-slate-600 hover:text-[#0A2558]"
                                   }`}
                               >
@@ -2227,7 +2233,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                   </div>
 
                                   {/* Actions Bottom */}
-                                  <div className="flex items-center justify-between gap-2 pt-1">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                                     {isAgreed ? (
                                       <button
                                         type="button"
@@ -2253,15 +2259,33 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                       </span>
                                     )}
 
-                                    <Button
-                                      variant="primary"
-                                      size="sm"
-                                      className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer ml-auto shadow-xs"
-                                      onClick={() => setSelectedCollabForDetail(collab)}
-                                      rightIcon={<ArrowRight className="w-3 h-3" />}
-                                    >
-                                      Detail Kesepakatan
-                                    </Button>
+                                    <div className="flex items-center gap-2 ml-auto">
+                                      {!isManagement && (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => {
+                                            setActiveCollaborationChatId(collab.id);
+                                            setActiveMenu("conversations");
+                                          }}
+                                          leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#10519B]" />}
+                                          className="text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer"
+                                        >
+                                          Chat Mitra
+                                        </Button>
+                                      )}
+
+                                      <Button
+                                        variant="primary"
+                                        size="sm"
+                                        className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer shadow-xs"
+                                        onClick={() => setSelectedCollabForDetail(collab)}
+                                        rightIcon={<ArrowRight className="w-3 h-3" />}
+                                      >
+                                        Detail Kesepakatan
+                                      </Button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -2526,7 +2550,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         {paginatedPrograms.map((prog) => {
                           const categoryConfig = getProgramCategoryVisual(prog.focusArea);
                           const CategoryIcon = categoryConfig.icon;
-                          const activityProgress = Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
+                          const activityProgress =
+                            prog.status === "COMPLETED"
+                              ? 100
+                              : Math.min(100, Math.max(0, prog.activityProgressPercent ?? 0));
                           const pendingVerif = prog.pendingVerificationCount ?? 0;
                           const budgetNum = parseFloat(prog.budget || "0");
                           const spentNum = parseFloat(prog.spentBudget || "0");

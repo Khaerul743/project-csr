@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { collaborationStatusEnum } from "@/db/schema/collaborations";
+import { beneficiaryCountSchema } from "@/common/utils/beneficiaries";
 
 export const updateCollaborationSchema = z.object({
   finalBudget: z
@@ -12,6 +13,7 @@ export const updateCollaborationSchema = z.object({
     .refine((val) => parseFloat(val) > 0, "Anggaran final harus lebih dari 0")
     .optional()
     .nullable(),
+  targetBeneficiariesCount: beneficiaryCountSchema,
   targetBeneficiaries: z.string().max(255).optional().nullable(),
   startDate: z.string().optional().nullable(),
   endDate: z.string().optional().nullable(),

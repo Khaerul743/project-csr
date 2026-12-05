@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardHeader, NotificationItem } from "../DashboardHeader";
+import { DashboardHeaderBackdrop } from "../common/DashboardPageHeader";
 import { UserProfileData, UserProfileModal } from "../UserProfileModal";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminNavMenu, AdminOverviewResponse } from "./types";
@@ -187,11 +188,11 @@ export function AdminDashboardView({
   );
 
   return (
-    <div className="min-h-screen bg-[#F9F9FB] text-[#1A1C1D] flex flex-col lg:flex-row font-sans">
+    <div className="min-h-screen bg-[#F8FAFD] text-[#0A2558] flex flex-col lg:flex-row font-sans">
       {/* Skip link for keyboard accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#181343] focus:text-white focus:text-xs focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#10519B] focus:text-white focus:text-xs focus:font-bold"
       >
         Lewati ke konten utama
       </a>
@@ -219,16 +220,27 @@ export function AdminDashboardView({
           onLogout={handleLogout}
         />
 
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-1 focus:outline-none"
-        >
+        <div className="relative flex-1 flex flex-col min-w-0 min-h-0 overflow-x-clip">
+          {activeMenu === "overview" ? (
+            <DashboardHeaderBackdrop />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-x-0 top-0 h-72 sm:h-80 bg-gradient-to-b from-[#EBF3FC]/75 via-[#F4F8FD]/35 to-transparent z-0"
+            />
+          )}
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="relative z-10 w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex-1 focus:outline-none"
+          >
           {activeMenu === "overview" && (
             <AdminOverviewView
               overview={overview}
               isLoading={isLoadingOverview}
               error={overviewError}
+              adminName={currentUser.name}
               onRefresh={fetchOverview}
               onNavigateMenu={handleSelectMenu}
               onOpenProgramAudit={handleOpenProgramAudit}
@@ -263,7 +275,8 @@ export function AdminDashboardView({
           )}
 
           {activeMenu === "system" && <AdminSystemAuditView />}
-        </main>
+          </main>
+        </div>
       </div>
 
       <UserProfileModal

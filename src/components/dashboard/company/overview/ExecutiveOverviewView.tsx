@@ -1709,8 +1709,8 @@ export function ExecutiveOverviewView({
                         });
 
                         const isExpanded = expandedProgramId === prog.id;
-                        const targetBen = parseBeneficiariesCount(prog.targetBeneficiaries);
-                        const actualBen = parseBeneficiariesCount(prog.actualBeneficiaries);
+                        const targetBen = parseBeneficiariesCount(prog.targetBeneficiaries, prog.targetBeneficiariesCount);
+                        const actualBen = parseBeneficiariesCount(prog.actualBeneficiaries, prog.actualBeneficiariesCount);
 
                         return (
                           <React.Fragment key={prog.id}>

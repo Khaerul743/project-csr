@@ -16,6 +16,7 @@ import {
   FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalPortal } from "@/components/ui/modal";
 import { Badge } from "@/components/ui/badge";
 import { PartnerOpportunityInvitationItem } from "./types";
 import { formatRupiah, formatDate } from "./helpers";
@@ -136,8 +137,9 @@ ${partner}`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <ModalPortal>
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#0A2558]/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
           <div className="flex items-center gap-3">
@@ -261,15 +263,11 @@ ${partner}`;
 
           <Button
             type="button"
-            variant={isAccept ? "primary" : "danger"}
+            variant={isAccept ? "primary" : "destructive-solid"}
             size="sm"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className={`text-xs font-bold rounded-xl px-5 py-2.5 flex items-center gap-2 cursor-pointer shadow-xs ${
-              isAccept
-                ? "bg-[#10519B] hover:bg-[#0C3D75] text-white"
-                : "bg-rose-600 hover:bg-rose-700 text-white"
-            }`}
+            className="text-xs font-bold rounded-xl px-5 py-2.5 flex items-center gap-2 cursor-pointer shadow-xs"
           >
             {isSubmitting ? (
               <span>Mengirim...</span>
@@ -282,6 +280,7 @@ ${partner}`;
           </Button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 }
