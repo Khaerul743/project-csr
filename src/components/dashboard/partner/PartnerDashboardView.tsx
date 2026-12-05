@@ -423,9 +423,9 @@ function OpportunityCard({
             type="button"
             variant="outline"
             size="sm"
-            className="flex-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer"
+            className={`${existingProposal ? "shrink-0 px-3.5" : "flex-1"} text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl cursor-pointer`}
             onClick={() => onSelectDetail(opp)}
-            leftIcon={<Eye className="w-3.5 h-3.5" />}
+            leftIcon={<Eye className="w-3.5 h-3.5 shrink-0" />}
           >
             Detail
           </Button>
@@ -436,12 +436,14 @@ function OpportunityCard({
               type="button"
               variant="outline"
               size="sm"
-              className="flex-1 text-xs font-semibold border-[#DBEAFE] bg-[#EDF6FF] text-[#10519B] hover:bg-blue-100/70 rounded-xl cursor-pointer truncate"
+              className="flex-1 min-w-0 text-xs font-semibold border-[#DBEAFE] bg-[#EDF6FF] text-[#10519B] hover:bg-blue-100/70 rounded-xl cursor-pointer"
               onClick={() => onSelectExistingProposal(existingProposal)}
               leftIcon={<FileCheck2 className="w-3.5 h-3.5 text-[#10519B] shrink-0" />}
-              title="Proposal telah diajukan. Klik untuk melihat detail proposal Anda."
+              title={`Proposal Diajukan (${PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status}). Klik untuk melihat detail proposal Anda.`}
             >
-              Proposal Diajukan ({PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status})
+              <span className="truncate">
+                Diajukan ({PROPOSAL_STATUS_CONFIG[existingProposal.status]?.label || existingProposal.status})
+              </span>
             </Button>
           ) : isClosed ? (
             <Button
