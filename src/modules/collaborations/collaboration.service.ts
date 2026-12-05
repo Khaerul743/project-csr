@@ -4,6 +4,7 @@ import {
   NotFoundError,
 } from "@/common/errors/app-error";
 import { AppLogger } from "@/common/logger/app-logger";
+import { emailService } from "@/common/email/email.service";
 import { CollaborationRepository } from "./collaboration.repository";
 import {
   UpdateCollaborationDTO,
@@ -116,7 +117,28 @@ export class CollaborationService {
       if (eDate < sDate) {
         throw new BadRequestError("Tanggal selesai pelaksanaan tidak boleh lebih awal dari tanggal mulai");
       }
-      return this.collaborationRepository.finalizeAgreement(id, updatePayload, existing);
+      const { collaboration, competitorNotifications } =
+        await this.collaborationRepository.finalizeAgreement(id, updatePayload, existing);
+
+      if (competitorNotifications.length > 0) {
+        Promise.allSettled(
+          competitorNotifications
+            .filter((n) => Boolean(n.partnerEmail))
+            .map((notice) =>
+              emailService.sendOpportunityClosedToCompetitorEmail({
+                to: notice.partnerEmail!,
+                partnerName: notice.partnerName,
+                companyName: existing.companyName || "Perusahaan Sponsor",
+                opportunityTitle: existing.opportunityTitle || "Program CSR",
+                stageClosed: notice.stageClosed,
+              })
+            )
+        ).catch((err) => {
+          this.logger.warn("Non-blocking error sending competitor closure emails", err);
+        });
+      }
+
+      return collaboration;
     }
 
     return this.collaborationRepository.update(id, updatePayload);

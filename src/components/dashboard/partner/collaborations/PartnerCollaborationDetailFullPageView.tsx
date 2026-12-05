@@ -407,6 +407,24 @@ export function PartnerCollaborationDetailFullPageView({
         </div>
       </div>
 
+      {isCancelled && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-rose-900 shadow-2xs"
+        >
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <div className="space-y-1 text-xs sm:text-sm">
+            <h4 className="font-bold text-rose-950">
+              Kolaborasi Ditutup / Dibatalkan
+            </h4>
+            <p className="text-rose-800 leading-relaxed whitespace-pre-line">
+              {plan.textNotes?.trim() ||
+                "Kolaborasi ini telah dibatalkan karena perusahaan sponsor telah menetapkan mitra pelaksana terpilih untuk menjalankan program."}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 3. Stepper Card (Tahapan 1 - 3 Bersih & Terstruktur) */}
       <div className="bg-white rounded-2xl border border-[#E8E8EA] p-3 sm:p-4 shadow-2xs">
         {/* Desktop 3-Step Segments */}

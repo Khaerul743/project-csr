@@ -162,8 +162,14 @@ export class ProposalService {
 
     this.logger.info(`Company ${companyId} reviewing proposal ${proposalId} to ${dto.status}`);
 
-    // Jika disetujui, buat kolaborasi & perbarui status undangan
+    // Jika disetujui, pastikan peluang belum ditutup lalu buat kolaborasi & perbarui status undangan
     if (dto.status === "ACCEPTED") {
+      const opp = await opportunityRepository.findById(proposal.opportunityId);
+      if (opp && opp.status === "CLOSED") {
+        throw new ConflictError(
+          "Peluang CSR ini sudah ditutup karena mitra pelaksana terpilih telah ditetapkan."
+        );
+      }
       return await this.proposalRepository.acceptProposalWithCollaboration(
         proposal,
         reviewerId,

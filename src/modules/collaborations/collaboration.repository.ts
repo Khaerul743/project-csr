@@ -1,5 +1,6 @@
-import { eq, and, or, like, desc, count } from "drizzle-orm";
+import { eq, and, or, like, desc, count, ne, inArray } from "drizzle-orm";
 import { db } from "@/db";
+import { ConflictError } from "@/common/errors/app-error";
 import { collaborations, Collaboration, NewCollaboration } from "@/db/schema/collaborations";
 import { opportunities } from "@/db/schema/opportunities";
 import { proposals } from "@/db/schema/proposals";
@@ -8,6 +9,51 @@ import { partners } from "@/db/schema/partners";
 import { programs } from "@/db/schema/programs";
 import { programStages } from "@/db/schema/program-stages";
 import { CollaborationListQuery, CollaborationWithDetails } from "./collaboration.interface";
+
+export interface CompetitorClosureNotice {
+  partnerId: string;
+  partnerName: string;
+  partnerEmail: string | null;
+  stageClosed: "COLLABORATION" | "PROPOSAL";
+}
+
+function appendSystemNoteToCollaborationNotes(
+  rawNotes: string | null,
+  systemNote: string
+): string {
+  const stampedNote = `[Sistem]: ${systemNote}`;
+  if (!rawNotes) return stampedNote;
+
+  try {
+    const parsed = JSON.parse(rawNotes);
+    if (parsed && typeof parsed === "object") {
+      const existingText =
+        typeof parsed.textNotes === "string" && parsed.textNotes.trim()
+          ? `${parsed.textNotes.trim()}\n\n`
+          : "";
+      const history = Array.isArray(parsed.history) ? parsed.history : [];
+      return JSON.stringify({
+        ...parsed,
+        textNotes: `${existingText}${stampedNote}`,
+        lastUpdatedBy: "CSR_ADMIN",
+        lastUpdatedAt: new Date().toISOString(),
+        history: [
+          ...history,
+          {
+            timestamp: new Date().toISOString(),
+            actor: "CSR_ADMIN",
+            action: "AUTO_CANCELLED_OPPORTUNITY_AWARDED",
+            notes: systemNote,
+          },
+        ],
+      });
+    }
+  } catch {
+    // Plain text fallback
+  }
+
+  return `${rawNotes.trim()}\n\n${stampedNote}`;
+}
 
 export class CollaborationRepository {
   async findById(id: string): Promise<CollaborationWithDetails | null> {
@@ -283,8 +329,39 @@ export class CollaborationRepository {
     id: string,
     data: Partial<NewCollaboration>,
     collabDetails: CollaborationWithDetails
-  ): Promise<Collaboration> {
+  ): Promise<{
+    collaboration: Collaboration;
+    competitorNotifications: CompetitorClosureNotice[];
+  }> {
     return await db.transaction(async (tx) => {
+      // 0. Kunci mutlak 1 Peluang = 1 Mitra Pelaksana (cegah MoU ganda)
+      const [existingWinnerCollab] = await tx
+        .select({ id: collaborations.id })
+        .from(collaborations)
+        .where(
+          and(
+            eq(collaborations.opportunityId, collabDetails.opportunityId),
+            ne(collaborations.id, id),
+            eq(collaborations.status, "AGREED")
+          )
+        )
+        .limit(1);
+
+      const [existingOppProgram] = await tx
+        .select({ id: programs.id, collaborationId: programs.collaborationId })
+        .from(programs)
+        .where(eq(programs.opportunityId, collabDetails.opportunityId))
+        .limit(1);
+
+      if (
+        existingWinnerCollab ||
+        (existingOppProgram && existingOppProgram.collaborationId !== id)
+      ) {
+        throw new ConflictError(
+          "Peluang CSR ini sudah memiliki mitra pelaksana terpilih dan program telah dibentuk."
+        );
+      }
+
       const updatePayload: Partial<NewCollaboration> = {
         ...data,
         status: "AGREED",
@@ -402,13 +479,118 @@ export class CollaborationRepository {
         }
       }
 
+      // 4. Tutup peluang CSR terkait agar tidak menerima proposal baru
+      await tx
+        .update(opportunities)
+        .set({
+          status: "CLOSED",
+          updatedAt: new Date(),
+        })
+        .where(eq(opportunities.id, collabDetails.opportunityId));
+
+      // 5. Batalkan kolaborasi negosiasi lain & tolak proposal pesaing pada peluang yang sama
+      const noticeMap = new Map<string, CompetitorClosureNotice>();
+
+      const competingCollabs = await tx
+        .select({
+          id: collaborations.id,
+          partnerId: collaborations.partnerId,
+          notes: collaborations.notes,
+          partnerName: partners.name,
+          partnerEmail: partners.email,
+        })
+        .from(collaborations)
+        .innerJoin(partners, eq(collaborations.partnerId, partners.id))
+        .where(
+          and(
+            eq(collaborations.opportunityId, collabDetails.opportunityId),
+            ne(collaborations.id, id),
+            eq(collaborations.status, "NEGOTIATION")
+          )
+        );
+
+      const collabCancelReason =
+        "Kolaborasi dibatalkan otomatis karena perusahaan telah menyepakati MoU final dengan mitra pelaksana terpilih untuk peluang CSR ini.";
+
+      for (const comp of competingCollabs) {
+        await tx
+          .update(collaborations)
+          .set({
+            status: "CANCELLED",
+            notes: appendSystemNoteToCollaborationNotes(comp.notes, collabCancelReason),
+            updatedAt: new Date(),
+          })
+          .where(eq(collaborations.id, comp.id));
+
+        noticeMap.set(comp.partnerId, {
+          partnerId: comp.partnerId,
+          partnerName: comp.partnerName,
+          partnerEmail: comp.partnerEmail,
+          stageClosed: "COLLABORATION",
+        });
+      }
+
+      const competingProposals = await tx
+        .select({
+          id: proposals.id,
+          partnerId: proposals.partnerId,
+          partnerName: partners.name,
+          partnerEmail: partners.email,
+        })
+        .from(proposals)
+        .innerJoin(partners, eq(proposals.partnerId, partners.id))
+        .where(
+          and(
+            eq(proposals.opportunityId, collabDetails.opportunityId),
+            ne(proposals.id, collabDetails.proposalId),
+            inArray(proposals.status, [
+              "SUBMITTED",
+              "UNDER_REVIEW",
+              "REVISION_REQUESTED",
+              "ACCEPTED",
+            ])
+          )
+        );
+
+      if (competingProposals.length > 0) {
+        await tx
+          .update(proposals)
+          .set({
+            status: "REJECTED",
+            reviewedAt: new Date(),
+            feedback:
+              "Terima kasih atas partisipasi Anda. Peluang CSR ini telah resmi ditutup karena perusahaan telah menetapkan mitra pelaksana terpilih untuk menjalankan program.",
+            updatedAt: new Date(),
+          })
+          .where(
+            inArray(
+              proposals.id,
+              competingProposals.map((p) => p.id)
+            )
+          );
+
+        for (const p of competingProposals) {
+          if (!noticeMap.has(p.partnerId)) {
+            noticeMap.set(p.partnerId, {
+              partnerId: p.partnerId,
+              partnerName: p.partnerName,
+              partnerEmail: p.partnerEmail,
+              stageClosed: "PROPOSAL",
+            });
+          }
+        }
+      }
+
       const [updated] = await tx
         .select()
         .from(collaborations)
         .where(eq(collaborations.id, id))
         .limit(1);
 
-      return updated;
+      return {
+        collaboration: updated,
+        competitorNotifications: Array.from(noticeMap.values()),
+      };
     });
   }
 

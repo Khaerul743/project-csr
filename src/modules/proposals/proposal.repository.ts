@@ -7,7 +7,9 @@ import { companies } from "@/db/schema/companies";
 import { partners } from "@/db/schema/partners";
 import { users } from "@/db/schema/users";
 import { collaborations } from "@/db/schema/collaborations";
+import { programs } from "@/db/schema/programs";
 import { opportunityInvitations } from "@/db/schema/opportunity-invitations";
+import { ConflictError } from "@/common/errors/app-error";
 import { ProposalListQuery, ProposalWithDetails } from "./proposal.interface";
 
 const submitterUser = alias(users, "submitter_user");
@@ -289,6 +291,25 @@ export class ProposalRepository {
     feedback?: string | null
   ) {
     return await db.transaction(async (tx) => {
+      // 0. Pastikan peluang belum ditutup atau memiliki program aktif
+      const [opp] = await tx
+        .select({ status: opportunities.status })
+        .from(opportunities)
+        .where(eq(opportunities.id, proposal.opportunityId))
+        .limit(1);
+
+      const [existingProgram] = await tx
+        .select({ id: programs.id })
+        .from(programs)
+        .where(eq(programs.opportunityId, proposal.opportunityId))
+        .limit(1);
+
+      if (opp?.status === "CLOSED" || existingProgram) {
+        throw new ConflictError(
+          "Peluang CSR ini sudah ditutup karena mitra pelaksana terpilih telah ditetapkan."
+        );
+      }
+
       // 1. Update proposal status
       await tx
         .update(proposals)

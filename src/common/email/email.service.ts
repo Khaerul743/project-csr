@@ -552,6 +552,98 @@ export class EmailService {
       footerText: `&copy; ${new Date().getFullYear()} SIPENA Platform CSR Indonesia. Hak Cipta Dilindungi.`,
     });
   }
+
+  /**
+   * Mengirimkan email pemberitahuan kepada mitra pesaing ketika peluang CSR
+   * telah resmi ditutup karena perusahaan telah menetapkan mitra pelaksana terpilih.
+   */
+  async sendOpportunityClosedToCompetitorEmail(options: {
+    to: string | string[];
+    partnerName: string;
+    companyName: string;
+    opportunityTitle: string;
+    stageClosed: "COLLABORATION" | "PROPOSAL";
+  }): Promise<boolean> {
+    const { to, partnerName, companyName, opportunityTitle, stageClosed } = options;
+    const recipients = Array.isArray(to) ? to.join(", ") : to;
+
+    if (!recipients) {
+      this.logger.warn("Skipped competitor closure email: no recipient email address found");
+      return false;
+    }
+
+    const stageLabel =
+      stageClosed === "COLLABORATION"
+        ? "tahap negosiasi kolaborasi"
+        : "tahap pengajuan proposal";
+
+    const plainText = [
+      `Yth. Bapak/Ibu Pengurus ${partnerName},`,
+      "",
+      `Terima kasih atas antusiasme dan partisipasi Anda pada peluang program CSR "${opportunityTitle}" bersama ${companyName}.`,
+      "",
+      `Melalui email ini kami menginformasikan bahwa peluang CSR tersebut telah resmi ditutup karena ${companyName} telah menetapkan dan menyepakati MoU dengan satu mitra pelaksana terpilih. Dengan demikian, proses pada ${stageLabel} lembaga Anda dihentikan secara otomatis oleh sistem.`,
+      "",
+      "Kami sangat menghargai waktu dan kontribusi proposal yang telah disiapkan, serta berharap dapat berkolaborasi pada inisiatif CSR lainnya di SIPENA.",
+      "",
+      "Hormat kami,",
+      companyName,
+    ].join("\n");
+
+    if (!this.isConfigured || !this.transporter) {
+      this.logger.info(
+        `[DEV EMAIL] Opportunity closed notice -> ${recipients} (${partnerName}) for "${opportunityTitle}"`
+      );
+      return true;
+    }
+
+    try {
+      const from =
+        process.env.SMTP_FROM || `"SIPENA CSR Platform" <${process.env.SMTP_USER}>`;
+      const subject = `Pemberitahuan Penutupan Peluang CSR: ${opportunityTitle} - ${companyName}`;
+
+      const safePartner = this.escapeHtml(partnerName);
+      const safeCompany = this.escapeHtml(companyName);
+      const safeOpportunity = this.escapeHtml(opportunityTitle);
+
+      const contentHtml = `
+        <h2 style="margin: 0 0 12px 0; color: #0A2558; font-size: 18px; font-weight: 700;">Pemberitahuan Status Peluang CSR</h2>
+        <p style="margin: 0 0 16px 0; color: #334155; font-size: 14px; line-height: 1.65;">
+          Yth. Bapak/Ibu Pengurus <strong style="color: #0A2558;">${safePartner}</strong>,
+        </p>
+        <p style="margin: 0 0 16px 0; color: #475569; font-size: 14px; line-height: 1.65;">
+          Terima kasih atas partisipasi Anda pada peluang program CSR <strong style="color: #0A2558;">${safeOpportunity}</strong> bersama <strong style="color: #0A2558;">${safeCompany}</strong>.
+        </p>
+        <div style="background-color: #F8FBFF; border: 1px solid #DBEAFE; border-radius: 12px; padding: 16px; margin: 20px 0;">
+          <p style="margin: 0; color: #0A2558; font-size: 13px; line-height: 1.6;">
+            Peluang CSR ini telah resmi ditutup karena <strong>${safeCompany}</strong> telah menetapkan dan menyepakati MoU dengan satu mitra pelaksana terpilih. Proses Anda pada ${this.escapeHtml(stageLabel)} telah ditutup secara otomatis oleh sistem.
+          </p>
+        </div>
+        <p style="margin: 0; color: #475569; font-size: 13px; line-height: 1.6;">
+          Kami sangat mengapresiasi kontribusi Anda dan berharap dapat menjalin kerja sama pada peluang CSR berikutnya di SIPENA.
+        </p>
+      `;
+
+      const html = this.wrapEmailLayout({
+        title: `Pemberitahuan Penutupan Peluang CSR - ${opportunityTitle}`,
+        contentHtml,
+        footerText: `&copy; ${new Date().getFullYear()} SIPENA Platform CSR Indonesia. Email ini dikirim secara otomatis oleh sistem.`,
+      });
+
+      await this.transporter.sendMail({
+        from,
+        to: recipients,
+        subject,
+        text: plainText,
+        html,
+      });
+
+      return true;
+    } catch (error) {
+      this.logger.error(`Failed to send competitor closure email to ${recipients}`, error);
+      return false;
+    }
+  }
 }
 
 export const emailService = new EmailService();
