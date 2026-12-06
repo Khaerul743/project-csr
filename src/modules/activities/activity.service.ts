@@ -7,7 +7,7 @@ import {
   UpdateActivityDTO,
   ActivityWithDetails,
 } from "./activity.interface";
-import { ProgramActivity } from "@/db/schema/program-activities";
+import { programActivities, ProgramActivity } from "@/db/schema/program-activities";
 import { programStages } from "@/db/schema/program-stages";
 import { db } from "@/db";
 import { and, eq } from "drizzle-orm";
@@ -161,11 +161,30 @@ export class ActivityService {
     const updated = await this.activityRepository.update(activityId, updateData);
 
     const resolvedStageId = input.stageId !== undefined ? input.stageId : activity.stageId;
-    if (input.status === "VERIFIED" && resolvedStageId) {
-      await db
-        .update(programStages)
-        .set({ status: "COMPLETED" })
-        .where(eq(programStages.id, resolvedStageId));
+    if (resolvedStageId) {
+      if (input.status === "VERIFIED") {
+        await db
+          .update(programStages)
+          .set({ status: "COMPLETED" })
+          .where(eq(programStages.id, resolvedStageId));
+      } else if (input.status === "REVISION_REQUESTED") {
+        const verifiedOnStage = await db
+          .select({ id: programActivities.id })
+          .from(programActivities)
+          .where(
+            and(
+              eq(programActivities.stageId, resolvedStageId),
+              eq(programActivities.status, "VERIFIED")
+            )
+          )
+          .limit(1);
+        if (verifiedOnStage.length === 0) {
+          await db
+            .update(programStages)
+            .set({ status: "IN_PROGRESS" })
+            .where(eq(programStages.id, resolvedStageId));
+        }
+      }
     }
 
     return updated;

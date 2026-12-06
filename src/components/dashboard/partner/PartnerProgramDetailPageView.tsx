@@ -808,7 +808,10 @@ export function PartnerProgramDetailPageView({
                   collaborationId={program.collaborationId}
                   onOpenChat={onOpenChat}
                   onNavigateToFinances={() => setActiveTab("finances")}
-                  onActivityChanged={onProgramUpdated}
+                  onActivityChanged={() => {
+                    fetchStagesAndActivities();
+                    if (onProgramUpdated) onProgramUpdated();
+                  }}
                 />
               )}
 
