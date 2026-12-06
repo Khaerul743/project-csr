@@ -175,14 +175,14 @@ function PartnerCardCover({
   coverUrl,
   partnerName,
   theme,
-  hasLegal,
-  hasNpwp,
+  isVerified,
+  partnerStatus,
 }: {
   coverUrl?: string | null;
   partnerName: string;
   theme: (typeof FOCUS_THEMES)[keyof typeof FOCUS_THEMES];
-  hasLegal: boolean;
-  hasNpwp: boolean;
+  isVerified: boolean;
+  partnerStatus?: string;
 }) {
   const [hasError, setHasError] = useState(false);
   const Icon = theme.icon;
@@ -212,30 +212,38 @@ function PartnerCardCover({
 
       {/* Floating Badges on Banner */}
       <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-        {/* Verification Status Pill */}
-        {hasLegal && hasNpwp ? (
+        {/* Verification Status Pill (Synced with Super Admin partners.isVerified & status) */}
+        {partnerStatus === "SUSPENDED" ? (
           <span
-            title="Dokumen Administratif Lengkap (SK Kemenkumham & NPWP tercatat)"
+            title="Akun mitra sedang ditangguhkan oleh Super Admin"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-rose-700 shadow-2xs backdrop-blur-xs"
+          >
+            <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
+            <span>Ditangguhkan</span>
+          </span>
+        ) : partnerStatus === "INACTIVE" ? (
+          <span
+            title="Akun mitra berstatus nonaktif"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-slate-600 shadow-2xs backdrop-blur-xs"
+          >
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <span>Nonaktif</span>
+          </span>
+        ) : isVerified ? (
+          <span
+            title="Mitra telah diverifikasi resmi oleh Super Admin SIPENA"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-emerald-700 shadow-2xs backdrop-blur-xs"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             <span>Terverifikasi</span>
           </span>
-        ) : hasLegal || hasNpwp ? (
-          <span
-            title="Sebagian berkas administratif tercatat"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-sky-700 shadow-2xs backdrop-blur-xs"
-          >
-            <FileCheck className="w-3.5 h-3.5 text-sky-600" />
-            <span>Dokumen Sebagian</span>
-          </span>
         ) : (
           <span
-            title="Dokumen dalam pemeriksaan atau belum dilengkapi"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-slate-700 shadow-2xs backdrop-blur-xs"
+            title="Menunggu verifikasi resmi dari Super Admin SIPENA"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 text-amber-700 shadow-2xs backdrop-blur-xs"
           >
-            <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span>Tahap Kurasi</span>
+            <Clock className="w-3.5 h-3.5 text-amber-600" />
+            <span>Belum Verifikasi</span>
           </span>
         )}
 
@@ -275,7 +283,7 @@ export function PartnerCurationView({
 }: PartnerCurationViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [regionFilter, setRegionFilter] = useState("ALL");
-  const [docStatusFilter, setDocStatusFilter] = useState<"ALL" | "COMPLETE" | "PARTIAL" | "INCOMPLETE">("ALL");
+  const [docStatusFilter, setDocStatusFilter] = useState<"ALL" | "VERIFIED" | "UNVERIFIED">("ALL");
 
   // Handler for invite action (supporting both prop names)
   const handleInvite = (partner: PartnerItem) => {
@@ -369,18 +377,13 @@ export function PartnerCurationView({
         }
       }
 
-      // 4. Document Status Filter
+      // 4. Verification Status Filter (Synced with Super Admin)
       if (docStatusFilter !== "ALL") {
-        const hasLegal = Boolean(p.legalNumber && p.legalNumber.trim());
-        const hasNpwp = Boolean(p.npwpNumber && p.npwpNumber.trim());
-
-        if (docStatusFilter === "COMPLETE" && !(hasLegal && hasNpwp)) {
+        const verified = Boolean(p.isVerified);
+        if (docStatusFilter === "VERIFIED" && !verified) {
           return false;
         }
-        if (docStatusFilter === "PARTIAL" && !((hasLegal || hasNpwp) && !(hasLegal && hasNpwp))) {
-          return false;
-        }
-        if (docStatusFilter === "INCOMPLETE" && (hasLegal || hasNpwp)) {
+        if (docStatusFilter === "UNVERIFIED" && verified) {
           return false;
         }
       }
@@ -457,20 +460,19 @@ export function PartnerCurationView({
               </select>
             </div>
 
-            {/* Filter Status Kelengkapan Dokumen Administratif */}
+            {/* Filter Status Verifikasi Mitra */}
             <div className="min-h-[42px] flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-[#0A2558]">
               <FileCheck className="w-3.5 h-3.5 text-[#0E60A1]" />
-              <span className="text-[11px] font-bold text-slate-600 hidden sm:inline">Dokumen:</span>
+              <span className="text-[11px] font-bold text-slate-600 hidden sm:inline">Status:</span>
               <select
-                aria-label="Filter kelengkapan dokumen"
+                aria-label="Filter status verifikasi mitra"
                 value={docStatusFilter}
                 onChange={(e) => setDocStatusFilter(e.target.value as any)}
                 className="text-xs bg-transparent text-[#0A2558] font-bold outline-none cursor-pointer max-w-[160px] truncate"
               >
                 <option value="ALL">Semua Status</option>
-                <option value="COMPLETE">Dokumen Lengkap</option>
-                <option value="PARTIAL">Sebagian Tercatat</option>
-                <option value="INCOMPLETE">Tahap Kurasi</option>
+                <option value="VERIFIED">Terverifikasi</option>
+                <option value="UNVERIFIED">Belum Verifikasi</option>
               </select>
             </div>
 
@@ -504,7 +506,7 @@ export function PartnerCurationView({
             )}
             {docStatusFilter !== "ALL" && (
               <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0E60A1] font-medium border border-blue-200/60">
-                Status: {docStatusFilter === "COMPLETE" ? "Dokumen Lengkap" : docStatusFilter === "PARTIAL" ? "Sebagian Tercatat" : "Tahap Kurasi"}
+                Status: {docStatusFilter === "VERIFIED" ? "Terverifikasi" : "Belum Verifikasi"}
               </span>
             )}
           </div>
@@ -595,8 +597,6 @@ export function PartnerCurationView({
           {filteredPartners.map((partner) => {
             const theme = FOCUS_THEMES[partner.focusArea] || FOCUS_THEMES.LAINNYA;
             const pastActivitiesCount = getPastActivitiesCount(partner);
-            const hasLegal = Boolean(partner.legalNumber && partner.legalNumber.trim());
-            const hasNpwp = Boolean(partner.npwpNumber && partner.npwpNumber.trim());
 
             return (
               <div
@@ -609,8 +609,8 @@ export function PartnerCurationView({
                     coverUrl={partner.coverUrl}
                     partnerName={partner.name}
                     theme={theme}
-                    hasLegal={hasLegal}
-                    hasNpwp={hasNpwp}
+                    isVerified={Boolean(partner.isVerified)}
+                    partnerStatus={partner.status}
                   />
 
                   {/* Overlapping Logo Avatar & Optional Portfolio Count */}

@@ -95,6 +95,7 @@ export interface PartnerItem {
   teamMembers?: string | any[] | null;
   focusArea: CsrFocusArea;
   status: string;
+  isVerified?: boolean;
   createdAt: string;
 }
 
