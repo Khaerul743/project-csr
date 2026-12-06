@@ -1,20 +1,61 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
 import { DashboardHeader, NotificationItem } from "../DashboardHeader";
 import { DashboardHeaderBackdrop } from "../common/DashboardPageHeader";
-import { UserProfileData, UserProfileModal } from "../UserProfileModal";
+import { DashboardTabSkeleton } from "../common/DashboardTabSkeleton";
+import type { UserProfileData } from "../UserProfileModal";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminNavMenu, AdminOverviewResponse } from "./types";
-import { AdminOverviewView } from "./views/AdminOverviewView";
-import { AdminCompaniesView } from "./views/AdminCompaniesView";
-import { AdminPartnersView } from "./views/AdminPartnersView";
-import { AdminUsersView } from "./views/AdminUsersView";
-import { AdminModerationView } from "./views/AdminModerationView";
-import { AdminProgramsView } from "./views/AdminProgramsView";
-import { AdminProgramAuditPageView } from "./views/AdminProgramAuditPageView";
-import { AdminImpactView } from "./views/AdminImpactView";
-import { AdminSystemAuditView } from "./views/AdminSystemAuditView";
+import {
+  useSyncedDashboardMenu,
+  resolveSubRouteFromPathname,
+} from "../routing/dashboard-routes";
+
+const TabLoading = () => <DashboardTabSkeleton />;
+
+const UserProfileModal = dynamic(
+  () => import("../UserProfileModal").then((m) => m.UserProfileModal),
+  { ssr: false }
+);
+const AdminOverviewView = dynamic(
+  () => import("./views/AdminOverviewView").then((m) => m.AdminOverviewView),
+  { loading: TabLoading }
+);
+const AdminCompaniesView = dynamic(
+  () => import("./views/AdminCompaniesView").then((m) => m.AdminCompaniesView),
+  { loading: TabLoading }
+);
+const AdminPartnersView = dynamic(
+  () => import("./views/AdminPartnersView").then((m) => m.AdminPartnersView),
+  { loading: TabLoading }
+);
+const AdminUsersView = dynamic(
+  () => import("./views/AdminUsersView").then((m) => m.AdminUsersView),
+  { loading: TabLoading }
+);
+const AdminModerationView = dynamic(
+  () => import("./views/AdminModerationView").then((m) => m.AdminModerationView),
+  { loading: TabLoading }
+);
+const AdminProgramsView = dynamic(
+  () => import("./views/AdminProgramsView").then((m) => m.AdminProgramsView),
+  { loading: TabLoading }
+);
+const AdminProgramAuditPageView = dynamic(
+  () => import("./views/AdminProgramAuditPageView").then((m) => m.AdminProgramAuditPageView),
+  { loading: TabLoading }
+);
+const AdminImpactView = dynamic(
+  () => import("./views/AdminImpactView").then((m) => m.AdminImpactView),
+  { loading: TabLoading }
+);
+const AdminSystemAuditView = dynamic(
+  () => import("./views/AdminSystemAuditView").then((m) => m.AdminSystemAuditView),
+  { loading: TabLoading }
+);
 
 interface AdminDashboardViewProps {
   user: UserProfileData;
@@ -27,9 +68,31 @@ export function AdminDashboardView({
   onLogout,
   onProfileUpdated,
 }: AdminDashboardViewProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [currentUser, setCurrentUser] = useState<UserProfileData>(user);
-  const [activeMenu, setActiveMenu] = useState<AdminNavMenu>("overview");
+  const [activeMenu, setActiveMenu] = useSyncedDashboardMenu<AdminNavMenu>(user.role, "overview");
   const [selectedProgramIdForAudit, setSelectedProgramIdForAudit] = useState<string | null>(null);
+
+  const navigateToSubRoute = useCallback(
+    (targetPath: string) => {
+      const current = (pathname || "").replace(/\/+$/, "");
+      const normalized = targetPath.replace(/\/+$/, "");
+      if (current !== normalized) {
+        router.push(normalized);
+      }
+    },
+    [pathname, router]
+  );
+
+  useEffect(() => {
+    const sub = resolveSubRouteFromPathname(pathname, user.role);
+    if (sub.menu === "programs" && sub.action === "detail" && sub.entityId) {
+      setSelectedProgramIdForAudit(sub.entityId);
+    } else {
+      setSelectedProgramIdForAudit(null);
+    }
+  }, [pathname, user.role]);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isUserProfileModalOpen, setIsUserProfileModalOpen] = useState(false);
 
@@ -122,15 +185,21 @@ export function AdminDashboardView({
     return items.slice(0, 8);
   }, [overview]);
 
-  const handleSelectMenu = useCallback((menu: AdminNavMenu) => {
-    setSelectedProgramIdForAudit(null);
-    setActiveMenu(menu);
-  }, []);
+  const handleSelectMenu = useCallback(
+    (menu: AdminNavMenu) => {
+      setSelectedProgramIdForAudit(null);
+      setActiveMenu(menu);
+    },
+    [setActiveMenu]
+  );
 
-  const handleOpenProgramAudit = useCallback((programId: string) => {
-    setSelectedProgramIdForAudit(programId);
-    setActiveMenu("programs");
-  }, []);
+  const handleOpenProgramAudit = useCallback(
+    (programId: string) => {
+      setSelectedProgramIdForAudit(programId);
+      navigateToSubRoute(`/dashboard/admin/programs/${programId}`);
+    },
+    [navigateToSubRoute]
+  );
 
   const headerMeta = useMemo(() => {
     switch (activeMenu) {
@@ -164,7 +233,10 @@ export function AdminDashboardView({
         { label: "Super Admin", onClick: () => handleSelectMenu("overview") },
         {
           label: "Pengawasan Program & Dana",
-          onClick: () => setSelectedProgramIdForAudit(null),
+          onClick: () => {
+            setSelectedProgramIdForAudit(null);
+            navigateToSubRoute("/dashboard/admin/programs");
+          },
         },
         { label: "Detail Audit Program" },
       ];
@@ -264,7 +336,10 @@ export function AdminDashboardView({
             (selectedProgramIdForAudit ? (
               <AdminProgramAuditPageView
                 programId={selectedProgramIdForAudit}
-                onBack={() => setSelectedProgramIdForAudit(null)}
+                onBack={() => {
+                  setSelectedProgramIdForAudit(null);
+                  navigateToSubRoute("/dashboard/admin/programs");
+                }}
               />
             ) : (
               <AdminProgramsView onOpenProgramAudit={handleOpenProgramAudit} />

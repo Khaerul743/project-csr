@@ -290,7 +290,7 @@ export function Sidebar({
         <AppLogo
           size="md"
           theme="light"
-          subtitle={organizationName || "Workspace Perusahaan"}
+          subtitle={organizationName || undefined}
           className="min-w-0 flex-1"
         />
 

@@ -160,7 +160,7 @@ export function PartnerSidebar({
         <AppLogo
           size="md"
           theme="light"
-          subtitle={organizationName || "Mitra Pelaksana"}
+          subtitle={organizationName || undefined}
           className="min-w-0 flex-1"
         />
 

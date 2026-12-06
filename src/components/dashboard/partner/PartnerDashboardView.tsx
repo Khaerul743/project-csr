@@ -1,6 +1,14 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useSyncedDashboardMenu,
+  resolveSubRouteFromPathname,
+} from "../routing/dashboard-routes";
+import { useDashboardSession } from "../context/DashboardSessionContext";
+import { DashboardTabSkeleton } from "../common/DashboardTabSkeleton";
 import {
   HeartHandshake,
   Handshake,
@@ -55,19 +63,8 @@ import { Button } from "@/components/ui/button";
 import { CardGridSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { DashboardHeader, BreadcrumbItem } from "../DashboardHeader";
 import { PartnerSidebar } from "./PartnerSidebar";
-import { SubmitProposalPageView } from "./SubmitProposalPageView";
-import { PartnerProposalDetailFullPageView } from "./proposals/PartnerProposalDetailFullPageView";
-import { PartnerOpportunityDetailPageView } from "./PartnerOpportunityDetailPageView";
-import { PartnerCollaborationDetailFullPageView } from "./collaborations/PartnerCollaborationDetailFullPageView";
-import { PartnerProgramDetailPageView } from "./PartnerProgramDetailPageView";
-import { PartnerOverviewView } from "./overview/PartnerOverviewView";
 import { DashboardHeaderBackdrop } from "../common/DashboardPageHeader";
-import { EsgAnalyticsView } from "../analytics/EsgAnalyticsView";
-import { ConversationCenterView } from "../conversations/ConversationCenterView";
-import { PartnerFullProfileView } from "./profile/PartnerFullProfileView";
-import { CompanyFullProfileView } from "../company/profile/CompanyFullProfileView";
-import { ChatbotView } from "../chat/ChatbotView";
-import { UserProfileModal, UserProfileData } from "../UserProfileModal";
+import type { UserProfileData } from "../UserProfileModal";
 import { FilledKpiIcon } from "../common/FilledKpiIcons";
 import { FOCUS_THEMES } from "../company/partners/PartnerCurationView";
 import {
@@ -79,9 +76,69 @@ import {
   PartnerCollaborationItem,
   PartnerProgramItem,
 } from "./types";
-import { RespondInvitationModal } from "./RespondInvitationModal";
-import { InvitationDetailModal } from "./InvitationDetailModal";
-import { EditProposalModal } from "./EditProposalModal";
+
+const TabLoading = () => <DashboardTabSkeleton />;
+
+const SubmitProposalPageView = dynamic(
+  () => import("./SubmitProposalPageView").then((m) => m.SubmitProposalPageView),
+  { loading: TabLoading }
+);
+const PartnerProposalDetailFullPageView = dynamic(
+  () => import("./proposals/PartnerProposalDetailFullPageView").then((m) => m.PartnerProposalDetailFullPageView),
+  { loading: TabLoading }
+);
+const PartnerOpportunityDetailPageView = dynamic(
+  () => import("./PartnerOpportunityDetailPageView").then((m) => m.PartnerOpportunityDetailPageView),
+  { loading: TabLoading }
+);
+const PartnerCollaborationDetailFullPageView = dynamic(
+  () => import("./collaborations/PartnerCollaborationDetailFullPageView").then((m) => m.PartnerCollaborationDetailFullPageView),
+  { loading: TabLoading }
+);
+const PartnerProgramDetailPageView = dynamic(
+  () => import("./PartnerProgramDetailPageView").then((m) => m.PartnerProgramDetailPageView),
+  { loading: TabLoading }
+);
+const PartnerOverviewView = dynamic(
+  () => import("./overview/PartnerOverviewView").then((m) => m.PartnerOverviewView),
+  { loading: TabLoading }
+);
+const EsgAnalyticsView = dynamic(
+  () => import("../analytics/EsgAnalyticsView").then((m) => m.EsgAnalyticsView),
+  { loading: TabLoading }
+);
+const ConversationCenterView = dynamic(
+  () => import("../conversations/ConversationCenterView").then((m) => m.ConversationCenterView),
+  { loading: TabLoading }
+);
+const PartnerFullProfileView = dynamic(
+  () => import("./profile/PartnerFullProfileView").then((m) => m.PartnerFullProfileView),
+  { loading: TabLoading }
+);
+const CompanyFullProfileView = dynamic(
+  () => import("../company/profile/CompanyFullProfileView").then((m) => m.CompanyFullProfileView),
+  { loading: TabLoading }
+);
+const ChatbotView = dynamic(
+  () => import("../chat/ChatbotView").then((m) => m.ChatbotView),
+  { loading: TabLoading }
+);
+const UserProfileModal = dynamic(
+  () => import("../UserProfileModal").then((m) => m.UserProfileModal),
+  { ssr: false }
+);
+const RespondInvitationModal = dynamic(
+  () => import("./RespondInvitationModal").then((m) => m.RespondInvitationModal),
+  { ssr: false }
+);
+const InvitationDetailModal = dynamic(
+  () => import("./InvitationDetailModal").then((m) => m.InvitationDetailModal),
+  { ssr: false }
+);
+const EditProposalModal = dynamic(
+  () => import("./EditProposalModal").then((m) => m.EditProposalModal),
+  { ssr: false }
+);
 import {
   FOCUS_AREA_CONFIG,
   STATUS_CONFIG,
@@ -476,11 +533,26 @@ function OpportunityCard({
 
 export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: PartnerDashboardViewProps) {
   // Navigation Menu state
+  const pathname = usePathname();
+  const router = useRouter();
+  const { organizationName: sessionOrgName, setOrganizationName: setSessionOrgName } =
+    useDashboardSession();
   const [currentUser, setCurrentUser] = useState<UserProfileData>(user);
   const [isUserProfileModalOpen, setIsUserProfileModalOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<PartnerNavMenu>("overview");
+  const [activeMenu, setActiveMenu] = useSyncedDashboardMenu<PartnerNavMenu>(user.role, "overview");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [activeCollaborationChatId, setActiveCollaborationChatId] = useState<string | null>(null);
+
+  const navigateToSubRoute = useCallback(
+    (targetPath: string) => {
+      const current = (pathname || "").replace(/\/+$/, "");
+      const normalized = targetPath.replace(/\/+$/, "");
+      if (current !== normalized) {
+        router.push(normalized);
+      }
+    },
+    [pathname, router]
+  );
 
   useEffect(() => {
     setCurrentUser(user);
@@ -502,6 +574,12 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
 
   // Data states
   const [partner, setPartner] = useState<PartnerProfile | null>(null);
+
+  useEffect(() => {
+    if (partner?.name) {
+      setSessionOrgName(partner.name);
+    }
+  }, [partner?.name, setSessionOrgName]);
   const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
   const [proposals, setProposals] = useState<ProposalItem[]>([]);
   const [invitations, setInvitations] = useState<PartnerOpportunityInvitationItem[]>([]);
@@ -659,6 +737,59 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
     }
     setActiveMenu(menu as PartnerNavMenu);
   };
+
+  // Sync deep-linked sub-routes (/dashboard/explore/[id], /[id]/apply, /proposals/[id], /collaborations/[id], /programs/[id])
+  useEffect(() => {
+    const sub = resolveSubRouteFromPathname(pathname, user.role);
+    if (sub.menu === "explore") {
+      if (sub.action === "apply" && sub.entityId) {
+        const found = opportunities.find((o) => o.id === sub.entityId);
+        if (found) {
+          setSelectedOppForProposal(found);
+          setSelectedOppForDetail(null);
+        }
+      } else if (sub.action === "detail" && sub.entityId) {
+        const found = opportunities.find((o) => o.id === sub.entityId);
+        if (found) {
+          setSelectedOppForDetail(found);
+          setSelectedOppForProposal(null);
+        }
+      } else {
+        setSelectedOppForProposal(null);
+        setSelectedOppForDetail(null);
+      }
+    } else if (sub.menu === "proposals") {
+      setSelectedOppForProposal(null);
+      setSelectedOppForDetail(null);
+      if (sub.action === "detail" && sub.entityId) {
+        const found = proposals.find((p) => p.id === sub.entityId);
+        if (found) setSelectedProposalForDetail(found);
+      } else {
+        setSelectedProposalForDetail(null);
+      }
+    } else if (sub.menu === "collaborations") {
+      setSelectedOppForProposal(null);
+      setSelectedOppForDetail(null);
+      if (sub.action === "detail" && sub.entityId) {
+        const found = collaborations.find((c) => c.id === sub.entityId);
+        if (found) setSelectedCollabForDetail(found);
+      } else {
+        setSelectedCollabForDetail(null);
+      }
+    } else if (sub.menu === "programs") {
+      setSelectedOppForProposal(null);
+      setSelectedOppForDetail(null);
+      if (sub.action === "detail" && sub.entityId) {
+        const found = programs.find((p) => p.id === sub.entityId);
+        if (found) setSelectedProgramForDetail(found);
+      } else {
+        setSelectedProgramForDetail(null);
+      }
+    } else {
+      setSelectedOppForProposal(null);
+      setSelectedOppForDetail(null);
+    }
+  }, [pathname, user.role, opportunities, proposals, collaborations, programs]);
 
   const handleLogout = () => {
     if (onLogout) {
@@ -1536,7 +1667,7 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
       {/* 1. Sidebar */}
       <PartnerSidebar
         user={currentUser}
-        organizationName={partner?.name}
+        organizationName={partner?.name || sessionOrgName || undefined}
         activeMenu={activeMenu}
         onSelectMenu={(menu) => handleSelectMenu(menu)}
         counts={{
@@ -1626,7 +1757,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
             {selectedOppForProposal ? (
               <SubmitProposalPageView
                 opportunity={selectedOppForProposal}
-                onBack={() => setSelectedOppForProposal(null)}
+                onBack={() => {
+                  setSelectedOppForProposal(null);
+                  navigateToSubRoute("/dashboard/explore");
+                }}
                 onSuccess={() => {
                   setSelectedOppForProposal(null);
                   setSelectedOppForDetail(null);
@@ -1643,12 +1777,18 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                   (p) => p.opportunityId === selectedOppForDetail.id && p.status !== "WITHDRAWN"
                 )}
                 partnerStatus={partner?.status}
-                onBack={() => setSelectedOppForDetail(null)}
-                onApply={(opp) => setSelectedOppForProposal(opp)}
+                onBack={() => {
+                  setSelectedOppForDetail(null);
+                  navigateToSubRoute("/dashboard/explore");
+                }}
+                onApply={(opp) => {
+                  setSelectedOppForProposal(opp);
+                  navigateToSubRoute(`/dashboard/explore/${opp.id}/apply`);
+                }}
                 onViewProposal={(prop) => {
                   setSelectedOppForDetail(null);
                   setSelectedProposalForDetail(prop);
-                  setActiveMenu("proposals");
+                  navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
                 }}
                 onViewCompany={(companyId) => handleViewCompanyDetail(companyId)}
               />
@@ -1667,18 +1807,21 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                     collaborations={collaborations}
                     programs={programs}
                     onNavigateMenu={handleSelectMenu}
-                    onSelectOppDetail={setSelectedOppForDetail}
+                    onSelectOppDetail={(opp) => {
+                      setSelectedOppForDetail(opp);
+                      navigateToSubRoute(`/dashboard/explore/${opp.id}`);
+                    }}
                     onSelectProposalDetail={(prop) => {
                       setSelectedProposalForDetail(prop);
-                      setActiveMenu("proposals");
+                      navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
                     }}
                     onSelectProgramDetail={(prog) => {
                       setSelectedProgramForDetail(prog);
-                      setActiveMenu("programs");
+                      navigateToSubRoute(`/dashboard/programs/${prog.id}`);
                     }}
                     onSelectCollabDetail={(collab) => {
                       setSelectedCollabForDetail(collab);
-                      setActiveMenu("collaborations");
+                      navigateToSubRoute(`/dashboard/collaborations/${collab.id}`);
                     }}
                   />
                 )}
@@ -1863,11 +2006,17 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                               key={opp.id}
                               opp={opp}
                               existingProposal={existingProposal}
-                              onSelectDetail={setSelectedOppForDetail}
-                              onSelectProposal={setSelectedOppForProposal}
+                              onSelectDetail={(selectedOpp) => {
+                                setSelectedOppForDetail(selectedOpp);
+                                navigateToSubRoute(`/dashboard/explore/${selectedOpp.id}`);
+                              }}
+                              onSelectProposal={(selectedOpp) => {
+                                setSelectedOppForProposal(selectedOpp);
+                                navigateToSubRoute(`/dashboard/explore/${selectedOpp.id}/apply`);
+                              }}
                               onSelectExistingProposal={(prop) => {
                                 setSelectedProposalForDetail(prop);
-                                setActiveMenu("proposals");
+                                navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
                               }}
                               onViewCompany={handleViewCompanyDetail}
                             />
@@ -2235,7 +2384,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                   selectedProposalForDetail ? (
                     <PartnerProposalDetailFullPageView
                       proposal={selectedProposalForDetail}
-                      onBack={() => setSelectedProposalForDetail(null)}
+                      onBack={() => {
+                        setSelectedProposalForDetail(null);
+                        navigateToSubRoute("/dashboard/proposals");
+                      }}
                       onSuccess={() => {
                         fetchProposals();
                       }}
@@ -2380,7 +2532,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                     </div>
 
                                     <h3
-                                      onClick={() => setSelectedProposalForDetail(prop)}
+                                      onClick={() => {
+                                        setSelectedProposalForDetail(prop);
+                                        navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
+                                      }}
                                       className="font-extrabold text-[#0A2558] text-base hover:text-[#10519B] transition cursor-pointer truncate"
                                     >
                                       {cleanProposalTitle(prop.title)}
@@ -2455,7 +2610,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                       variant="outline"
                                       size="sm"
                                       className="text-xs font-semibold text-slate-700 hover:bg-slate-50 border-slate-200 rounded-xl"
-                                      onClick={() => setSelectedProposalForDetail(prop)}
+                                      onClick={() => {
+                                        setSelectedProposalForDetail(prop);
+                                        navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
+                                      }}
                                       rightIcon={<ArrowRight className="w-3.5 h-3.5 text-slate-400" />}
                                     >
                                       Lihat Detail Proposal
@@ -2505,7 +2663,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                   selectedCollabForDetail ? (
                     <PartnerCollaborationDetailFullPageView
                       collaboration={selectedCollabForDetail}
-                      onBack={() => setSelectedCollabForDetail(null)}
+                      onBack={() => {
+                        setSelectedCollabForDetail(null);
+                        navigateToSubRoute("/dashboard/collaborations");
+                      }}
                       onSuccess={() => {
                         fetchCollaborations();
                         fetchPrograms();
@@ -2841,7 +3002,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                     variant="outline"
                                     size="sm"
                                     className="text-xs font-semibold border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl px-4 py-2 cursor-pointer shadow-2xs"
-                                    onClick={() => setSelectedCollabForDetail(collab)}
+                                    onClick={() => {
+                                      setSelectedCollabForDetail(collab);
+                                      navigateToSubRoute(`/dashboard/collaborations/${collab.id}`);
+                                    }}
                                     leftIcon={collab.status === "NEGOTIATION" ? <FileCheck2 className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                                   >
                                     {collab.status === "NEGOTIATION"
@@ -2859,7 +3023,7 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                                       className="text-xs font-bold bg-[#10519B] hover:bg-[#0C3D75] text-white rounded-xl px-4 py-2 cursor-pointer shadow-xs"
                                       onClick={() => {
                                         setSelectedProgramForDetail(linkedProgram);
-                                        setActiveMenu("programs");
+                                        navigateToSubRoute(`/dashboard/programs/${linkedProgram.id}`);
                                       }}
                                       rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                                     >
@@ -2902,7 +3066,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                   selectedProgramForDetail ? (
                     <PartnerProgramDetailPageView
                       program={selectedProgramForDetail}
-                      onBack={() => setSelectedProgramForDetail(null)}
+                      onBack={() => {
+                        setSelectedProgramForDetail(null);
+                        navigateToSubRoute("/dashboard/programs");
+                      }}
                       onProgramUpdated={() => {
                         fetchPrograms();
                       }}
@@ -3151,7 +3318,10 @@ export function PartnerDashboardView({ user, onLogout, onProfileUpdated }: Partn
                               return (
                                 <div
                                   key={prog.id}
-                                  onClick={() => setSelectedProgramForDetail(prog)}
+                                  onClick={() => {
+                                    setSelectedProgramForDetail(prog);
+                                    navigateToSubRoute(`/dashboard/programs/${prog.id}`);
+                                  }}
                                   className="group relative bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer"
                                 >
                                   {/* Sisi Kiri: Thumbnail Kategori & Info Utama */}

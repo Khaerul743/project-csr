@@ -1,6 +1,14 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useSyncedDashboardMenu,
+  resolveSubRouteFromPathname,
+} from "../routing/dashboard-routes";
+import { useDashboardSession } from "../context/DashboardSessionContext";
+import { DashboardTabSkeleton } from "../common/DashboardTabSkeleton";
 import {
   Building2,
   Sparkles,
@@ -57,15 +65,10 @@ import { Button } from "@/components/ui/button";
 import { CardGridSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { csrFocusAreaEnum, CsrFocusArea } from "@/db/schema/csr-focus-areas";
 import { opportunityStatusEnum, OpportunityStatus } from "@/db/schema/opportunities";
-import { InviteMemberModal } from "../InviteMemberModal";
 import { Sidebar, CompanyNavMenu } from "../Sidebar";
 import { DashboardHeader, NotificationItem } from "../DashboardHeader";
-import { CreateOpportunityPageView, type OpportunityDraftData } from "./opportunities/CreateOpportunityPageView";
-import { EditOpportunityPageView } from "./opportunities/EditOpportunityPageView";
-import { OpportunityDetailPageView } from "./opportunities/OpportunityDetailPageView";
-import { InvitePartnerModal } from "./InvitePartnerModal";
+import type { OpportunityDraftData } from "./opportunities/CreateOpportunityPageView";
 import { DashboardHeaderBackdrop } from "../common/DashboardPageHeader";
-import { TemplateCustomizationView } from "./templates/TemplateCustomizationView";
 import {
   CompanyProfile,
   OpportunityItem,
@@ -85,24 +88,104 @@ import {
   formatRupiah,
   formatDate,
 } from "./helpers";
-import { ReviewProposalPageView, cleanProposalText } from "./proposals/ReviewProposalPageView";
-import { CollaborationDetailFullPageView } from "./collaborations/CollaborationDetailFullPageView";
-import { CompanyInvitationsTab } from "./collaborations/CompanyInvitationsTab";
-import { ProgramMonitoringDetailView } from "./programs/ProgramMonitoringDetailView";
-import { EsgAnalyticsView } from "../analytics/EsgAnalyticsView";
-import { ConversationCenterView } from "../conversations/ConversationCenterView";
-import { ChatbotView } from "../chat/ChatbotView";
-import { PartnerFullProfileView } from "../partner/profile/PartnerFullProfileView";
-import { CompanyFullProfileView } from "./profile/CompanyFullProfileView";
-import { ExecutiveOverviewView } from "./overview/ExecutiveOverviewView";
-import { OpportunitiesManagementView } from "./opportunities/OpportunitiesManagementView";
-import { PartnerCurationView } from "./partners/PartnerCurationView";
-import { TeamManagementView } from "./team/TeamManagementView";
-import { CompanyFinancialOversightView } from "./finances/CompanyFinancialOversightView";
-import { PartnerPerformanceEvaluationView } from "./partners/PartnerPerformanceEvaluationView";
-import { BeneficiarySentimentDashboardView } from "./sentiment/BeneficiarySentimentDashboardView";
-import { UserProfileModal, UserProfileData } from "../UserProfileModal";
+import { cleanProposalText } from "./proposals/ReviewProposalPageView";
+import type { UserProfileData } from "../UserProfileModal";
 import { FilledKpiIcon } from "../common/FilledKpiIcons";
+
+const TabLoading = () => <DashboardTabSkeleton />;
+
+const InviteMemberModal = dynamic(
+  () => import("../InviteMemberModal").then((m) => m.InviteMemberModal),
+  { ssr: false }
+);
+const InvitePartnerModal = dynamic(
+  () => import("./InvitePartnerModal").then((m) => m.InvitePartnerModal),
+  { ssr: false }
+);
+const UserProfileModal = dynamic(
+  () => import("../UserProfileModal").then((m) => m.UserProfileModal),
+  { ssr: false }
+);
+const CreateOpportunityPageView = dynamic(
+  () => import("./opportunities/CreateOpportunityPageView").then((m) => m.CreateOpportunityPageView),
+  { loading: TabLoading }
+);
+const EditOpportunityPageView = dynamic(
+  () => import("./opportunities/EditOpportunityPageView").then((m) => m.EditOpportunityPageView),
+  { loading: TabLoading }
+);
+const OpportunityDetailPageView = dynamic(
+  () => import("./opportunities/OpportunityDetailPageView").then((m) => m.OpportunityDetailPageView),
+  { loading: TabLoading }
+);
+const TemplateCustomizationView = dynamic(
+  () => import("./templates/TemplateCustomizationView").then((m) => m.TemplateCustomizationView),
+  { loading: TabLoading }
+);
+const ReviewProposalPageView = dynamic(
+  () => import("./proposals/ReviewProposalPageView").then((m) => m.ReviewProposalPageView),
+  { loading: TabLoading }
+);
+const CollaborationDetailFullPageView = dynamic(
+  () => import("./collaborations/CollaborationDetailFullPageView").then((m) => m.CollaborationDetailFullPageView),
+  { loading: TabLoading }
+);
+const CompanyInvitationsTab = dynamic(
+  () => import("./collaborations/CompanyInvitationsTab").then((m) => m.CompanyInvitationsTab),
+  { loading: TabLoading }
+);
+const ProgramMonitoringDetailView = dynamic(
+  () => import("./programs/ProgramMonitoringDetailView").then((m) => m.ProgramMonitoringDetailView),
+  { loading: TabLoading }
+);
+const EsgAnalyticsView = dynamic(
+  () => import("../analytics/EsgAnalyticsView").then((m) => m.EsgAnalyticsView),
+  { loading: TabLoading }
+);
+const ConversationCenterView = dynamic(
+  () => import("../conversations/ConversationCenterView").then((m) => m.ConversationCenterView),
+  { loading: TabLoading }
+);
+const ChatbotView = dynamic(
+  () => import("../chat/ChatbotView").then((m) => m.ChatbotView),
+  { loading: TabLoading }
+);
+const PartnerFullProfileView = dynamic(
+  () => import("../partner/profile/PartnerFullProfileView").then((m) => m.PartnerFullProfileView),
+  { loading: TabLoading }
+);
+const CompanyFullProfileView = dynamic(
+  () => import("./profile/CompanyFullProfileView").then((m) => m.CompanyFullProfileView),
+  { loading: TabLoading }
+);
+const ExecutiveOverviewView = dynamic(
+  () => import("./overview/ExecutiveOverviewView").then((m) => m.ExecutiveOverviewView),
+  { loading: TabLoading }
+);
+const OpportunitiesManagementView = dynamic(
+  () => import("./opportunities/OpportunitiesManagementView").then((m) => m.OpportunitiesManagementView),
+  { loading: TabLoading }
+);
+const PartnerCurationView = dynamic(
+  () => import("./partners/PartnerCurationView").then((m) => m.PartnerCurationView),
+  { loading: TabLoading }
+);
+const TeamManagementView = dynamic(
+  () => import("./team/TeamManagementView").then((m) => m.TeamManagementView),
+  { loading: TabLoading }
+);
+const CompanyFinancialOversightView = dynamic(
+  () => import("./finances/CompanyFinancialOversightView").then((m) => m.CompanyFinancialOversightView),
+  { loading: TabLoading }
+);
+const PartnerPerformanceEvaluationView = dynamic(
+  () => import("./partners/PartnerPerformanceEvaluationView").then((m) => m.PartnerPerformanceEvaluationView),
+  { loading: TabLoading }
+);
+const BeneficiarySentimentDashboardView = dynamic(
+  () => import("./sentiment/BeneficiarySentimentDashboardView").then((m) => m.BeneficiarySentimentDashboardView),
+  { loading: TabLoading }
+);
 
 
 function getProgramCategoryVisual(focusArea: string | undefined | null) {
@@ -255,11 +338,26 @@ interface CompanyDashboardViewProps {
 
 export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: CompanyDashboardViewProps) {
   // Navigation Menu state
+  const pathname = usePathname();
+  const router = useRouter();
+  const { organizationName: sessionOrgName, setOrganizationName: setSessionOrgName } =
+    useDashboardSession();
   const [currentUser, setCurrentUser] = useState<UserProfileData>(user);
   const [isUserProfileModalOpen, setIsUserProfileModalOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<CompanyNavMenu>("overview");
+  const [activeMenu, setActiveMenu] = useSyncedDashboardMenu<CompanyNavMenu>(user.role, "overview");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [activeCollaborationChatId, setActiveCollaborationChatId] = useState<string | null>(null);
+
+  const navigateToSubRoute = useCallback(
+    (targetPath: string) => {
+      const current = (pathname || "").replace(/\/+$/, "");
+      const normalized = targetPath.replace(/\/+$/, "");
+      if (current !== normalized) {
+        router.push(normalized);
+      }
+    },
+    [pathname, router]
+  );
 
   useEffect(() => {
     setCurrentUser(user);
@@ -267,6 +365,12 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
 
   // Data states
   const [company, setCompany] = useState<CompanyProfile | null>(null);
+
+  useEffect(() => {
+    if (company?.name) {
+      setSessionOrgName(company.name);
+    }
+  }, [company?.name, setSessionOrgName]);
   const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
   const [partners, setPartners] = useState<PartnerItem[]>([]);
   const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
@@ -323,6 +427,57 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
   const [copiedTokenId, setCopiedTokenId] = useState<string | null>(null);
 
   const isManagement = user.role === "MANAGEMENT";
+
+  // Sync deep-linked sub-routes (/dashboard/opportunities/new, /[id], /[id]/edit, /proposals/[id], /collaborations/[id], /programs/[id])
+  useEffect(() => {
+    const sub = resolveSubRouteFromPathname(pathname, user.role);
+    if (sub.menu === "opportunities") {
+      if (sub.action === "new" && !isManagement) {
+        setIsCreatingOpportunity(true);
+        setSelectedOppForEdit(null);
+        setSelectedOppForDetail(null);
+      } else if (sub.action === "edit" && sub.entityId && !isManagement) {
+        const found = opportunities.find((o) => o.id === sub.entityId);
+        if (found) {
+          setSelectedOppForEdit(found);
+          setSelectedOppForDetail(null);
+          setIsCreatingOpportunity(false);
+        }
+      } else if (sub.action === "detail" && sub.entityId) {
+        const found = opportunities.find((o) => o.id === sub.entityId);
+        if (found) {
+          setSelectedOppForDetail(found);
+          setSelectedOppForEdit(null);
+          setIsCreatingOpportunity(false);
+        }
+      } else {
+        setIsCreatingOpportunity(false);
+        setSelectedOppForEdit(null);
+        setSelectedOppForDetail(null);
+      }
+    } else if (sub.menu === "proposals") {
+      if (sub.action === "detail" && sub.entityId) {
+        const found = proposals.find((p) => p.id === sub.entityId);
+        if (found) setSelectedProposalForReview(found);
+      } else {
+        setSelectedProposalForReview(null);
+      }
+    } else if (sub.menu === "collaborations") {
+      if (sub.action === "detail" && sub.entityId) {
+        const found = collaborations.find((c) => c.id === sub.entityId);
+        if (found) setSelectedCollabForDetail(found);
+      } else {
+        setSelectedCollabForDetail(null);
+      }
+    } else if (sub.menu === "programs") {
+      if (sub.action === "detail" && sub.entityId) {
+        const found = programs.find((p) => p.id === sub.entityId);
+        if (found) setSelectedProgramForDetail(found);
+      } else {
+        setSelectedProgramForDetail(null);
+      }
+    }
+  }, [pathname, user.role, isManagement, opportunities, proposals, collaborations, programs]);
 
   // Safeguard: Role MANAGEMENT tidak diperbolehkan mengakses menu operasional proposal/kolaborasi
   useEffect(() => {
@@ -1167,7 +1322,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
       {/* 1. Sidebar Navigation */}
       <Sidebar
         user={currentUser}
-        organizationName={company?.name}
+        organizationName={company?.name || sessionOrgName || undefined}
         activeMenu={activeMenu}
         onSelectMenu={(menu) => {
           if (menu !== "programs") {
@@ -1399,13 +1554,13 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                 onOpenCreateOpportunity={
                   !isManagement
                     ? (initialProvince) => {
-                      setActiveMenu("opportunities");
                       setIsCreatingOpportunity(true);
                       if (initialProvince) {
                         setOpportunityPrefillProvince(initialProvince);
                       } else {
                         setOpportunityPrefillProvince(null);
                       }
+                      navigateToSubRoute("/dashboard/opportunities/new");
                     }
                     : undefined
                 }
@@ -1430,33 +1585,43 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                     setIsCreatingOpportunity(false);
                     setOpportunityPrefillProvince(null);
                     setOpportunityPrefillDraft(null);
+                    navigateToSubRoute("/dashboard/opportunities");
                   }}
                   onSuccess={() => {
                     setIsCreatingOpportunity(false);
                     setOpportunityPrefillProvince(null);
                     setOpportunityPrefillDraft(null);
                     fetchOpportunities();
+                    navigateToSubRoute("/dashboard/opportunities");
                   }}
                 />
               ) : !isManagement && selectedOppForEdit ? (
                 <EditOpportunityPageView
                   opportunity={selectedOppForEdit}
-                  onBack={() => setSelectedOppForEdit(null)}
+                  onBack={() => {
+                    setSelectedOppForEdit(null);
+                    navigateToSubRoute("/dashboard/opportunities");
+                  }}
                   onSuccess={() => {
                     setSelectedOppForEdit(null);
                     fetchOpportunities();
+                    navigateToSubRoute("/dashboard/opportunities");
                   }}
                 />
               ) : selectedOppForDetail ? (
                 <OpportunityDetailPageView
                   opportunity={selectedOppForDetail}
                   isManagement={isManagement}
-                  onBack={() => setSelectedOppForDetail(null)}
+                  onBack={() => {
+                    setSelectedOppForDetail(null);
+                    navigateToSubRoute("/dashboard/opportunities");
+                  }}
                   onEdit={
                     !isManagement
                       ? (opp) => {
                         setSelectedOppForDetail(null);
                         setSelectedOppForEdit(opp);
+                        navigateToSubRoute(`/dashboard/opportunities/${opp.id}/edit`);
                       }
                       : undefined
                   }
@@ -1474,9 +1639,26 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   opportunities={opportunities}
                   isLoading={isLoadingOpportunities}
                   onRefresh={fetchOpportunities}
-                  onOpenCreateModal={!isManagement ? () => setIsCreatingOpportunity(true) : undefined}
-                  onOpenEditModal={!isManagement ? (opp) => setSelectedOppForEdit(opp) : undefined}
-                  onOpenDetailModal={(opp) => setSelectedOppForDetail(opp)}
+                  onOpenCreateModal={
+                    !isManagement
+                      ? () => {
+                          setIsCreatingOpportunity(true);
+                          navigateToSubRoute("/dashboard/opportunities/new");
+                        }
+                      : undefined
+                  }
+                  onOpenEditModal={
+                    !isManagement
+                      ? (opp) => {
+                          setSelectedOppForEdit(opp);
+                          navigateToSubRoute(`/dashboard/opportunities/${opp.id}/edit`);
+                        }
+                      : undefined
+                  }
+                  onOpenDetailModal={(opp) => {
+                    setSelectedOppForDetail(opp);
+                    navigateToSubRoute(`/dashboard/opportunities/${opp.id}`);
+                  }}
                   onDeleteOpportunity={!isManagement ? handleDeleteOpportunity : undefined}
                   isManagement={isManagement}
                 />
@@ -1534,7 +1716,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
               selectedProposalForReview ? (
                 <ReviewProposalPageView
                   proposal={selectedProposalForReview}
-                  onBack={() => setSelectedProposalForReview(null)}
+                  onBack={() => {
+                    setSelectedProposalForReview(null);
+                    navigateToSubRoute("/dashboard/proposals");
+                  }}
                   onSuccess={() => {
                     fetchProposals();
                     fetchOpportunities();
@@ -1738,7 +1923,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
 
                               <h3
                                 className="text-base font-bold text-[#0A2558] leading-snug group-hover:text-[#10519B] transition-colors line-clamp-2 cursor-pointer pt-0.5"
-                                onClick={() => setSelectedProposalForReview(prop)}
+                                onClick={() => {
+                                  setSelectedProposalForReview(prop);
+                                  navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
+                                }}
                                 title={cleanProposalText(prop.title) || prop.title}
                               >
                                 {cleanProposalText(prop.title) || prop.title}
@@ -1795,7 +1983,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
 
                               <button
                                 type="button"
-                                onClick={() => setSelectedProposalForReview(prop)}
+                                onClick={() => {
+                                  setSelectedProposalForReview(prop);
+                                  navigateToSubRoute(`/dashboard/proposals/${prop.id}`);
+                                }}
                                 className="inline-flex items-center gap-1 text-xs font-bold text-[#10519B] hover:text-[#073E8A] transition-colors cursor-pointer py-1 px-2.5 rounded-lg hover:bg-[#EDF6FF]"
                               >
                                 <span>Lihat Detail</span>
@@ -1818,7 +2009,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
               selectedCollabForDetail ? (
                 <CollaborationDetailFullPageView
                   collaboration={selectedCollabForDetail}
-                  onBack={() => setSelectedCollabForDetail(null)}
+                  onBack={() => {
+                    setSelectedCollabForDetail(null);
+                    navigateToSubRoute("/dashboard/collaborations");
+                  }}
                   onSuccess={() => {
                     fetchCollaborations();
                     fetchOpportunities();
@@ -1840,8 +2034,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                     setSelectedCollabForDetail(null);
                     if (linkedProg) {
                       setSelectedProgramForDetail(linkedProg);
+                      navigateToSubRoute(`/dashboard/programs/${linkedProg.id}`);
+                    } else {
+                      setActiveMenu("programs");
                     }
-                    setActiveMenu("programs");
                   }}
                 />
               ) : (
@@ -2245,8 +2441,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                           );
                                           if (linkedProg) {
                                             setSelectedProgramForDetail(linkedProg);
+                                            navigateToSubRoute(`/dashboard/programs/${linkedProg.id}`);
+                                          } else {
+                                            setActiveMenu("programs");
                                           }
-                                          setActiveMenu("programs");
                                         }}
                                         className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
                                       >
@@ -2280,7 +2478,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                                         variant="primary"
                                         size="sm"
                                         className="text-white text-xs font-semibold rounded-xl px-3 py-1.5 cursor-pointer shadow-xs"
-                                        onClick={() => setSelectedCollabForDetail(collab)}
+                                        onClick={() => {
+                                          setSelectedCollabForDetail(collab);
+                                          navigateToSubRoute(`/dashboard/collaborations/${collab.id}`);
+                                        }}
                                         rightIcon={<ArrowRight className="w-3 h-3" />}
                                       >
                                         Detail Kesepakatan
@@ -2308,6 +2509,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   onBack={() => {
                     setSelectedProgramForDetail(null);
                     setProgramInitialTab(undefined);
+                    navigateToSubRoute("/dashboard/programs");
                   }}
                   onProgramUpdated={() => {
                     fetchPrograms();
@@ -2562,7 +2764,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                           return (
                             <div
                               key={prog.id}
-                              onClick={() => setSelectedProgramForDetail(prog)}
+                              onClick={() => {
+                                setSelectedProgramForDetail(prog);
+                                navigateToSubRoute(`/dashboard/programs/${prog.id}`);
+                              }}
                               className="group relative bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:border-slate-300 hover:shadow-md hover:bg-slate-50/40 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer"
                             >
                               {/* Sisi Kiri: Thumbnail Kategori & Info Utama */}
@@ -2741,7 +2946,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                 onSelectProgramFinances={(prog) => {
                   setSelectedProgramForDetail(prog);
                   setProgramInitialTab("finances");
-                  setActiveMenu("programs");
+                  navigateToSubRoute(`/dashboard/programs/${prog.id}`);
                 }}
               />
             )}
@@ -2778,7 +2983,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   if (found) {
                     setSelectedProgramForDetail(found);
                     setProgramInitialTab(tab || "reviews");
-                    setActiveMenu("programs");
+                    navigateToSubRoute(`/dashboard/programs/${found.id}`);
                   }
                 }}
                 onRefresh={fetchPrograms}
@@ -2797,7 +3002,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   const found = programs.find((item) => item.id === p.id);
                   if (found) {
                     setSelectedProgramForDetail(found);
-                    setActiveMenu("programs");
+                    navigateToSubRoute(`/dashboard/programs/${found.id}`);
                   }
                 }}
               />
@@ -2890,10 +3095,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   onOpenCreateOpportunity={
                     !isManagement
                       ? (initialProvince, draftData) => {
-                        setActiveMenu("opportunities");
                         setIsCreatingOpportunity(true);
                         setOpportunityPrefillProvince(initialProvince || null);
                         setOpportunityPrefillDraft(draftData || null);
+                        navigateToSubRoute("/dashboard/opportunities/new");
                       }
                       : undefined
                   }
