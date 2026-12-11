@@ -65,15 +65,17 @@ export function HeroSection() {
         {/* Dual Action CTAs (Vibrant Blue Gradient + Translucent Light Button) */}
         <ScrollReveal animation="fade-up" delay={120}>
           <div className="mt-6 sm:mt-7.5 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5">
-            {/* Primary Button: Jelajahi SIPENA (Signature SIPENA Blue Gradient matching beranda tab pill) */}
-            <Link href="/register">
-              <button
-                type="button"
-                className="w-full sm:w-auto inline-flex items-center justify-center text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 hover:scale-105 px-7 sm:px-8 py-3 rounded-full shadow-lg shadow-[#10519B]/30 hover:shadow-xl hover:shadow-[#10519B]/45 transition-all cursor-pointer"
-              >
-                Jelajahi SIPENA
-              </button>
-            </Link>
+            {/* Primary Button: Jelajahi SIPENA (Scroll ke bagian Tentang Kami) */}
+            <a
+              href="#tentang-kami"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("tentang-kami")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:brightness-110 hover:scale-105 px-7 sm:px-8 py-3 rounded-full shadow-lg shadow-[#10519B]/30 hover:shadow-xl hover:shadow-[#10519B]/45 transition-all cursor-pointer"
+            >
+              Jelajahi SIPENA
+            </a>
 
             {/* Secondary Button: Masuk ke Platform (Translucent Ice-Blue / White Pill) */}
             <Link href="/login">
