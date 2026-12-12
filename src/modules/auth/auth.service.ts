@@ -1,5 +1,6 @@
 import { randomInt } from "crypto";
 import {
+  AppError,
   BadRequestError,
   ConflictError,
   NotFoundError,
@@ -27,6 +28,21 @@ export class AuthService {
 
   constructor(private readonly authRepository: AuthRepository) {}
 
+  private async sendOtpOrThrow(to: string, otp: string, recipientName: string): Promise<void> {
+    const sent = await emailService.sendOtpEmail({
+      to,
+      otp,
+      recipientName,
+    });
+
+    if (!sent) {
+      throw new AppError(
+        "Gagal mengirim email kode OTP verifikasi. Periksa konfigurasi layanan email server atau coba kirim ulang beberapa saat lagi.",
+        503
+      );
+    }
+  }
+
   async register(dto: RegisterDTO): Promise<RegisterResponseData> {
     const normalizedEmail = dto.email.trim().toLowerCase();
     const normalizedUsername = dto.username?.trim();
@@ -51,15 +67,7 @@ export class AuthService {
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 menit
       await this.authRepository.createOrUpdateOtp(normalizedEmail, otp, expiresAt);
 
-      try {
-        await emailService.sendOtpEmail({
-          to: normalizedEmail,
-          otp,
-          recipientName: dto.name.trim(),
-        });
-      } catch (mailError) {
-        this.logger.error(`Failed to send OTP email: ${mailError}`);
-      }
+      await this.sendOtpOrThrow(normalizedEmail, otp, dto.name.trim());
 
       this.logger.info(`Unverified user re-registered, new OTP sent: ${existing.id} (${normalizedEmail})`);
 
@@ -98,16 +106,8 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 menit
     await this.authRepository.createOrUpdateOtp(normalizedEmail, otp, expiresAt);
 
-    // Send OTP email (or fallback to console)
-    try {
-      await emailService.sendOtpEmail({
-        to: normalizedEmail,
-        otp,
-        recipientName: createdUser.name,
-      });
-    } catch (mailError) {
-      this.logger.error(`Failed to send OTP email: ${mailError}`);
-    }
+    // Send OTP email (or fallback to console in non-production)
+    await this.sendOtpOrThrow(normalizedEmail, otp, createdUser.name);
 
     this.logger.info(`User registered successfully, OTP sent: ${createdUser.id} (${createdUser.email})`);
 
@@ -202,11 +202,7 @@ export class AuthService {
     await this.authRepository.createOrUpdateOtp(normalizedEmail, otp, expiresAt);
 
     // Send email
-    await emailService.sendOtpEmail({
-      to: normalizedEmail,
-      otp,
-      recipientName: user.name,
-    });
+    await this.sendOtpOrThrow(normalizedEmail, otp, user.name);
 
     this.logger.info(`New OTP sent to: ${normalizedEmail}`);
 

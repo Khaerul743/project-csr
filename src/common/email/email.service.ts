@@ -76,8 +76,12 @@ export class EmailService {
     const { to, otp, recipientName } = options;
     const name = recipientName ? recipientName.trim() : "Pengguna";
 
-    // 1. Fallback mode: cetak ke console jika SMTP belum disetel
+    // 1. Fallback mode: cetak ke console jika SMTP belum disetel (hanya di non-production)
     if (!this.isConfigured || !this.transporter) {
+      if (process.env.NODE_ENV === "production") {
+        this.logger.error(`Cannot send OTP email to ${to}: SMTP credentials are not configured in production.`);
+        return false;
+      }
       this.printConsoleOtpBox(to, otp, name);
       return true;
     }
