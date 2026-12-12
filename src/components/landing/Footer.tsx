@@ -310,31 +310,17 @@ export function LandingFooter() {
         {/* ----------------------------------------------------------------- */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
-            <span>
-              &copy; 2026 SIPENA. Hak Cipta Dilindungi Undang-Undang.
-            </span>
+            <span>Copyright &copy; 2026 SIPENA</span>
             <span className="hidden sm:inline text-slate-600">•</span>
             <span className="text-slate-400">
               Sistem Informasi Pengelolaan &amp; Evaluasi Nilai Aksi CSR
             </span>
           </div>
 
-          <div className="flex items-center gap-5 text-slate-400">
-            <a
-              href="#beranda"
-              onClick={(e) => scrollToSection(e, "#beranda")}
-              className="hover:text-slate-200 transition-colors"
-            >
-              Privasi &amp; Keamanan Data
-            </a>
-            <span>•</span>
-            <a
-              href="#beranda"
-              onClick={(e) => scrollToSection(e, "#beranda")}
-              className="hover:text-slate-200 transition-colors"
-            >
-              Pedoman Kepatuhan
-            </a>
+          <div className="flex items-center gap-2.5 text-slate-400 text-center sm:text-right">
+            <span>Universitas Mercu Buana</span>
+            <span className="text-slate-600">|</span>
+            <span>Tim Inovana</span>
           </div>
         </div>
       </div>
