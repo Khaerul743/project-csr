@@ -97,7 +97,7 @@ export function isValidDashboardPath(
     if (menu === "explore") {
       return parts.length === 2 || (parts.length === 3 && parts[2] === "apply");
     }
-    if (menu === "proposals" || menu === "collaborations" || menu === "programs") {
+    if (menu === "partners" || menu === "proposals" || menu === "collaborations" || menu === "programs") {
       return parts.length === 2;
     }
     return false;
@@ -116,7 +116,7 @@ export function isValidDashboardPath(
         (parts.length === 3 && parts[2] === "edit")
       );
     }
-    if (menu === "proposals" || menu === "collaborations" || menu === "programs") {
+    if (menu === "partners" || menu === "proposals" || menu === "collaborations" || menu === "programs") {
       return parts.length === 2;
     }
     return false;

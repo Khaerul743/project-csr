@@ -53,6 +53,13 @@ interface ChatbotViewProps {
   organizationName?: string;
   onNavigate?: (menu: string) => void;
   onOpenCreateOpportunity?: (provinceName?: string, draftData?: any) => void;
+  onOpenPartnerProfile?: (partner: {
+    id: string;
+    name: string;
+    focusArea?: string;
+    organizationType?: string;
+    isVerified?: boolean;
+  }) => void;
 }
 
 const parseSdgsFromList = (sdgsList: any[]): number[] => {
@@ -101,6 +108,7 @@ export function ChatbotView({
   organizationName,
   onNavigate,
   onOpenCreateOpportunity,
+  onOpenPartnerProfile,
 }: ChatbotViewProps) {
   const isPartner = role === "PARTNER_ADMIN";
   const aiEnabled = isAiFeatureEnabled();
@@ -860,6 +868,102 @@ export function ChatbotView({
                                         >
                                           <Plus className="w-3.5 h-3.5" />
                                           <span>Buat Peluang di Sini</span>
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        // 3b. Partner Recommendations Card (Rekomendasi Mitra Pelaksana)
+                        if (card.type === "PARTNER_RECOMMENDATIONS" && card.partners) {
+                          return (
+                            <div key={cIdx} className="space-y-2.5 mt-2">
+                              <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-gradient-to-r from-[#EDF6FF] via-[#F4F9FF] to-[#DBEAFE]/55 border border-[#CBE7FD]">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1A60B0] to-[#073E8A] text-white flex items-center justify-center shrink-0">
+                                    <Users className="w-4 h-4" />
+                                  </div>
+                                  <div>
+                                    <h5 className="font-bold text-xs text-[#0A2558]">
+                                      Rekomendasi Mitra Pelaksana
+                                    </h5>
+                                    <p className="text-[11px] text-slate-600">
+                                      {card.opportunityTitle
+                                        ? `Untuk peluang: ${card.opportunityTitle}`
+                                        : "Mitra terbaik sesuai tujuan program CSR Anda"}
+                                    </p>
+                                  </div>
+                                </div>
+                                {card.focusArea && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-white text-[#0A2558] text-[10px] font-bold border border-[#CBE7FD] shrink-0">
+                                    {String(card.focusArea).replace(/_/g, " ")}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-2">
+                                {card.partners.map((partner: any, pIdx: number) => (
+                                  <div
+                                    key={partner.id || pIdx}
+                                    className="p-3.5 rounded-2xl bg-white border border-[#DBEAFE] hover:border-[#1765F5] transition shadow-2xs space-y-2 text-left"
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                          <span className="font-extrabold text-[#0A2558] text-xs">
+                                            {partner.name}
+                                          </span>
+                                          {partner.isVerified && (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                              <CheckCircle2 className="w-2.5 h-2.5" />
+                                              Terverifikasi
+                                            </span>
+                                          )}
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 mt-0.5">
+                                          {partner.organizationType} • {partner.location}
+                                        </p>
+                                      </div>
+                                      <span className="px-2.5 py-0.5 rounded-full bg-[#EDF6FF] text-[#1765F5] border border-[#CBE7FD] text-[10px] font-bold shrink-0">
+                                        Skor {partner.matchScore}/100
+                                      </span>
+                                    </div>
+
+                                    {partner.matchReasons && partner.matchReasons.length > 0 && (
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {partner.matchReasons.slice(0, 3).map((reason: string, rIdx: number) => (
+                                          <span
+                                            key={rIdx}
+                                            className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F8FBFF] text-[#0A2558] border border-[#DBEAFE]"
+                                          >
+                                            {reason}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+
+                                    <div className="pt-1.5 border-t border-[#EDF6FF] flex items-center justify-between gap-2 text-[11px]">
+                                      <span className="text-slate-500">
+                                        Fokus: <strong className="text-[#0A2558]">{String(partner.focusArea || "").replace(/_/g, " ")}</strong>
+                                      </span>
+                                      {(onOpenPartnerProfile || onNavigate) && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            if (onOpenPartnerProfile && partner.id) {
+                                              onOpenPartnerProfile(partner);
+                                            } else {
+                                              onNavigate?.("partners");
+                                            }
+                                          }}
+                                          className="text-[#1765F5] hover:text-[#1748D5] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <span>Lihat Profil Mitra</span>
+                                          <ArrowRight className="w-3 h-3" />
                                         </button>
                                       )}
                                     </div>

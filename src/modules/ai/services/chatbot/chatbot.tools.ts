@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { eq, ne, and, or, like, desc, sql } from "drizzle-orm";
+import { eq, ne, and, or, like, desc, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { opportunities } from "@/db/schema/opportunities";
 import { companies } from "@/db/schema/companies";
@@ -18,6 +18,7 @@ import {
   getProgramMilestonesProgressInputSchema,
   getCsrSdgsBenchmarkInputSchema,
   getCompanyGeographicFootprintInputSchema,
+  recommendPartnersForOpportunityInputSchema,
 } from "./chatbot.schema";
 import {
   INDONESIA_PROVINCE_GEO,
@@ -810,6 +811,331 @@ export function createChatbotTools(authUser: AuthUser, onToolExecuted?: (event: 
     }
   );
 
+  // 10. Recommend Partners For Opportunity Tool
+  const recommendPartnersForOpportunity = tool(
+    async (input) => {
+      try {
+        const companyId = authUser.companyId;
+        if (!companyId) {
+          return JSON.stringify({
+            message:
+              "Tool ini dikhususkan untuk akun Perusahaan (Company / CSR Admin) untuk mencarikan mitra pelaksana yang sesuai dengan peluang CSR perusahaan.",
+          });
+        }
+
+        // Resolve referenced opportunity belonging to this company (if specified)
+        const companyOpps = await db
+          .select({
+            id: opportunities.id,
+            title: opportunities.title,
+            description: opportunities.description,
+            focusArea: opportunities.focusArea,
+            targetCity: opportunities.targetCity,
+            targetProvince: opportunities.targetProvince,
+            estimatedBudget: opportunities.estimatedBudget,
+            status: opportunities.status,
+          })
+          .from(opportunities)
+          .where(eq(opportunities.companyId, companyId))
+          .orderBy(desc(opportunities.createdAt));
+
+        let targetOpp: (typeof companyOpps)[number] | undefined;
+
+        if (input.opportunityId) {
+          targetOpp = companyOpps.find((o) => o.id === input.opportunityId);
+          if (!targetOpp) {
+            return JSON.stringify({
+              error: `Peluang CSR dengan ID '${input.opportunityId}' tidak ditemukan pada perusahaan Anda.`,
+            });
+          }
+        } else if (input.opportunityQuery) {
+          const qLower = input.opportunityQuery.toLowerCase().trim();
+          const qTokens = qLower.split(/\s+/).filter((t) => t.length >= 3);
+          let bestOppScore = 0;
+
+          for (const opp of companyOpps) {
+            const haystack = `${opp.title} ${opp.description}`.toLowerCase();
+            let s = 0;
+            if (opp.title.toLowerCase().includes(qLower)) s += 50;
+            for (const tok of qTokens) {
+              if (opp.title.toLowerCase().includes(tok)) s += 12;
+              else if (haystack.includes(tok)) s += 5;
+            }
+            if (s > bestOppScore) {
+              bestOppScore = s;
+              targetOpp = opp;
+            }
+          }
+        } else if (!input.goalDescription && !input.focusArea && !input.targetLocation) {
+          const activeOpps = companyOpps.filter((o) => o.status !== "CLOSED");
+          if (activeOpps.length === 1) {
+            targetOpp = activeOpps[0];
+          } else {
+            return JSON.stringify({
+              message:
+                activeOpps.length === 0
+                  ? "Perusahaan Anda belum memiliki peluang CSR aktif. Silakan sebutkan tujuan program CSR yang ingin dicarikan mitranya."
+                  : "Perusahaan Anda memiliki beberapa peluang CSR. Sebutkan peluang mana yang ingin dicarikan mitranya atau jelaskan tujuan programnya.",
+              availableOpportunities: activeOpps.slice(0, 5).map((o) => ({
+                id: o.id,
+                title: o.title,
+                focusArea: o.focusArea,
+                location: [o.targetCity, o.targetProvince].filter(Boolean).join(", ") || "Nasional",
+                status: o.status,
+              })),
+            });
+          }
+        }
+
+        const effectiveFocusArea = input.focusArea || targetOpp?.focusArea;
+        const effectiveLocation =
+          input.targetLocation?.trim() ||
+          [targetOpp?.targetCity, targetOpp?.targetProvince].filter(Boolean).join(", ");
+        const effectiveCity = input.targetLocation?.trim() || targetOpp?.targetCity || "";
+        const effectiveProvince =
+          matchGeoProvinceName(input.targetLocation || targetOpp?.targetProvince) ||
+          targetOpp?.targetProvince ||
+          "";
+
+        const combinedGoalText = [
+          targetOpp?.title,
+          targetOpp?.description,
+          input.opportunityQuery,
+          input.goalDescription,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        const stopwords = new Set([
+          "yang", "untuk", "dengan", "dalam", "pada", "dari", "atau", "serta", "akan",
+          "oleh", "agar", "dapat", "bagi", "para", "desa", "kota", "kabupaten", "provinsi",
+          "program", "peluang", "mitra", "kegiatan", "masyarakat", "tujuan", "perusahaan",
+          "melalui", "secara", "lebih", "baik", "tahun", "ini", "itu", "kami", "adalah",
+        ]);
+
+        const keywords = Array.from(
+          new Set(
+            combinedGoalText
+              .toLowerCase()
+              .replace(/[^a-z0-9\s]/g, " ")
+              .split(/\s+/)
+              .filter((w) => w.length >= 4 && !stopwords.has(w))
+          )
+        ).slice(0, 20);
+
+        // Fetch verified active partners first (fallback to active unverified if none)
+        let candidatePartners = await db
+          .select()
+          .from(partners)
+          .where(and(eq(partners.status, "ACTIVE"), eq(partners.isVerified, true)));
+
+        let onlyVerified = true;
+        if (candidatePartners.length === 0) {
+          onlyVerified = false;
+          candidatePartners = await db
+            .select()
+            .from(partners)
+            .where(eq(partners.status, "ACTIVE"));
+        }
+
+        if (candidatePartners.length === 0) {
+          return JSON.stringify({
+            totalFound: 0,
+            message: "Belum ada mitra aktif yang terdaftar di platform SIPENA saat ini.",
+          });
+        }
+
+        // Fetch program track record counts per partner
+        const partnerIds = candidatePartners.map((p) => p.id);
+        const partnerPrograms = await db
+          .select({
+            partnerId: programs.partnerId,
+            status: programs.status,
+          })
+          .from(programs)
+          .where(inArray(programs.partnerId, partnerIds));
+
+        const programCountByPartner = new Map<string, number>();
+        for (const prog of partnerPrograms) {
+          if (prog.status !== "CANCELLED") {
+            programCountByPartner.set(
+              prog.partnerId,
+              (programCountByPartner.get(prog.partnerId) || 0) + 1
+            );
+          }
+        }
+
+        const scoredPartners = candidatePartners.map((partner) => {
+          let score = 0;
+          const matchReasons: string[] = [];
+
+          // Parse pastActivities JSON safely
+          let parsedActivities: Array<{
+            title?: string;
+            description?: string;
+            beneficiaries?: string | number;
+            year?: string | number;
+          }> = [];
+          if (partner.pastActivities) {
+            try {
+              const raw = JSON.parse(partner.pastActivities);
+              if (Array.isArray(raw)) parsedActivities = raw;
+            } catch {
+              // ignore non-JSON pastActivities
+            }
+          }
+
+          const activitiesText = parsedActivities
+            .map((a) => `${a.title || ""} ${a.description || ""}`)
+            .join(" ");
+          const profileHaystack = [
+            partner.name,
+            partner.tagline,
+            partner.description,
+            partner.organizationType,
+            activitiesText,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+          // 1. Focus Area Match (max 40)
+          if (effectiveFocusArea) {
+            if (partner.focusArea === effectiveFocusArea) {
+              score += 40;
+              matchReasons.push(`Fokus utama sesuai (${partner.focusArea.replace(/_/g, " ")})`);
+            } else if (
+              profileHaystack.includes(effectiveFocusArea.toLowerCase().replace(/_/g, " "))
+            ) {
+              score += 15;
+              matchReasons.push(
+                `Memiliki pengalaman terkait ${effectiveFocusArea.replace(/_/g, " ").toLowerCase()}`
+              );
+            }
+          }
+
+          // 2. Location Match (max 25)
+          const partnerCityLower = (partner.city || "").toLowerCase();
+          const partnerProvMatched = matchGeoProvinceName(partner.province);
+          const effectiveCityLower = effectiveCity.toLowerCase();
+
+          if (
+            effectiveCityLower &&
+            partnerCityLower &&
+            (partnerCityLower.includes(effectiveCityLower) ||
+              effectiveCityLower.includes(partnerCityLower))
+          ) {
+            score += 25;
+            matchReasons.push(`Berbasis di kota sasaran (${partner.city})`);
+          } else if (
+            effectiveProvince &&
+            ((partnerProvMatched &&
+              matchGeoProvinceName(effectiveProvince) === partnerProvMatched) ||
+              (partner.province || "").toLowerCase().includes(effectiveProvince.toLowerCase()))
+          ) {
+            score += 20;
+            matchReasons.push(`Beroperasi di provinsi sasaran (${partner.province})`);
+          }
+
+          // 3. Goal & Description Keyword Match (max 25)
+          const matchedKeywords = keywords.filter((kw) => profileHaystack.includes(kw));
+          if (matchedKeywords.length > 0) {
+            const keywordScore = Math.min(25, Math.round((matchedKeywords.length / Math.min(keywords.length, 6)) * 25));
+            score += keywordScore;
+            matchReasons.push(
+              `Relevan dengan topik: ${matchedKeywords.slice(0, 4).join(", ")}`
+            );
+          }
+
+          // 4. Readiness & Track Record (max 10)
+          if (partner.legalNumber) score += 4;
+          if (parsedActivities.length > 0) {
+            score += 4;
+            matchReasons.push(`${parsedActivities.length} portofolio kegiatan tercatat`);
+          }
+          if (partner.portfolioDocUrl) score += 2;
+
+          const platformProgramsCount = programCountByPartner.get(partner.id) || 0;
+          if (platformProgramsCount > 0) {
+            matchReasons.push(`${platformProgramsCount} program di SIPENA`);
+          }
+
+          // Normalize baseline if no filters were matched strongly
+          const finalScore = Math.min(100, score);
+
+          return {
+            id: partner.id,
+            name: partner.name,
+            organizationType: partner.organizationType || "Mitra Pelaksana",
+            tagline: partner.tagline,
+            focusArea: partner.focusArea,
+            location: [partner.city, partner.province].filter(Boolean).join(", ") || "Indonesia",
+            isVerified: partner.isVerified,
+            matchScore: finalScore,
+            matchReasons,
+            matchedKeywords: matchedKeywords.slice(0, 6),
+            platformProgramsCount,
+            relevantPastActivities: parsedActivities.slice(0, 2).map((a) => ({
+              title: a.title || "Kegiatan Mitra",
+              year: a.year || null,
+            })),
+            descriptionSnippet: partner.description ? partner.description.slice(0, 180) : null,
+          };
+        });
+
+        scoredPartners.sort((a, b) => b.matchScore - a.matchScore);
+        const topPartners = scoredPartners.slice(0, input.limit || 5);
+
+        if (onToolExecuted) {
+          onToolExecuted({
+            toolName: "recommendPartnersForOpportunity",
+            args: input,
+            resultSummary: `Menemukan ${topPartners.length} rekomendasi mitra yang sesuai`,
+            cardData: {
+              type: "PARTNER_RECOMMENDATIONS",
+              opportunityTitle: targetOpp?.title || null,
+              focusArea: effectiveFocusArea || null,
+              targetLocation: effectiveLocation || null,
+              partners: topPartners,
+            },
+          });
+        }
+
+        return JSON.stringify({
+          matchedOpportunity: targetOpp
+            ? {
+                id: targetOpp.id,
+                title: targetOpp.title,
+                focusArea: targetOpp.focusArea,
+                location: [targetOpp.targetCity, targetOpp.targetProvince].filter(Boolean).join(", "),
+                estimatedBudget: targetOpp.estimatedBudget
+                  ? `Rp ${Number(targetOpp.estimatedBudget).toLocaleString("id-ID")}`
+                  : "Fleksibel",
+              }
+            : null,
+          criteriaUsed: {
+            focusArea: effectiveFocusArea || "Semua fokus",
+            targetLocation: effectiveLocation || "Nasional",
+            keywordsExtracted: keywords.slice(0, 8),
+            onlyVerifiedPartners: onlyVerified,
+          },
+          totalCandidatesEvaluated: candidatePartners.length,
+          recommendedPartners: topPartners,
+        });
+      } catch (err: any) {
+        return JSON.stringify({
+          error: `Gagal mencarikan rekomendasi mitra: ${err.message}`,
+        });
+      }
+    },
+    {
+      name: "recommendPartnersForOpportunity",
+      description:
+        "Mencarikan dan memberi peringkat rekomendasi mitra pelaksana (NGO/Yayasan) yang paling sesuai dengan peluang program CSR perusahaan atau deskripsi tujuan program CSR berdasarkan fokus area, lokasi sasaran, profil, dan rekam jejak kegiatan mitra.",
+      schema: recommendPartnersForOpportunityInputSchema,
+    }
+  );
+
   return [
     searchOpportunities,
     getOpportunityDetail,
@@ -820,5 +1146,6 @@ export function createChatbotTools(authUser: AuthUser, onToolExecuted?: (event: 
     getMyOrganizationProfile,
     getCsrSdgsBenchmark,
     getCompanyGeographicFootprint,
+    recommendPartnersForOpportunity,
   ];
 }

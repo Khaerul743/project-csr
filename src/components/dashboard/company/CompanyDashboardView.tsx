@@ -476,8 +476,17 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
       } else {
         setSelectedProgramForDetail(null);
       }
+    } else if (sub.menu === "partners") {
+      if (sub.action === "detail" && sub.entityId) {
+        if (selectedPartnerForDetail?.id !== sub.entityId && !isLoadingPartnerDetail) {
+          const found = partners.find((p) => p.id === sub.entityId);
+          handleViewPartnerDetail(found || ({ id: sub.entityId } as PartnerItem));
+        }
+      } else {
+        setSelectedPartnerForDetail(null);
+      }
     }
-  }, [pathname, user.role, isManagement, opportunities, proposals, collaborations, programs]);
+  }, [pathname, user.role, isManagement, opportunities, proposals, collaborations, programs, partners, selectedPartnerForDetail?.id, isLoadingPartnerDetail]);
 
   // Safeguard: Role MANAGEMENT tidak diperbolehkan mengakses menu operasional proposal/kolaborasi
   useEffect(() => {
@@ -1673,7 +1682,10 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                 <PartnerFullProfileView
                   partner={selectedPartnerForDetail}
                   isOwner={false}
-                  onBack={() => setSelectedPartnerForDetail(null)}
+                  onBack={() => {
+                    setSelectedPartnerForDetail(null);
+                    navigateToSubRoute("/dashboard/partners");
+                  }}
                   onInvitePitch={
                     !isManagement
                       ? () => {
@@ -3092,6 +3104,9 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   userName={user.name}
                   organizationName={company?.name}
                   onNavigate={(menu) => setActiveMenu(menu as CompanyNavMenu)}
+                  onOpenPartnerProfile={(partner) => {
+                    navigateToSubRoute(`/dashboard/partners/${partner.id}`);
+                  }}
                   onOpenCreateOpportunity={
                     !isManagement
                       ? (initialProvince, draftData) => {

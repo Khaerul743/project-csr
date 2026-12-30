@@ -117,3 +117,36 @@ export const getCompanyGeographicFootprintInputSchema = z.object({
 });
 
 export type GetCompanyGeographicFootprintInput = z.infer<typeof getCompanyGeographicFootprintInputSchema>;
+
+export const recommendPartnersForOpportunityInputSchema = z.object({
+  opportunityId: z
+    .string()
+    .optional()
+    .describe("ID peluang CSR milik perusahaan jika sudah diketahui secara spesifik"),
+  opportunityQuery: z
+    .string()
+    .optional()
+    .describe("Kata kunci judul/topik peluang CSR milik perusahaan yang ingin dicarikan mitranya"),
+  goalDescription: z
+    .string()
+    .optional()
+    .describe("Deskripsi tujuan, kebutuhan, atau kriteria program CSR dari pengguna untuk dicocokkan dengan profil dan rekam jejak mitra"),
+  focusArea: z
+    .enum(csrFocusAreaEnum)
+    .optional()
+    .describe("Filter fokus area CSR (contoh: LINGKUNGAN, PENDIDIKAN, KESEHATAN, PEMBERDAYAAN_EKONOMI, INFRASTRUKTUR, BENCANA, LAINNYA)"),
+  targetLocation: z
+    .string()
+    .optional()
+    .describe("Kota atau provinsi sasaran program CSR (contoh: Makassar, Jawa Barat, Surabaya)"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .optional()
+    .default(5)
+    .describe("Jumlah maksimal rekomendasi mitra yang ditampilkan (default: 5)"),
+});
+
+export type RecommendPartnersForOpportunityInput = z.infer<typeof recommendPartnersForOpportunityInputSchema>;
