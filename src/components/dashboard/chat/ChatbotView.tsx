@@ -183,28 +183,30 @@ export function ChatbotView({
     ]
     : [
       {
+        icon: Users,
+        title: "Rekomendasi Mitra Pelaksana",
+        subtitle: "Carikan mitra yang sesuai dengan peluang CSR perusahaan.",
+        prompt:
+          "Lihat peluang CSR kami yang masih terbuka, lalu rekomendasikan mitra pelaksana yang paling sesuai lengkap dengan skor dan alasan kecocokannya.",
+      },
+      {
         icon: Globe,
+        title: "Validasi Urgensi Daerah (Web)",
+        subtitle: "Cek data kemiskinan, sanitasi, atau stunting terbaru dari web.",
+        prompt:
+          "Lihat wilayah Indonesia mana yang belum pernah dijangkau oleh program CSR perusahaan kami, lalu carikan data eksternal terbaru mengenai kondisi kemiskinan, sanitasi, atau stunting di provinsi rekomendasi tersebut.",
+      },
+      {
+        icon: MapPin,
         title: "Rekomendasi Wilayah Baru",
         subtitle: "Analisis provinsi belum terjangkau dan peluang ekspansi.",
         prompt: "Rekomendasikan ekspansi wilayah program CSR baru yang belum pernah dijangkau oleh perusahaan kami.",
-      },
-      {
-        icon: Activity,
-        title: "Rekap Program Aktif",
-        subtitle: "Pantau serapan anggaran dan progres program berjalan.",
-        prompt: "Berapa total serapan anggaran dan progres program CSR kita yang sedang berjalan?",
       },
       {
         icon: Lightbulb,
         title: "Rancang Inisiatif Baru",
         subtitle: "Konsep inisiatif strategis berbasis pilar ESG dan SDGs.",
         prompt: "Berikan 3 ide konsep program CSR inovatif yang selaras dengan prinsip ESG dan SDG 12",
-      },
-      {
-        icon: FileText,
-        title: "Evaluasi Proposal Masuk",
-        subtitle: "Tinjau proposal mitra yang membutuhkan seleksi.",
-        prompt: "Ada berapa proposal mitra yang statusnya masih UNDER_REVIEW?",
       },
     ];
 

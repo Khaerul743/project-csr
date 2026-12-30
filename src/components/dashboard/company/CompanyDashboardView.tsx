@@ -1692,6 +1692,7 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                         const p = selectedPartnerForDetail;
                         setSelectedPartnerForDetail(null);
                         setSelectedPartnerForInvite(p);
+                        navigateToSubRoute("/dashboard/partners");
                       }
                       : undefined
                   }
@@ -1711,7 +1712,9 @@ export function CompanyDashboardView({ user, onLogout, onProfileUpdated }: Compa
                   focusFilter={partnerFocusFilter}
                   onFocusFilterChange={(focus) => setPartnerFocusFilter(focus)}
                   onRefresh={fetchPartners}
-                  onViewPartnerDetail={handleViewPartnerDetail}
+                  onViewPartnerDetail={(partner) => {
+                    navigateToSubRoute(`/dashboard/partners/${partner.id}`);
+                  }}
                   onInvitePitch={
                     !isManagement ? (partner) => setSelectedPartnerForInvite(partner) : undefined
                   }
