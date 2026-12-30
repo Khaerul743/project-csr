@@ -850,26 +850,6 @@ export function ChatbotView({
                                             : "Peluang terbuka untuk mitra lokal"}
                                         </span>
                                       </div>
-
-                                      {onOpenCreateOpportunity && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            const sdgNums = parseSdgsFromList(rec.sdgs);
-                                            onOpenCreateOpportunity(rec.province, {
-                                              title: rec.proposedProgramTitle,
-                                              targetProvince: rec.province,
-                                              focusArea: rec.focusArea,
-                                              description: `Program CSR "${rec.proposedProgramTitle}" diinisiasi sebagai langkah strategis ekspansi jangkauan wilayah berkelanjutan di Provinsi ${rec.province} (${rec.island}).\n\nUrgensi Kebutuhan Daerah:\n${rec.urgencyTopic}\n\nKomitmen Dampak:\nMendorong pemberdayaan inklusif dan kolaborasi bersama pemangku kepentingan serta mitra lokal terverifikasi di wilayah sasaran.`,
-                                              sdgs: sdgNums,
-                                            });
-                                          }}
-                                          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#1A60B0] via-[#10519B] to-[#073E8A] hover:opacity-95 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
-                                        >
-                                          <Plus className="w-3.5 h-3.5" />
-                                          <span>Buat Peluang di Sini</span>
-                                        </button>
-                                      )}
                                     </div>
                                   </div>
                                 ))}
@@ -968,6 +948,58 @@ export function ChatbotView({
                                       )}
                                     </div>
                                   </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        // 3c. External Sources Card (Referensi Data Eksternal via Serper)
+                        if (card.type === "EXTERNAL_SOURCES" && card.items) {
+                          return (
+                            <div key={cIdx} className="space-y-2 mt-2">
+                              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-[#EDF6FF] via-[#F4F9FF] to-[#DBEAFE]/55 border border-[#CBE7FD]">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <Globe className="w-4 h-4 text-[#1765F5] shrink-0" />
+                                  <span className="font-bold text-xs text-[#0A2558] truncate">
+                                    Referensi Data Eksternal
+                                  </span>
+                                </div>
+                                {card.query && (
+                                  <span className="px-2 py-0.5 rounded-full bg-white text-[#0A2558] text-[10px] font-medium border border-[#CBE7FD] truncate max-w-[200px]">
+                                    {card.query}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-1.5">
+                                {card.items.slice(0, 5).map((src: any, sIdx: number) => (
+                                  <a
+                                    key={sIdx}
+                                    href={src.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="block p-3 rounded-xl bg-white border border-[#DBEAFE] hover:border-[#1765F5] transition text-left group"
+                                  >
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <span className="text-[10px] font-bold text-[#1765F5] truncate">
+                                        {src.domain || "Sumber Web"}
+                                      </span>
+                                      {src.date && (
+                                        <span className="text-[10px] text-slate-400 shrink-0">
+                                          {src.date}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-xs font-bold text-[#0A2558] group-hover:text-[#1765F5] line-clamp-1">
+                                      {src.title}
+                                    </p>
+                                    {src.snippet && (
+                                      <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                                        {src.snippet}
+                                      </p>
+                                    )}
+                                  </a>
                                 ))}
                               </div>
                             </div>

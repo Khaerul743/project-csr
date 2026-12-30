@@ -150,3 +150,25 @@ export const recommendPartnersForOpportunityInputSchema = z.object({
 });
 
 export type RecommendPartnersForOpportunityInput = z.infer<typeof recommendPartnersForOpportunityInputSchema>;
+
+export const searchExternalContextInputSchema = z.object({
+  query: z
+    .string()
+    .min(3, "Query pencarian minimal 3 karakter")
+    .describe("Kata kunci pencarian Google Indonesia yang spesifik dan faktual (misal: 'data prevalensi stunting NTT terbaru Kemenkes BPS', 'isu abrasi mangrove pesisir Makassar 2025')"),
+  officialSourcesOnly: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe("Set true jika ingin memfokuskan pencarian ke situs resmi pemerintah/lembaga (.go.id / .or.id)"),
+  numResults: z
+    .number()
+    .int()
+    .min(1)
+    .max(8)
+    .optional()
+    .default(5)
+    .describe("Jumlah hasil pencarian eksternal yang diambil (default: 5)"),
+});
+
+export type SearchExternalContextInput = z.infer<typeof searchExternalContextInputSchema>;

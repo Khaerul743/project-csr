@@ -19,6 +19,7 @@ import {
   getCsrSdgsBenchmarkInputSchema,
   getCompanyGeographicFootprintInputSchema,
   recommendPartnersForOpportunityInputSchema,
+  searchExternalContextInputSchema,
 } from "./chatbot.schema";
 import {
   INDONESIA_PROVINCE_GEO,
@@ -1136,6 +1137,129 @@ export function createChatbotTools(authUser: AuthUser, onToolExecuted?: (event: 
     }
   );
 
+  // 11. Search External Context via Serper Google Search API
+  const searchExternalContext = tool(
+    async (input) => {
+      const apiKey = process.env.SERPER_API_KEY?.trim();
+      if (!apiKey) {
+        return JSON.stringify({
+          error:
+            "SERPER_API_KEY belum dikonfigurasi pada server. Tidak dapat melakukan pencarian data eksternal.",
+        });
+      }
+
+      const rawQuery = input.query.trim();
+      const effectiveQuery = input.officialSourcesOnly
+        ? `${rawQuery} (site:go.id OR site:or.id)`
+        : rawQuery;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      try {
+        const res = await fetch("https://google.serper.dev/search", {
+          method: "POST",
+          headers: {
+            "X-API-KEY": apiKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            q: effectiveQuery,
+            gl: "id",
+            hl: "id",
+            num: input.numResults || 5,
+          }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          return JSON.stringify({
+            error: `Gagal menghubungi Serper Search API (HTTP ${res.status}): ${errText.slice(0, 200)}`,
+          });
+        }
+
+        const data = await res.json();
+        const organic = Array.isArray(data.organic) ? data.organic : [];
+
+        const formattedItems = organic.slice(0, input.numResults || 5).map((item: any) => {
+          let domain = "";
+          try {
+            domain = item.link ? new URL(item.link).hostname.replace(/^www\./, "") : "";
+          } catch {
+            domain = "";
+          }
+          return {
+            title: item.title || "Sumber Eksternal",
+            url: item.link || "",
+            domain,
+            date: item.date || null,
+            snippet: item.snippet || "",
+          };
+        });
+
+        if (onToolExecuted && formattedItems.length > 0) {
+          onToolExecuted({
+            toolName: "searchExternalContext",
+            args: input,
+            resultSummary: `Ditemukan ${formattedItems.length} sumber eksternal untuk "${rawQuery}"`,
+            cardData: {
+              type: "EXTERNAL_SOURCES",
+              query: rawQuery,
+              items: formattedItems,
+            },
+          });
+        }
+
+        if (formattedItems.length === 0 && !data.answerBox && !data.knowledgeGraph) {
+          return JSON.stringify({
+            query: rawQuery,
+            totalFound: 0,
+            message:
+              "Tidak ditemukan hasil pencarian eksternal yang relevan untuk kueri tersebut. Sampaikan dengan jujur kepada pengguna bahwa data terbaru tidak ditemukan dan hindari mengarang angka.",
+          });
+        }
+
+        return JSON.stringify({
+          query: rawQuery,
+          answerBox: data.answerBox
+            ? {
+                title: data.answerBox.title || null,
+                answer: data.answerBox.answer || data.answerBox.snippet || null,
+                source: data.answerBox.link || null,
+              }
+            : null,
+          knowledgeGraph: data.knowledgeGraph
+            ? {
+                title: data.knowledgeGraph.title || null,
+                type: data.knowledgeGraph.type || null,
+                description: data.knowledgeGraph.description || null,
+              }
+            : null,
+          results: formattedItems,
+          citationRule:
+            "Gunakan hanya fakta dan angka yang tercantum pada hasil di atas. Cantumkan nama sumber (domain/lembaga) dan tahun/tanggal jika tersedia.",
+        });
+      } catch (err: any) {
+        const message =
+          err?.name === "AbortError"
+            ? "Permintaan ke Serper Search API timeout setelah 10 detik."
+            : err?.message || "Kesalahan tidak diketahui";
+        return JSON.stringify({
+          error: `Gagal melakukan pencarian web eksternal: ${message}`,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    },
+    {
+      name: "searchExternalContext",
+      description:
+        "Melakukan pencarian web eksternal (Google Search Indonesia via Serper) untuk memvalidasi data terbaru terkait urgensi sosial/lingkungan/ekonomi/kesehatan suatu wilayah, statistik BPS/Kementerian, berita bencana, atau regulasi ESG/CSR terkini.",
+      schema: searchExternalContextInputSchema,
+    }
+  );
+
   return [
     searchOpportunities,
     getOpportunityDetail,
@@ -1147,5 +1271,6 @@ export function createChatbotTools(authUser: AuthUser, onToolExecuted?: (event: 
     getCsrSdgsBenchmark,
     getCompanyGeographicFootprint,
     recommendPartnersForOpportunity,
+    searchExternalContext,
   ];
 }

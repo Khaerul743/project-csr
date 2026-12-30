@@ -8,14 +8,49 @@ interface MarkdownRendererProps {
 }
 
 export function MarkdownRenderer({ content, isTyping }: MarkdownRendererProps) {
-  // Helper to render inline markdown: **bold**, *italic*, `code`
+  // Helper to render inline markdown: [label](url), bare URLs, **bold**, *italic*, `code`
   const renderInline = (text: string): React.ReactNode[] => {
-    // Regex matches **bold**, *italic*, and `code`
-    const regex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+    const regex = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)<]+|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
     const parts = text.split(regex);
 
     return parts.map((part, index) => {
       if (!part) return null;
+
+      // Markdown link: [label](https://...)
+      const mdLinkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (mdLinkMatch) {
+        const [, label, url] = mdLinkMatch;
+        return (
+          <a
+            key={index}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1765F5] hover:text-[#0A2558] underline underline-offset-2 font-semibold break-words"
+          >
+            {label}
+          </a>
+        );
+      }
+
+      // Bare URL: https://...
+      if (/^https?:\/\/[^\s)<]+$/.test(part)) {
+        const cleanUrl = part.replace(/[.,;:!?]+$/, "");
+        const trailing = part.slice(cleanUrl.length);
+        return (
+          <React.Fragment key={index}>
+            <a
+              href={cleanUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#1765F5] hover:text-[#0A2558] underline underline-offset-2 font-semibold break-all"
+            >
+              {cleanUrl}
+            </a>
+            {trailing}
+          </React.Fragment>
+        );
+      }
 
       // Bold: **text**
       if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
@@ -72,7 +107,19 @@ export function MarkdownRenderer({ content, isTyping }: MarkdownRendererProps) {
           return <div key={idx} className="h-1.5" />;
         }
 
-        // 2. Headings: ###
+        // 2. Headings: ####
+        if (line.startsWith("#### ")) {
+          return (
+            <h5
+              key={idx}
+              className="text-[13px] font-extrabold text-[#0A2558] mt-3 mb-1"
+            >
+              {renderInline(line.slice(5))}
+            </h5>
+          );
+        }
+
+        // Headings: ###
         if (line.startsWith("### ")) {
           return (
             <h4
