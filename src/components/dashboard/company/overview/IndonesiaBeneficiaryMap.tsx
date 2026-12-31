@@ -1003,10 +1003,20 @@ export function IndonesiaBeneficiaryMap({
             Wilayah Jangkauan Terendah
           </span>
           <div className="text-lg sm:text-xl font-extrabold text-[#0A2558] truncate">
-            {lowestRegion ? lowestRegion.province : "Belum Ada Program"}
+            {insights.coveredProvincesCount === 0
+              ? "Belum ada data"
+              : insights.coveredProvincesCount === 1
+              ? "Belum ada pembanding"
+              : lowestRegion
+              ? lowestRegion.province
+              : "Belum ada data"}
           </div>
           <span className="text-[11px] text-slate-600 block">
-            {lowestRegion
+            {insights.coveredProvincesCount === 0
+              ? "Belum terdapat program CSR tercatat"
+              : insights.coveredProvincesCount === 1
+              ? "Hanya 1 provinsi terjangkau"
+              : lowestRegion
               ? lowestRegion.actual > 0
                 ? `${lowestRegion.actual.toLocaleString("id-ID")} jiwa terealisasi`
                 : `${lowestRegion.count.toLocaleString("id-ID")} jiwa ditargetkan`
