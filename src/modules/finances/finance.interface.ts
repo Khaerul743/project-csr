@@ -22,6 +22,8 @@ export interface CreateDisbursementDTO {
 
 export interface ConfirmDisbursementDTO {
   confirmedNotes?: string | null;
+  confirmedSignatureUrl: string;
+  confirmedSignerName: string;
 }
 
 export interface CreateExpenseDTO {
@@ -38,6 +40,8 @@ export interface CreateExpenseDTO {
 export interface VerifyExpenseDTO {
   verificationStatus: "VERIFIED" | "REJECTED";
   verificationNotes?: string | null;
+  verifiedSignatureUrl?: string | null;
+  verifiedSignerName?: string | null;
 }
 
 export interface ProgramFinancialSummary {

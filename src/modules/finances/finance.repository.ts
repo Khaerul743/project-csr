@@ -91,7 +91,9 @@ export class FinanceRepository {
   async confirmDisbursement(
     id: string,
     confirmedByUserId: string,
-    confirmedNotes?: string | null
+    confirmedNotes?: string | null,
+    confirmedSignatureUrl?: string | null,
+    confirmedSignerName?: string | null
   ): Promise<ProgramDisbursement> {
     await db
       .update(programDisbursements)
@@ -100,6 +102,8 @@ export class FinanceRepository {
         confirmedAt: new Date(),
         confirmedBy: confirmedByUserId,
         confirmedNotes: confirmedNotes || null,
+        confirmedSignatureUrl: confirmedSignatureUrl || null,
+        confirmedSignerName: confirmedSignerName || null,
       })
       .where(eq(programDisbursements.id, id));
 
@@ -231,7 +235,9 @@ export class FinanceRepository {
     id: string,
     verifiedByUserId: string,
     verificationStatus: "VERIFIED" | "REJECTED",
-    verificationNotes?: string | null
+    verificationNotes?: string | null,
+    verifiedSignatureUrl?: string | null,
+    verifiedSignerName?: string | null
   ): Promise<ProgramExpense> {
     await db
       .update(programExpenses)
@@ -240,6 +246,8 @@ export class FinanceRepository {
         verifiedAt: new Date(),
         verifiedBy: verifiedByUserId,
         verificationNotes: verificationNotes || null,
+        verifiedSignatureUrl: verificationStatus === "VERIFIED" ? verifiedSignatureUrl || null : null,
+        verifiedSignerName: verificationStatus === "VERIFIED" ? verifiedSignerName || null : null,
       })
       .where(eq(programExpenses.id, id));
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   CheckCircle2,
@@ -9,11 +9,12 @@ import {
   ShieldCheck,
   Calendar,
   ExternalLink,
-  Tag,
+  UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ModalPortal } from "@/components/ui/modal";
+import { SignaturePad, uploadSignatureFile } from "@/components/ui/signature-pad";
 import {
   ProgramExpenseItem,
   EXPENSE_CATEGORY_CONFIG,
@@ -41,8 +42,27 @@ export function VerifyExpenseModal({
   const [verificationNotes, setVerificationNotes] = useState(
     "Nota sah dan stempel toko terverifikasi sesuai alokasi kegiatan."
   );
+  const [signerName, setSignerName] = useState("");
+  const [signatureFile, setSignatureFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setVerificationStatus("VERIFIED");
+    setVerificationNotes("Nota sah dan stempel toko terverifikasi sesuai alokasi kegiatan.");
+    setSignatureFile(null);
+    setErrorMessage(null);
+    try {
+      const rawUser = localStorage.getItem("user");
+      if (rawUser) {
+        const parsed = JSON.parse(rawUser);
+        if (parsed?.name) setSignerName(parsed.name);
+      }
+    } catch {
+      // ignore localStorage parse errors
+    }
+  }, [isOpen, expense?.id]);
 
   if (!isOpen || !expense) return null;
 
@@ -53,12 +73,29 @@ export function VerifyExpenseModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setErrorMessage(null);
+
+    if (verificationStatus === "VERIFIED") {
+      if (signerName.trim().length < 2) {
+        setErrorMessage("Nama penandatangan wajib diisi minimal 2 karakter.");
+        return;
+      }
+      if (!signatureFile) {
+        setErrorMessage("Silakan bubuhkan tanda tangan digital terlebih dahulu.");
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
 
     try {
       const token = localStorage.getItem("accessToken");
       if (!token) throw new Error("Sesi login berakhir");
+
+      let verifiedSignatureUrl: string | null = null;
+      if (verificationStatus === "VERIFIED" && signatureFile) {
+        verifiedSignatureUrl = await uploadSignatureFile(signatureFile, token);
+      }
 
       const res = await fetch(
         `/api/programs/${programId}/expenses/${expense.id}/verify`,
@@ -71,6 +108,8 @@ export function VerifyExpenseModal({
           body: JSON.stringify({
             verificationStatus,
             verificationNotes: verificationNotes || null,
+            verifiedSignatureUrl,
+            verifiedSignerName: verificationStatus === "VERIFIED" ? signerName.trim() : null,
           }),
         }
       );
@@ -232,6 +271,33 @@ export function VerifyExpenseModal({
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all resize-none"
             />
           </div>
+
+          {/* Digital Signature (Only required when VERIFIED) */}
+          {verificationStatus === "VERIFIED" && (
+            <div className="p-4 rounded-2xl bg-slate-50/70 border border-[#DBEAFE] space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 mb-1.5">
+                  <UserCheck className="w-3.5 h-3.5 text-[#10519B]" />
+                  <span>
+                    Nama Penandatangan (Verifikator Perusahaan) <span className="text-rose-500">*</span>
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  value={signerName}
+                  onChange={(e) => setSignerName(e.target.value)}
+                  placeholder="Nama lengkap verifikator perusahaan"
+                  required
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10519B]/20 focus:border-[#10519B]"
+                />
+              </div>
+
+              <SignaturePad
+                label="Tanda Tangan Digital Verifikator"
+                onSignatureChange={setSignatureFile}
+              />
+            </div>
+          )}
 
           {/* Actions */}
           <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">

@@ -18,6 +18,15 @@ export const createDisbursementSchema = z.object({
 
 export const confirmDisbursementSchema = z.object({
   confirmedNotes: z.string().max(1000).optional().nullable().or(z.literal("")),
+  confirmedSignatureUrl: z
+    .string()
+    .min(1, "Tanda tangan digital wajib dibubuhkan saat konfirmasi penerimaan dana")
+    .max(1000),
+  confirmedSignerName: z
+    .string()
+    .trim()
+    .min(2, "Nama penandatangan minimal 2 karakter")
+    .max(150),
 });
 
 export const createExpenseSchema = z.object({
@@ -34,10 +43,31 @@ export const createExpenseSchema = z.object({
   receiptUrl: z.string().min(1, "Foto nota/kwitansi bukti pengeluaran wajib diisi").max(1000),
 });
 
-export const verifyExpenseSchema = z.object({
-  verificationStatus: z.enum(["VERIFIED", "REJECTED"]),
-  verificationNotes: z.string().max(1000).optional().nullable().or(z.literal("")),
-});
+export const verifyExpenseSchema = z
+  .object({
+    verificationStatus: z.enum(["VERIFIED", "REJECTED"]),
+    verificationNotes: z.string().max(1000).optional().nullable().or(z.literal("")),
+    verifiedSignatureUrl: z.string().max(1000).optional().nullable().or(z.literal("")),
+    verifiedSignerName: z.string().trim().max(150).optional().nullable().or(z.literal("")),
+  })
+  .superRefine((val, ctx) => {
+    if (val.verificationStatus === "VERIFIED") {
+      if (!val.verifiedSignatureUrl || val.verifiedSignatureUrl.trim() === "") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["verifiedSignatureUrl"],
+          message: "Tanda tangan digital wajib dibubuhkan saat menyetujui/memverifikasi nota",
+        });
+      }
+      if (!val.verifiedSignerName || val.verifiedSignerName.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["verifiedSignerName"],
+          message: "Nama penandatangan wajib diisi minimal 2 karakter",
+        });
+      }
+    }
+  });
 
 export type CreateDisbursementInput = z.infer<typeof createDisbursementSchema>;
 export type ConfirmDisbursementInput = z.infer<typeof confirmDisbursementSchema>;

@@ -467,9 +467,9 @@ export function ProgramFinancesTab({
                       );
                     })()}
 
-                    {/* Footer Actions: Proof photo & Confirm button */}
+                    {/* Footer Actions: Proof photo, Signature & Confirm button */}
                     <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                      <div className="flex flex-wrap items-center gap-3">
                         {d.transferProofUrl ? (
                           <button
                             type="button"
@@ -477,7 +477,7 @@ export function ProgramFinancesTab({
                               setPreviewPhotoUrl(d.transferProofUrl || "");
                               setPreviewPhotoTitle(`Slip Transfer: ${d.trancheName}`);
                             }}
-                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors"
+                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" /> Lihat Slip Transfer
                           </button>
@@ -485,6 +485,23 @@ export function ProgramFinancesTab({
                           <span className="text-xs text-slate-400 italic">
                             Tanpa lampiran slip transfer
                           </span>
+                        )}
+                        {d.status === "CONFIRMED" && d.confirmedSignatureUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewPhotoUrl(d.confirmedSignatureUrl || "");
+                              setPreviewPhotoTitle(
+                                `Tanda Tangan Digital: ${d.confirmedSignerName || d.confirmedByName || "Mitra"}`
+                              );
+                            }}
+                            className="text-xs font-bold text-[#10519B] hover:text-[#0A2558] bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>
+                              TTD Digital ({d.confirmedSignerName || d.confirmedByName || "Mitra"})
+                            </span>
+                          </button>
                         )}
                       </div>
 
@@ -619,9 +636,9 @@ export function ProgramFinancesTab({
                       </div>
                     )}
 
-                    {/* Footer: Receipt photo preview & Verify button for company */}
+                    {/* Footer: Receipt photo preview, Signature & Verify button for company */}
                     <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                      <div className="flex flex-wrap items-center gap-3">
                         {exp.receiptUrl ? (
                           <button
                             type="button"
@@ -629,7 +646,7 @@ export function ProgramFinancesTab({
                               setPreviewPhotoUrl(exp.receiptUrl);
                               setPreviewPhotoTitle(`Nota: ${exp.title}`);
                             }}
-                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors"
+                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <ReceiptText className="w-3.5 h-3.5" /> Buka Foto Nota / Kwitansi
                           </button>
@@ -637,6 +654,23 @@ export function ProgramFinancesTab({
                           <span className="text-xs text-slate-400 italic">
                             Tanpa lampiran nota
                           </span>
+                        )}
+                        {exp.verificationStatus === "VERIFIED" && exp.verifiedSignatureUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewPhotoUrl(exp.verifiedSignatureUrl || "");
+                              setPreviewPhotoTitle(
+                                `Tanda Tangan Verifikator: ${exp.verifiedSignerName || exp.verifiedByName || "Perusahaan"}`
+                              );
+                            }}
+                            className="text-xs font-bold text-[#10519B] hover:text-[#0A2558] bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>
+                              TTD Verifikator ({exp.verifiedSignerName || exp.verifiedByName || "Perusahaan"})
+                            </span>
+                          </button>
                         )}
                       </div>
 
