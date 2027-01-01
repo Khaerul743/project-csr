@@ -41,6 +41,8 @@ export const programExpenses = mysqlTable("program_expenses", {
   verifiedBy: varchar("verified_by", { length: 36 }).references(() => users.id),
   verifiedAt: timestamp("verified_at"),
   verificationNotes: text("verification_notes"),
+  verifiedSignatureUrl: text("verified_signature_url"),
+  verifiedSignerName: varchar("verified_signer_name", { length: 150 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });

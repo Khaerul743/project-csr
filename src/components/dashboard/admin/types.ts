@@ -21,6 +21,7 @@ export type AdminNavMenu =
   | "partners"
   | "users"
   | "moderation"
+  | "disputes"
   | "programs"
   | "impact"
   | "system";

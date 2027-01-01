@@ -25,6 +25,8 @@ export const programDisbursements = mysqlTable("program_disbursements", {
   confirmedAt: timestamp("confirmed_at"),
   confirmedBy: varchar("confirmed_by", { length: 36 }).references(() => users.id),
   confirmedNotes: text("confirmed_notes"),
+  confirmedSignatureUrl: text("confirmed_signature_url"),
+  confirmedSignerName: varchar("confirmed_signer_name", { length: 150 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });

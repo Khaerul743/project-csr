@@ -22,9 +22,17 @@ import {
   CreditCard,
   Percent,
   Layers,
+  ShieldAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ReportDisputeModal } from "../disputes/ReportDisputeModal";
+import {
+  ProgramDisputeItem,
+  DISPUTE_CATEGORY_LABELS,
+  DISPUTE_STATUS_CONFIG,
+  DISPUTE_ACTION_LABELS,
+} from "../disputes/types";
 import { ProgramStageItem, cleanStageTitle } from "../activities/types";
 import {
   ProgramFinancesData,
@@ -74,6 +82,8 @@ export function ProgramFinancesTab({
     useState<ProgramDisbursementItem | null>(null);
   const [isAddExpenseModalOpen, setIsAddExpenseModalOpen] = useState(false);
   const [verifyExpenseItem, setVerifyExpenseItem] = useState<ProgramExpenseItem | null>(null);
+  const [isReportDisputeModalOpen, setIsReportDisputeModalOpen] = useState(false);
+  const [disputes, setDisputes] = useState<ProgramDisputeItem[]>([]);
 
   // Photo preview modal state
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
@@ -107,13 +117,18 @@ export function ProgramFinancesTab({
       const token = localStorage.getItem("accessToken");
       if (!token) return;
 
-      const [res, stagesRes] = await Promise.all([
+      const [res, stagesRes, disputesRes] = await Promise.all([
         fetch(`/api/programs/${programId}/finances`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }),
         fetch(`/api/programs/${programId}/stages`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }),
+        fetch(`/api/programs/${programId}/disputes`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -130,6 +145,10 @@ export function ProgramFinancesTab({
       if (stagesRes.ok) {
         const stagesJson = await stagesRes.json();
         setStages(Array.isArray(stagesJson.data) ? stagesJson.data : []);
+      }
+      if (disputesRes.ok) {
+        const disputesJson = await disputesRes.json();
+        setDisputes(Array.isArray(disputesJson.data) ? disputesJson.data : []);
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Terjadi kesalahan memuat data keuangan");
@@ -343,6 +362,19 @@ export function ProgramFinancesTab({
               Catat Pengeluaran & Nota
             </Button>
           )}
+
+          {!isManagement && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsReportDisputeModalOpen(true)}
+              leftIcon={<ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
+              className="text-xs font-bold border-rose-200 text-rose-700 hover:bg-rose-50 hover:border-rose-300 cursor-pointer"
+            >
+              Laporkan Masalah
+            </Button>
+          )}
         </div>
       </div>
 
@@ -467,9 +499,9 @@ export function ProgramFinancesTab({
                       );
                     })()}
 
-                    {/* Footer Actions: Proof photo & Confirm button */}
+                    {/* Footer Actions: Proof photo, Signature & Confirm button */}
                     <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                      <div className="flex flex-wrap items-center gap-3">
                         {d.transferProofUrl ? (
                           <button
                             type="button"
@@ -477,7 +509,7 @@ export function ProgramFinancesTab({
                               setPreviewPhotoUrl(d.transferProofUrl || "");
                               setPreviewPhotoTitle(`Slip Transfer: ${d.trancheName}`);
                             }}
-                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors"
+                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" /> Lihat Slip Transfer
                           </button>
@@ -485,6 +517,23 @@ export function ProgramFinancesTab({
                           <span className="text-xs text-slate-400 italic">
                             Tanpa lampiran slip transfer
                           </span>
+                        )}
+                        {d.status === "CONFIRMED" && d.confirmedSignatureUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewPhotoUrl(d.confirmedSignatureUrl || "");
+                              setPreviewPhotoTitle(
+                                `Tanda Tangan Digital: ${d.confirmedSignerName || d.confirmedByName || "Mitra"}`
+                              );
+                            }}
+                            className="text-xs font-bold text-[#10519B] hover:text-[#0A2558] bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>
+                              TTD Digital ({d.confirmedSignerName || d.confirmedByName || "Mitra"})
+                            </span>
+                          </button>
                         )}
                       </div>
 
@@ -619,9 +668,9 @@ export function ProgramFinancesTab({
                       </div>
                     )}
 
-                    {/* Footer: Receipt photo preview & Verify button for company */}
+                    {/* Footer: Receipt photo preview, Signature & Verify button for company */}
                     <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div>
+                      <div className="flex flex-wrap items-center gap-3">
                         {exp.receiptUrl ? (
                           <button
                             type="button"
@@ -629,7 +678,7 @@ export function ProgramFinancesTab({
                               setPreviewPhotoUrl(exp.receiptUrl);
                               setPreviewPhotoTitle(`Nota: ${exp.title}`);
                             }}
-                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors"
+                            className="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <ReceiptText className="w-3.5 h-3.5" /> Buka Foto Nota / Kwitansi
                           </button>
@@ -637,6 +686,23 @@ export function ProgramFinancesTab({
                           <span className="text-xs text-slate-400 italic">
                             Tanpa lampiran nota
                           </span>
+                        )}
+                        {exp.verificationStatus === "VERIFIED" && exp.verifiedSignatureUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewPhotoUrl(exp.verifiedSignatureUrl || "");
+                              setPreviewPhotoTitle(
+                                `Tanda Tangan Verifikator: ${exp.verifiedSignerName || exp.verifiedByName || "Perusahaan"}`
+                              );
+                            }}
+                            className="text-xs font-bold text-[#10519B] hover:text-[#0A2558] bg-blue-50 hover:bg-blue-100/80 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>
+                              TTD Verifikator ({exp.verifiedSignerName || exp.verifiedByName || "Perusahaan"})
+                            </span>
+                          </button>
                         )}
                       </div>
 
@@ -699,6 +765,84 @@ export function ProgramFinancesTab({
         onClose={() => setVerifyExpenseItem(null)}
         programId={programId}
         expense={verifyExpenseItem}
+        onSuccess={handleActionSuccess}
+      />
+
+      {/* Riwayat Laporan Masalah / Sengketa Keuangan Program */}
+      {disputes.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/40 border border-rose-200/80 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-rose-600" />
+              <h4 className="text-xs sm:text-sm font-bold text-[#0A2558]">
+                Riwayat Laporan Masalah &amp; Tindak Lanjut Super Admin ({disputes.length})
+              </h4>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {disputes.map((disp) => {
+              const statusCfg = DISPUTE_STATUS_CONFIG[disp.status] || {
+                label: disp.status,
+                variant: "slate" as const,
+              };
+              return (
+                <div
+                  key={disp.id}
+                  className="p-3.5 rounded-xl bg-white border border-rose-100 space-y-2 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-[#0A2558]">{disp.title}</span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        {DISPUTE_CATEGORY_LABELS[disp.category] || disp.category}
+                      </span>
+                    </div>
+                    <Badge variant={statusCfg.variant} size="sm" hasDot>
+                      {statusCfg.label}
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">{disp.description}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span>
+                      Dilaporkan oleh: <strong className="text-slate-700">{disp.reporterName || disp.reporterSide}</strong> ({formatFinanceDate(disp.createdAt)})
+                    </span>
+                    {disp.evidenceUrl && (
+                      <a
+                        href={disp.evidenceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#10519B] hover:underline font-semibold inline-flex items-center gap-1"
+                      >
+                        <ExternalLink className="w-3 h-3" /> Lihat Bukti
+                      </a>
+                    )}
+                  </div>
+                  {disp.adminResolutionNotes && (
+                    <div className="p-2.5 rounded-lg bg-blue-50/70 border border-blue-200/70 text-[11px] text-[#0A2558]">
+                      <strong className="font-bold">Tindak Lanjut Super Admin: </strong>
+                      {disp.adminResolutionNotes}
+                      {disp.actionTaken !== "NONE" && (
+                        <span className="block mt-1 font-semibold text-rose-700">
+                          Sanksi: {DISPUTE_ACTION_LABELS[disp.actionTaken]}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Report Dispute */}
+      <ReportDisputeModal
+        isOpen={isReportDisputeModalOpen}
+        onClose={() => setIsReportDisputeModalOpen(false)}
+        programId={programId}
+        programTitle={programTitle}
+        role={role}
         onSuccess={handleActionSuccess}
       />
 

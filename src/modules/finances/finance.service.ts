@@ -130,7 +130,9 @@ export class FinanceService {
     const updated = await this.financeRepository.confirmDisbursement(
       disbursementId,
       user.sub,
-      dto.confirmedNotes
+      dto.confirmedNotes,
+      dto.confirmedSignatureUrl,
+      dto.confirmedSignerName
     );
 
     return updated;
@@ -232,7 +234,9 @@ export class FinanceService {
       expenseId,
       user.sub,
       dto.verificationStatus,
-      dto.verificationNotes
+      dto.verificationNotes,
+      dto.verificationStatus === "VERIFIED" ? dto.verifiedSignatureUrl : null,
+      dto.verificationStatus === "VERIFIED" ? dto.verifiedSignerName : null
     );
 
     return updated;

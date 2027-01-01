@@ -17,3 +17,4 @@ export * from "./program-expenses";
 export * from "./admin-audit-logs";
 export * from "./email-verifications";
 export * from "./company-templates";
+export * from "./program-disputes";
