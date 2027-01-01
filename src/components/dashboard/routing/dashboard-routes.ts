@@ -43,6 +43,7 @@ export const ADMIN_MENU_SET = new Set<AdminNavMenu>([
   "partners",
   "users",
   "moderation",
+  "disputes",
   "programs",
   "impact",
   "system",

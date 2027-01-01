@@ -33,6 +33,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PartnerProgramItem } from "./types";
+import { ReportDisputeModal } from "../disputes/ReportDisputeModal";
 import {
   PROGRAM_STATUS_CONFIG,
   FOCUS_AREA_CONFIG,
@@ -165,6 +166,7 @@ export function PartnerProgramDetailPageView({
   const [fieldViewMode, setFieldViewMode] = useState<"timeline" | "todolist" | "calendar">("timeline");
   const [companyLogoError, setCompanyLogoError] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isReportDisputeModalOpen, setIsReportDisputeModalOpen] = useState(false);
 
   // Stages & Activities live data
   const [stages, setStages] = useState<ProgramStageItem[]>([]);
@@ -361,11 +363,33 @@ export function PartnerProgramDetailPageView({
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsReportDisputeModalOpen(true)}
+            leftIcon={<ShieldAlert className="w-3.5 h-3.5 text-rose-600" />}
+            className="text-xs font-bold text-rose-700 border-rose-200 hover:bg-rose-50 hover:border-rose-300 rounded-xl cursor-pointer shadow-2xs"
+          >
+            Laporkan Masalah
+          </Button>
           <Badge variant={statusConfig.variant} size="md" hasDot className="shadow-2xs">
             {statusConfig.label}
           </Badge>
         </div>
       </div>
+
+      <ReportDisputeModal
+        isOpen={isReportDisputeModalOpen}
+        onClose={() => setIsReportDisputeModalOpen(false)}
+        programId={program.id}
+        programTitle={program.title}
+        role="PARTNER"
+        counterpartyName={program.companyName}
+        onSuccess={() => {
+          onProgramUpdated?.();
+        }}
+      />
 
       {/* ============================================================ */}
       {/* 2. PROGRAM IDENTITY BANNER (Sesuai Referensi Visual)        */}

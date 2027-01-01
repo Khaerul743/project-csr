@@ -48,6 +48,7 @@ import { ProgramStatus } from "@/db/schema/programs";
 import { ActivityTimeline } from "../../activities/ActivityTimeline";
 import { BeneficiaryReviewsTab } from "../../reviews/BeneficiaryReviewsTab";
 import { ProgramFinancesTab } from "../../finances/ProgramFinancesTab";
+import { ReportDisputeModal } from "../../disputes/ReportDisputeModal";
 import { EsgSustainabilityReportTab } from "./EsgSustainabilityReportTab";
 
 function getProgramCategoryVisual(focusArea: string | undefined | null) {
@@ -134,6 +135,7 @@ export function ProgramMonitoringDetailView({
   >(initialTab || "activities");
   const [partnerLogoError, setPartnerLogoError] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isReportDisputeModalOpen, setIsReportDisputeModalOpen] = useState(false);
 
   // Status & Progress update form state
   const [status, setStatus] = useState<ProgramStatus>(initialProgram.status);
@@ -288,11 +290,35 @@ export function ProgramMonitoringDetailView({
         </div>
 
         <div className="flex items-center gap-2.5">
+          {!isManagement && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsReportDisputeModalOpen(true)}
+              leftIcon={<ShieldAlert className="w-3.5 h-3.5 text-rose-600" />}
+              className="text-xs font-bold text-rose-700 border-rose-200 hover:bg-rose-50 hover:border-rose-300 rounded-xl cursor-pointer shadow-2xs"
+            >
+              Laporkan Masalah
+            </Button>
+          )}
           <Badge variant={statusConfig.variant} size="md" hasDot className="shadow-2xs">
             {statusConfig.label}
           </Badge>
         </div>
       </div>
+
+      <ReportDisputeModal
+        isOpen={isReportDisputeModalOpen}
+        onClose={() => setIsReportDisputeModalOpen(false)}
+        programId={program.id}
+        programTitle={program.title}
+        role="COMPANY"
+        counterpartyName={program.partnerName}
+        onSuccess={() => {
+          onProgramUpdated?.();
+        }}
+      />
 
       {/* ============================================================ */}
       {/* 2. PROGRAM IDENTITY BANNER (Sesuai Referensi Visual)        */}

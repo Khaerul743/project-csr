@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import {
   Activity,
   Building2,
+  Flag,
   HeartHandshake,
   LayoutDashboard,
   LogOut,
@@ -108,6 +109,11 @@ export function AdminSidebar({
           id: "moderation",
           label: "Moderasi Peluang & Proposal",
           icon: ShieldAlert,
+        },
+        {
+          id: "disputes",
+          label: "Laporan & Sengketa",
+          icon: Flag,
         },
         {
           id: "programs",

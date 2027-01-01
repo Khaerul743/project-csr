@@ -40,6 +40,10 @@ const AdminModerationView = dynamic(
   () => import("./views/AdminModerationView").then((m) => m.AdminModerationView),
   { loading: TabLoading }
 );
+const AdminDisputesView = dynamic(
+  () => import("./views/AdminDisputesView").then((m) => m.AdminDisputesView),
+  { loading: TabLoading }
+);
 const AdminProgramsView = dynamic(
   () => import("./views/AdminProgramsView").then((m) => m.AdminProgramsView),
   { loading: TabLoading }
@@ -211,6 +215,8 @@ export function AdminDashboardView({
         return { title: "Pengguna Sistem", crumb: "Pengguna Sistem" };
       case "moderation":
         return { title: "Moderasi Peluang & Proposal", crumb: "Moderasi Peluang & Proposal" };
+      case "disputes":
+        return { title: "Laporan & Sengketa", crumb: "Laporan & Sengketa" };
       case "programs":
         return {
           title: selectedProgramIdForAudit
@@ -331,6 +337,13 @@ export function AdminDashboardView({
           )}
 
           {activeMenu === "moderation" && <AdminModerationView onMutated={fetchOverview} />}
+
+          {activeMenu === "disputes" && (
+            <AdminDisputesView
+              onMutated={fetchOverview}
+              onOpenProgramAudit={handleOpenProgramAudit}
+            />
+          )}
 
           {activeMenu === "programs" &&
             (selectedProgramIdForAudit ? (
